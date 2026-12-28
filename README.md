@@ -8,6 +8,10 @@ Zero opens with a 29-hit Rekkoha. Watch nine guest fighters take turns on point,
 
 ## Ultimate Linux port · Work in progress
 
+**[djultra64](https://github.com/djultra64) created [Ultimate Marvel vs. Capcom 2](https://github.com/djultra64/UMVC2)**, the native PC port that makes this Linux expansion possible. Thank you for bringing the game to Windows and Linux. The port builds on the Dreamcast and NAOMI work of [gibletto and contributors](https://github.com/gibletto/mvc2-naomi-dc).
+
+Our independent fork brings the nine Dreamcast guests into Ultimate. You can [follow the bugs and retests](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues) or [report a playtest issue](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/new?template=playtest.yml).
+
 [![Linux playtest coverage for selection, tag attacks, snapbacks, supers and character-specific assists](linux/progress.svg)](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/#progress)
 
 These bars track individual tests against the Dreamcast moveset. All nine fighters load. Iori and Haohmaru have both ground supers verified, and Haohmaru has his three distinct assists. Zero’s throws, launcher and supers are under review. Temporary assist attacks don’t count toward the total.

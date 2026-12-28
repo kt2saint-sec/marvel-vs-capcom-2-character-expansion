@@ -1,0 +1,48 @@
+name: Character playtest
+description: Report a move, input, animation or other gameplay problem in the expansion.
+body:
+  - type: markdown
+    attributes:
+      value: Please search existing reports first. Add new evidence to a matching issue. Reports are public, so leave out personal details, local file paths and game files.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Which build did you play?
+      options:
+        - Ultimate Linux expansion
+        - Dreamcast expansion on Flycast
+        - Both
+    validations:
+      required: true
+  - type: input
+    id: build
+    attributes:
+      label: Build or version
+      placeholder: R21 or the Linux build ID, if known
+  - type: input
+    id: matchup
+    attributes:
+      label: Fighters and assists
+      placeholder: Zero vs. Terry, assist type A
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce it?
+      description: Include the mode, side, spacing, meter, exact inputs and how often it happens.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should happen?
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: What happened instead?
+      description: Include a public link to the relevant part of a playtest if available.
+    validations:
+      required: true
