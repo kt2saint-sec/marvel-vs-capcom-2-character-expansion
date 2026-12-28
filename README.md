@@ -11,7 +11,12 @@
 
 The archive includes the three new Linux fighters. Supply your own game data and, for the full roster, your **Dreamcast R21 expansion** or its nine native pack pairs. You can reuse both folders from Playtest 1.
 
-**New in 2.2** · [Zero’s saber and Rekkoha](linux/zero.md) · Forward HP has three distinct cuts. Both airborne spins leave a trail. Rekkoha lands its 30 hits faster and gives the defender time to recover before Zero can attack again. Existing packs work unchanged.
+### What changed in Linux Playtest 2.2
+
+**[Read the patch notes for all 12 fighters](linux/PATCH_NOTES.md)** · [Zero’s inputs and team damage](linux/zero.md) · [Report a playtest issue](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/new?template=playtest.yml)
+
+- **Zero** has three distinct forward HP cuts, a visible trail on both airborne spins and three rising Rekkoha pillars. The super still deals 40 damage for one bar against Ryu. Ryu recovered in time to block the five jabs that used to extend the combo to 35 hits.
+- **Returning players** get the corrected Dante, Vergil and Phoenix menu poses and names, Terry’s double jump, Joe’s corner projectile alignment and Geese’s close grabs and counters. Reuse your existing `data/` and `guests/` folders with the new download.
 
 ### Quick start
 
@@ -57,7 +62,7 @@ Each bar counts a specific in-game test. In Linux testing, Zero landed a five-hi
 
 **Linux Playtest 1 · Original nine** · All 22 solo supers spent the expected meter and returned to neutral. Eight follow-up sequences stayed connected against a late block. All 56 directional ground and air throw inputs passed from both player sides. [See the move list, test conditions and remaining limitations](linux/native/PLAYTEST.md).
 
-**Tag-in update** · All nine guests now use their R21 entry attacks in the local Linux build. Each hit once from either slot on both player sides. Blocking cost no health. [Read the test results](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/27#issuecomment-8141540121) or [inspect the importer](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/tree/linux/fighter-importer/tools/r21_import). Each guest also landed a quarter-circle-forward special and super after tagging in. Assist and matchup checks are ongoing.
+**Tag-in update** · All nine R21 guests use their own entry attacks in the public Linux build. Each hit once from either slot on both player sides. Blocking cost no health. [Read the test results](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/27#issuecomment-8141540121) or [inspect the importer](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/tree/linux/fighter-importer/tools/r21_import). Each guest also landed a quarter-circle-forward special and super after tagging in. Assist and matchup checks are ongoing.
 
 [View the test criteria and counts](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/#progress) · [Linux playtest footage](linux/evidence/README.md) · [Progress data](linux/progress.json)
 

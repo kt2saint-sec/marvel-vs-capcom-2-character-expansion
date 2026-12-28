@@ -1,0 +1,64 @@
+# Native Linux patch notes
+
+**[Download Playtest 2.2](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2-2/umvc2-expansion-linux-i386.tar.gz)** · [Checksums](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/tag/linux-twelve-2-2) · [Setup and controls](native/distribution/README.md) · [Report a playtest issue](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/new?template=playtest.yml)
+
+Playtest 2.2 includes the changes below. **Already on 2.2?** You have the latest game. To update an older download, close the game, extract 2.2 in a new folder and reuse your `data/` and `guests/` folders. For a Git install, run `git pull --ff-only` on `main`, then run `./play --check` and `./play` inside `linux/`.
+
+The download includes Dante, Vergil and Phoenix. With your own imported game data, use `./play --trio` to try those three. **Zero and the other eight original guests require the R21 expansion or its nine native fighter packs.**
+
+## Playtest 2.2 · Zero’s saber and Rekkoha
+
+| Input | What changed |
+| --- | --- |
+| Forward + HP outside throw range | The three cuts now read as an overhead swing, an upright slash and a low finish. All three still deal 6 each against Ryu. At point-blank range the same input throws for 16. |
+| Jump + HP or jump + down + HP | The two spins rotate in opposite directions. The green trail follows the sword and the brighter edge shows which side can hit. Both attacks keep their original hit timing. |
+| Quarter-circle back + both punches | Sougenmu’s delayed copy now follows the recorded spin angle, even after Zero lands. |
+| Quarter-circle forward + both punches | Rekkoha fires three rising pillars with smaller impact flashes so you can see the opponent. The first-to-last hit interval dropped from 186 to 47 sampled ticks. |
+
+**The 35-hit extension is fixed.** Against Ryu, Rekkoha still lands 30 hits for 40 damage at a cost of one bar. Ryu recovered 16 ticks before Zero. Holding back after the first hit let Ryu defend against the follow-up jab, fireball or second Rekkoha. Against an idle opponent those attacks started a new combo. The tests covered both player sides and both corners.
+
+**Team damage changed.** At the tested spacing against Ruby Heart, Zero, Ryu and Ken together went from 39 to 54 damage. Ryu into Zero went from 32 to 52 and Zero into Ryu went from 50 to 60. The faster pillars let more hits connect. Meter costs stayed the same.
+
+[Zero’s move list](zero.md) · [Reproduce the timing test](native/PLAYTEST.md) · [Issue #65](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/65)
+
+## Playtest 2.1 · Character select and life bars
+
+Dante, Vergil and Phoenix now face the opposing team on both sides of character select. Their standing poses are 28.6% wider, team cards use closer portraits and their names use the same lettering as the rest of the cast. The name fix also applies to life bars. Combat scale and hitboxes are unchanged. [Issue #64](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/64)
+
+## Playtest 2 · All 12 fighters in one roster
+
+Pick Dante, Vergil and Phoenix together or mix them with the original nine in Ultimate Training and Versus. Find Phoenix at the top of the rightmost column and Dante and Vergil directly below Zero.
+
+| Fighter | Changes to try |
+| --- | --- |
+| Dante | Launch with down or either downward diagonal + HP. Try weapon follow-ups, air finishers, Million Dollars and Devil Trigger. |
+| Vergil | Multihit attacks carry forward on clean hits. Try aerial Trick cancels, directional throws and throw escapes. |
+| Phoenix | All three teleports work directly from a jump. Command attacks and throw positions were updated. With five bars, Phoenix can revive once as Dark Phoenix when knocked out on point. |
+| Terry | A double jump replaces the air dash. HK throws release in the intended direction. Air light Burn Knuckle recovers on hit, block and miss. Both air Crack Shoot strengths can hit twice. |
+| Joe | Hurricane Upper’s visible wind follows the corner camera. A clean airborne hit from the first heavy wind keeps the target close enough for the second wind to connect. |
+| Geese | Tags launch with a spin. Quarter-circle back + one attack button can grab a nearby passive opponent and still counter the matching attack. Raging Storm starts on the first playable tick after the flash and can pick up after a sweep. |
+| Iori and other tag-ins | The camera keeps the rising and falling spin in view at both corners. The walls and launch physics stayed in place. |
+| Zero | Clearer Buster charge feedback, improved shot effects, a tighter close-throw range, a stepping forward HP and a low down + HK sweep. |
+
+## Playtest 1 · Original nine fighters
+
+The first Linux playtest brought over the R21 tag attacks, post-tag specials and supers, snapbacks, entrances, taunts and victories. The original nine passed 22 solo super checks and 56 directional throw inputs from both player sides. Some throws combine existing poses where a dedicated animation was missing.
+
+| Fighter | Earlier fixes included in 2.2 |
+| --- | --- |
+| Rock | Reppuken follows the visible wave. Heavy Reppuken loses the extra recovery pose. The run flows into the hopping punch and heavy Hard Edge links both hits. The kick counters distinguish high and low attacks. Raging Storm starts immediately after the flash and Deadly Rave completes automatically on a clean opener. |
+| Kyo and Iori | Kyo’s rush super connects eight times and his flame effects are restored. Iori’s Ya Otome respects an existing guard. Guarding Ya Sakazuki reduces it to chip damage. |
+| Haohmaru | HP throws keep the opponent on the correct side and release in the intended direction. |
+| Geese and Ultra Rugal | Counter and command-grab victims follow the hold and release. Geese’s Deadly Rave still takes manual inputs. Ultra Rugal’s God Press and Execution use paired motions. Rock and Ultra Rugal also received paired air throws. |
+| Joe and Terry | Joe’s jump and fall follow the arc, his HK throw releases closer and Hurricane Tiger keeps the opponent in reach for the kick. Terry’s Triple Geyser stays connected after the opener. Both fighters use their own taunts and Joe has his original victory pose. |
+| Zero | Launcher reach and blade graphics were aligned. Matching shots clash, and Ultra Rugal’s Dark Barrier can reflect them. |
+
+## Tested and still in progress
+
+The 2.2 executable passed 80 engine tests, 20 roster checks and 24 focused Rekkoha checks. Each of the 12 guests landed a heavy punch as the lead fighter in a separate Ultimate Versus match. The earlier nine-fighter counts above describe those specific tests. Character-specific assist checks cover 6 of the original 27 configurations. Full throw, tag, assist and super coverage for the three newcomers is still in progress.
+
+[See inputs, damage and test conditions](native/PLAYTEST.md) · [Follow open issues](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues)
+
+When reporting a bug, include **Linux Playtest 2.2**, your team, assist type, opponent, player side, corner or midscreen position, meter and exact inputs. Keep personal information, local paths and game files out of public reports.
+
+Thanks to [djultra64](https://github.com/djultra64/UMVC2) for Ultimate Marvel vs. Capcom 2 and [gibletto and contributors](https://github.com/gibletto/mvc2-naomi-dc) for the underlying port.
