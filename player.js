@@ -82,4 +82,6 @@ byId('next').onclick = () => loadClip(index + 1, true);
 player.onended = () => {
   if (index < clips.length - 1) loadClip(index + 1, true);
 };
-loadClip(0, false);
+// README previews link to a specific video, with playback under user control.
+const requested = new URLSearchParams(location.search).get('clip');
+loadClip(Math.max(0, clips.findIndex(c => c.id === requested)), false);

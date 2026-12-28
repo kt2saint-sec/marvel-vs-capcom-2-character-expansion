@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="282" viewBox="0 0 900 282" role="img" aria-labelledby="title">
+<title id="title">MVC2 Ultimate port progress</title>
+<rect width="900" height="282" rx="13" fill="#101835"/>
+<g font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="white">
+<text x="24" y="43">Selectable fighters</text>
+<rect x="327" y="29" width="438" height="15" rx="7" fill="#344062"/>
+<rect x="327" y="29" width="438.00" height="15" rx="7" fill="#6be3ff"/>
+<text x="873" y="43" text-anchor="end" fill="#6be3ff">9 / 9</text>
+<text x="24" y="94">Tag attacks</text>
+<rect x="327" y="80" width="438" height="15" rx="7" fill="#344062"/>
+<rect x="327" y="80" width="438.00" height="15" rx="7" fill="#6be3ff"/>
+<text x="873" y="94" text-anchor="end" fill="#6be3ff">18 / 18</text>
+<text x="24" y="145">Snapbacks</text>
+<rect x="327" y="131" width="438" height="15" rx="7" fill="#344062"/>
+<rect x="327" y="131" width="438.00" height="15" rx="7" fill="#6be3ff"/>
+<text x="873" y="145" text-anchor="end" fill="#6be3ff">18 / 18</text>
+<text x="24" y="196">Ground supers</text>
+<rect x="327" y="182" width="438" height="15" rx="7" fill="#344062"/>
+<rect x="327" y="182" width="79.64" height="15" rx="7" fill="#ffe137"/>
+<text x="873" y="196" text-anchor="end" fill="#ffe137">4 / 22</text>
+<text x="24" y="247">Character-specific assists</text>
+<rect x="327" y="233" width="438" height="15" rx="7" fill="#344062"/>
+<rect x="327" y="233" width="48.67" height="15" rx="7" fill="#ffe137"/>
+<text x="873" y="247" text-anchor="end" fill="#ffe137">3 / 27</text>
+</g></svg>

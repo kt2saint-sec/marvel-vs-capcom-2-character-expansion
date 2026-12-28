@@ -1,0 +1,10 @@
+{
+  "revision": "ba3ddab",
+  "milestones": [
+    ["Selectable fighters",9,9,"Each guest loaded into a Linux match."],
+    ["Tag attacks",18,18,"Both reserve slots landed a close entry attack for all nine."],
+    ["Snapbacks",18,18,"Both inputs brought in the intended opposing teammate."],
+    ["Ground supers",4,22,"Iori and Haohmaru each landed both supers in Linux."],
+    ["Character-specific assists",3,27,"Haohmaru’s three assists landed and returned. Temporary attacks don’t count."]
+  ]
+}

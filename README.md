@@ -1,16 +1,30 @@
 # Marvel vs. Capcom 2 Character Expansion
 
-[Watch the Flycast showcase](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/) · [Download the 90-second reel](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/r21/Flycast-R21.mp4) · [Get the R21 tools](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/r21/R21-tools.zip)
+[![Nine guest fighters in action in the Dreamcast R21 mod. Open the Flycast video player.](preview/roster.gif)](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/)
 
-A work-in-progress Dreamcast mod. Zero opens with a 29-hit Rekkoha. Each team has three individual super demonstrations in Versus and a Team Hyper Combo in Training. The final two clips show Zero's Sougenmu into Hadangeki and his three-bar Genmu Zero. These are separate takes played in Flycast on the same R21 build. All clips are silent, run at 640 × 480 and 60 fps, and contain flashing effects.
+**[▶ Watch the Flycast showcase](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/)**　·　[90-second reel](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/r21/Flycast-R21.mp4)　·　[Get the R21 tools](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/r21/R21-tools.zip)
 
-| Team | Lead | Second | Third | Training |
-| --- | --- | --- | --- | --- |
-| 01 | [Zero · Rekkoha](media/zero.mp4) | [Kyo · Aragami into rush](media/kyo.mp4) | [Iori · Ya Otome](media/iori.mp4) | [Team Zero](media/team-zero.mp4) |
-| 02 | [Terry · Power Geyser](media/terry.mp4) | [Rock · Deadly Rave](media/rock.mp4) | [Joe · Hurricane Tiger](media/joe.mp4) | [Team Terry](media/team-terry.mp4) |
-| 03 | [Geese · Raging Storm](media/geese.mp4) | [Haohmaru · Tenha Fuujin Zan](media/haohmaru.mp4) | [Ultra Rugal · Genocide Heaven](media/rugal.mp4) | [Team Geese](media/team-geese.mp4) |
+Zero opens with a 29-hit Rekkoha. Watch nine guest fighters take turns on point, then call all three members of each team into a Team Hyper Combo. The recordings are from **Dreamcast R21 running in Flycast**. They’re silent, run at 60 fps and contain flashing effects.
 
-[Zero · Sougenmu](media/sougenmu.mp4) · [Zero · Genmu Zero](media/genmu.mp4)
+## Ultimate Linux port · Work in progress
+
+[![Linux playtest coverage for selection, tag attacks, snapbacks, supers and character-specific assists](linux/progress.svg)](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/#progress)
+
+These bars track individual tests against the Dreamcast moveset. All nine fighters load. Iori and Haohmaru have both ground supers verified, and Haohmaru has his three distinct assists. Zero’s throws, launcher and supers are under review. Temporary assist attacks don’t count toward the total.
+
+[View the test criteria and counts](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/#progress) · [Linux playtest footage](linux/evidence/README.md) · [Progress data](linux/progress.json)
+
+## Pick a fighter or team
+
+Select an image to open its video. Each row ends with the team in Training.
+
+| Lead | Second | Third | Team Hyper Combo |
+| :---: | :---: | :---: | :---: |
+| [![Zero in action](media/zero.jpg)](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/?clip=zero)<br>**[Zero](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/?clip=zero)**<br>Rekkoha | [![Kyo Kusanagi in action](media/kyo.jpg)](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/?clip=kyo)<br>**[Kyo Kusanagi](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/?clip=kyo)**<br>Aragami → Rush super | [![Iori Yagami in action](media/iori.jpg)](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/?clip=iori)<br>**[Iori Yagami](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/?clip=iori)**<br>Ya Otome | [![Team Zero in action](media/team-zero.jpg)](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/?clip=team-zero)<br>**[Team Zero](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/?clip=team-zero)**<br>Zero · Kyo · Iori |
+| [![Terry Bogard in action](media/terry.jpg)](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/?clip=terry)<br>**[Terry Bogard](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/?clip=terry)**<br>Power Geyser | [![Rock Howard in action](media/rock.jpg)](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/?clip=rock)<br>**[Rock Howard](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/?clip=rock)**<br>Deadly Rave | [![Joe Higashi in action](media/joe.jpg)](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/?clip=joe)<br>**[Joe Higashi](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/?clip=joe)**<br>Hurricane Tiger | [![Team Terry in action](media/team-terry.jpg)](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/?clip=team-terry)<br>**[Team Terry](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/?clip=team-terry)**<br>Terry · Rock · Joe |
+| [![Geese Howard in action](media/geese.jpg)](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/?clip=geese)<br>**[Geese Howard](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/?clip=geese)**<br>Raging Storm | [![Haohmaru in action](media/haohmaru.jpg)](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/?clip=haohmaru)<br>**[Haohmaru](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/?clip=haohmaru)**<br>Tenha Fuujin Zan | [![Ultra Rugal in action](media/rugal.jpg)](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/?clip=rugal)<br>**[Ultra Rugal](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/?clip=rugal)**<br>Genocide Heaven | [![Team Geese in action](media/team-geese.jpg)](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/?clip=team-geese)<br>**[Team Geese](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/?clip=team-geese)**<br>Geese · Haohmaru · Ultra Rugal |
+
+**More Zero footage**　[Sougenmu into Hadangeki](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/?clip=sougenmu) · [Three-bar Genmu Zero](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/?clip=genmu)
 
 ## Installation
 
