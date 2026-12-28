@@ -24,7 +24,8 @@ void pl_stop_stand_ret(P *p) { p->routine_1 = PL_NORM; }
 void scr_excep_set(P *p, Sint8 a, Sint8 b) {}
 void nage_hit_set(P *p, VEC3 *v) {}
 void catch_gauge_add(P *p) {}
-void catch_damage(P *p) {}
+static int strikes, strike_row;
+void catch_damage(P *p) { ++strikes; strike_row = p->catch_w->atck_no; }
 void hit_mark_set(P *p, VEC3 *v, Uint32 n) {}
 void hit_se_req(P *p, Uint8 n) {}
 void combo_hit2(P *p, P *e, HIT_DATA *h) {}
@@ -67,11 +68,11 @@ static const Expected cases[] = {
     {G_TERRY,    "terry",    {103,104,105}, {29, 32,31}},
     {G_KYO,      "kyo",      {117,118,119}, {29, 32,31}},
     {G_IORI,     "iori",     { 95, 96, 97}, {29, 32,31}},
-    {G_ROCK,     "rock",     {103,104,105}, {29, 32,31}},
+    {G_ROCK,     "rock",     { 74, 73,105}, {45, 57,31}},
     {G_GEESE,    "geese",    {120,121,122}, {29, 32,31}},
     {G_JOE,      "joe",      {114,115,116}, {29, 32,31}},
     {G_HAOHMARU, "haohmaru", { 35, 33, 35}, {44,140,38}},
-    {G_RUGAL,    "rugal",    { 36, 33, 35}, {30, 40,32}},
+    {G_RUGAL,    "rugal",    { 36, 33, 35}, {44, 93,32}},
     {G_ZERO,     "zero",     { 36, 37, 38}, {29, 32,31}},
 };
 
@@ -83,7 +84,10 @@ static int check(const Expected *c, int move, int right, int forward, int wall)
     int sign = right ? 1 : -1;
     int turns = 0, side = 1, release = 0, fail = 0;
     int shoulder = c->id == G_HAOHMARU && move == 1;
-    int cross = shoulder ? forward : !forward;
+    int cross = !forward;
+    int sword_contacts = 0;
+    int held_frames = 0, poses = 0, last_sprite = -1;
+    unsigned reactions = 0;
     int exit = right ^ ((c->id == G_HAOHMARU || (c->id == G_RUGAL && move != 1))
                        ? !forward : forward);
     float first = 0, last = 80, height = air ? 300 : 0, dx = 0, dy = 0;
@@ -101,7 +105,14 @@ static int check(const Expected *c, int move, int right, int forward, int wall)
     assert(guest_throw_ck(&w) == &e && !w.frame_box);
     w.catch_w = &e;
     e.catch_w = &w;
+    strikes = strike_row = 0;
     guest_throw_set(&w, &e);
+    int rock = c->id == G_ROCK;
+    int original = !air && (rock || c->id == G_RUGAL);
+    int group = rock ? 18 : 14;
+    int seq = rock ? (punch ? 2 : 3) : (punch ? 55 : 56);
+    int cells = 1;
+    Sint8 *cell = w.cg_adrs;
     w.routine_1 = PL_CATCH;
     w.act_st = N_CATCH;
     e.routine_1 = PL_CAUGHT;
@@ -111,12 +122,43 @@ static int check(const Expected *c, int move, int right, int forward, int wall)
             if (w.hit_stop) --w.hit_stop;
             else guest_throw(&w);
         }
+        if (original) {
+            assert(w.char_no.b.grp == group && w.char_no.b.no == seq);
+            if (cell != w.cg_adrs) { ++cells; cell = w.cg_adrs; }
+        }
         if (e.catch_type) { release = t; break; }
         CATCH_POS (*saved)[128] = w.catch_pos_tbl;
         guest_held(&e);
         assert(w.catch_pos_tbl == saved);
         float gap = (e.pos.x - w.pos.x) * sign;
+        if (w.spr_no != last_sprite) { ++poses; last_sprite = w.spr_no; }
+        assert(e.char_no.b.no < 32);
+        reactions |= 1u << e.char_no.b.no;
+        if (air && motions[c->id][move].grips) {
+            if (t <= 10) assert(e.char_no.b.no == 13);
+            if (fabsf(gap) < 25) assert(e.pos.y - w.pos.y > DOT_Y(38.0f));
+            ++held_frames;
+        }
+        if (c->id == G_JOE && !punch) assert(fabsf(gap) < 111);
+        if (c->id == G_JOE && !air && !punch && fabsf(gap) < 30)
+            assert(e.pos.y > DOT_Y(34.0f));
         if (!t) first = gap;
+        if (air && c->id == G_HAOHMARU) {
+            if (t <= 10) assert(gap >= 79 && e.char_no.b.no == 13);
+            if (fabsf(gap) < 45) assert(w.pos.y - e.pos.y > DOT_Y(45.0f));
+        }
+        if (shoulder) {
+            if (w.char_no.b.no == 0) {
+                assert(gap >= 80 && w.spr_no >= 128 && w.spr_no <= 132);
+                if (strikes != sword_contacts) {
+                    assert(strikes == sword_contacts + 1 && strike_row == 32);
+                    assert(w.spr_no == 130);
+                    ++sword_contacts;
+                }
+            }
+            if (forward) assert(gap > 0);
+            else if (fabsf(gap) < 50) assert(e.pos.y > DOT_Y(50.0f));
+        }
         if (w.hit_stop && (fabsf(gap - first) > .01f || w.disp_dir != right || w.pl_dir != right))
             fail = 1;
         if (gap * side < 0) { ++turns; side = -side; }
@@ -128,9 +170,39 @@ static int check(const Expected *c, int move, int right, int forward, int wall)
     }
     /* A long kick swing can move 55 units in one tick. The old grip
        reversal moved the victim 149 units in Terry's HP throw. */
+    if (shoulder) {
+        assert((forward ? last : -last) >= 96);
+        assert(sword_contacts == 4);
+        for (int i = 0; i < 40 && w.routine_1 == PL_CATCH; ++i) {
+            guest_throw(&w);
+            if (w.routine_2 == 3 && w.routine_1 == PL_CATCH)
+                assert(w.spr_no >= 140 && w.spr_no <= 142);
+        }
+        assert(w.routine_1 == PL_NORM && strikes == 4);
+    }
+    if (held_frames) {
+        assert(poses >= 7 && __builtin_popcount(reactions) >= 3);
+        assert(held_frames == release);
+        if (c->id == G_RUGAL) assert(strikes == 1 && strike_row == 75);
+        for (int t = 0; t < 90 && w.routine_1 == PL_CATCH; ++t) guest_throw(&w);
+        assert(w.routine_1 == PL_NORM && w.pos.y < 300);
+    }
+    if (c->id == G_GEESE || c->id == G_IORI)
+        assert(poses >= 7 && __builtin_popcount(reactions) >= 3);
     fail |= first <= 0 || turns != cross || dx > 56 || dy > 50;
     fail |= release != c->ticks[move] || e.atck_no != c->row[move];
-    fail |= e.catch_type != (shoulder ? 3 : 1) || e.pl_dir != exit;
+    fail |= e.catch_type != (shoulder ? 3 : c->id == G_JOE && !punch ? 16 : 1) || e.pl_dir != exit;
+    /* Repeated flags and Rock's terminal FF cell must not strike twice,
+       end early or leave the fighter trapped in recovery. */
+    if (original && release) {
+        for (int i = 0; i < 80 && w.routine_1 == PL_CATCH; ++i) {
+            guest_throw(&w);
+            if (cell != w.cg_adrs) { ++cells; cell = w.cg_adrs; }
+        }
+        assert(w.routine_1 == PL_NORM && e.atck_no == c->row[move]);
+        assert(strikes == rock && (!rock || strike_row == (punch ? 104 : 103)));
+        assert(cells == (punch ? (rock ? 12 : 25) : 13));
+    }
     if (fail)
         fprintf(stderr, "%s %s%cH%c right=%d wall=%d first=%.1f turns=%d "
                 "dx=%.1f dy=%.1f tick=%d row=%d mode=%d dir=%d\n",
@@ -185,6 +257,35 @@ static void check_counter(int high, int right, int wall)
     assert(0 && "counter did not release");
 }
 
+static void check_low_counter(int right, int wall)
+{
+    P w = work(G_GEESE), e = work(G_GEESE);
+    int sign = right ? 1 : -1;
+    w.pl_dir = w.disp_dir = right;
+    w.act_st = N_SPECIAL;
+    w.pl_sp_type = 1;
+    w.routine_2 = 2;
+    w.catch_w = &e;
+    e.catch_w = &w;
+    e.routine_1 = PL_CAUGHT;
+    e.catch_grip_old = -1;
+    w.pos.x = wall * sign * 1165;
+    e.pos.x = w.pos.x + 80 * sign;
+    pl_char_set(&w, 14, 5);
+    for (int t = 0; t < 22; ++t) {
+        float x = e.pos.x, y = e.pos.y;
+        int grip = w.cg_rival;
+        guest_held(&e);
+        assert(grip == w.cg_rival && w.disp_dir == right);
+        assert(fabsf(e.pos.x - x) < 35 && fabsf(e.pos.y - y) < 40);
+        float gap = (e.pos.x - w.pos.x) * sign;
+        if (fabsf(gap) < 32) assert(e.pos.y > DOT_Y(48.0f));
+        if (t == 21) assert(gap < -75 && e.char_no.b.no == 14);
+        pl_char_move(&w);
+    }
+    assert(w.cg_type & 1);
+}
+
 int main(void)
 {
     int failures = 0;
@@ -200,7 +301,8 @@ int main(void)
                 failed += check(&cases[n], move, m & 1, !!(m & 2), !!(m & 4));
         if (cases[n].id == G_GEESE) {
             for (int i = 0; i < 8; ++i) check_counter(i & 1, !!(i & 2), !!(i & 4));
-            puts("geese high and standing counter holds 8/8 passed");
+            for (int i = 0; i < 4; ++i) check_low_counter(i & 1, !!(i & 2));
+            puts("geese high, standing and low counter holds 12/12 passed");
         }
         printf("%s ground and air grips %d/24 passed\n", cases[n].name, 24 - failed);
         failures += failed;

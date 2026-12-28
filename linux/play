@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""Fetch the pinned Linux build once, then reuse the verified local copy."""
+import hashlib
+import os
+from pathlib import Path
+import shutil
+import sys
+import tarfile
+import tempfile
+import urllib.request
+
+TAG = "linux-nine-1"
+SHA = "124ebc1e89bbb29d98b0526aa1b51087ecacfb5015f0c137ad2be47ccdacbe2d"
+URL = ("https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion"
+       f"/releases/download/{TAG}/umvc2-expansion-linux-i386.tar.gz")
+HOME = Path(__file__).resolve().parent
+
+
+def digest(path):
+    h = hashlib.sha256()
+    with path.open("rb") as src:
+        for block in iter(lambda: src.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def install(cache):
+    ready = cache / SHA / "umvc2-expansion"
+    if ready.is_dir():
+        return ready
+    cache.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=cache) as tmp:
+        base = Path(tmp)
+        package = base / "release.tgz"
+        print(f"Downloading {TAG} from GitHub…", flush=True)
+        with urllib.request.urlopen(URL, timeout=60) as response, package.open("xb") as dest:
+            shutil.copyfileobj(response, dest)
+        if digest(package) != SHA:
+            sys.exit("Download checksum mismatch. Nothing was installed.")
+        folder = base / "verified"
+        with tarfile.open(package, "r:gz") as archive:
+            for entry in archive:
+                name = Path(entry.name)
+                if not name.parts or name.parts[0] != "umvc2-expansion" or ".." in name.parts:
+                    sys.exit("Unexpected archive path.")
+                if entry.isdir():
+                    continue
+                if not entry.isfile():
+                    sys.exit("Unexpected archive entry.")
+                output = folder / name
+                output.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+                with archive.extractfile(entry) as src, output.open("xb") as dest:
+                    shutil.copyfileobj(src, dest)
+                output.chmod(0o700 if entry.mode & 0o111 else 0o600)
+        if not (folder / "umvc2-expansion/play").is_file():
+            sys.exit("Missing Linux launcher.")
+        try:
+            folder.rename(ready.parent)
+        except OSError:
+            if not ready.is_dir():
+                raise
+    return ready
+
+
+def main():
+    os.umask(0o077)
+    cache = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache").resolve()
+    release = install(cache / "umvc2-expansion")
+    for key, name in (("MVC2_DATA", "data"), ("MVC2_EXPANSION_DIR", "guests")):
+        if not os.environ.get(key):
+            os.environ[key] = str(HOME / name)
+    launcher = release / "play"
+    os.execv(launcher, [str(launcher), *sys.argv[1:]])
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, tarfile.TarError) as error:
+        sys.exit(f"Cannot launch {TAG}. {error}\nManual download at {URL}")

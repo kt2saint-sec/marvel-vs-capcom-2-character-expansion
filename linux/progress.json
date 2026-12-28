@@ -1,5 +1,5 @@
 {
-  "revision": "9b1c473",
+  "revision": "1fcceb9",
   "milestones": [
     [
       "Selectable fighters",
@@ -29,7 +29,7 @@
       "Ground supers",
       22,
       22,
-      "All 22 solo supers activated and spent meter against idle Ryu. Zero’s Sougenmu produced delayed attacks. In separate tests Ryu blocked later hits of five mid-screen sequences after taking the first hit."
+      "All 22 solo supers spent the expected meter and recovered. Eight sequences stayed connected against late guard. Rock now completes Deadly Rave automatically on hit. Geese still requires manual follow-ups."
     ],
     [
       "Character-specific assists",
@@ -45,9 +45,9 @@
     ],
     [
       "Ground and air throws",
-      54,
-      54,
-      "All 36 grounded and 18 airborne throws paired and recovered against Ryu. Ultra Rugal needed a four-tick difference in jump timing."
+      56,
+      56,
+      "All 36 ground and 20 air inputs dealt damage, released on the requested side and recovered for both players. Some motions combine existing poses from the fighter packs."
     ]
   ]
 }

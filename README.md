@@ -1,5 +1,31 @@
 # Marvel vs. Capcom 2 Character Expansion
 
+**[Download Linux Playtest 1](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-nine-1/umvc2-expansion-linux-i386.tar.gz)**　·　[Checksums and release notes](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/tag/linux-nine-1)　·　[Controls and setup](linux/native/distribution/README.md)　·　[All 22 super inputs](linux/native/PLAYTEST.md)
+
+Play all nine guests in **Ultimate Training or Versus**. This is a native x86 Linux build of [djultra64’s Ultimate Marvel vs. Capcom 2](https://github.com/djultra64/UMVC2). You need a compatible UMVC2 data import or your own USA MVC2 and Japanese CvS2 Dreamcast discs. The guests require your existing **Dreamcast R21 expansion** or its nine Linux pack pairs. The retail discs supply the base game only.
+
+### Quick start
+
+Extract the download and open a terminal beside `play`. On x86-64 enable 32-bit support. Use Python 3.11+ for the R21 import. Skip either import if you already placed `data/` or `guests/` beside the launcher.
+
+```sh
+./play --prepare "MVC2.chd" "CVS2.chd"
+./play --import-r21 "roster-v10r21"
+./play --check
+./play
+```
+
+**Prefer Git?** Run the following, then use the commands above inside `linux/`. The first command you run with `./play` downloads and verifies the pinned build. Later launches work offline. To update, pull the main branch with `git pull --ff-only`.
+
+```sh
+git clone --depth 1 https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion.git
+cd marvel-vs-capcom-2-character-expansion/linux
+```
+
+Press **1** for Start, then **Left → Z → Down → Z** for Ultimate Training. From the initial selection, press **Up twice** and **Right four times** for Terry. If you only have the retail data, use `./play --base` to try the port without the nine guests.
+
+## Dreamcast footage
+
 [![Nine guest fighters in action in the Dreamcast R21 mod. Open the Flycast video player.](preview/roster.gif)](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/)
 
 **[▶ Watch the Flycast showcase](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/)**　·　[90-second reel](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/r21/Flycast-R21.mp4)　·　[Get the R21 tools](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/r21/R21-tools.zip)
@@ -16,11 +42,11 @@ Our independent fork brings the nine Dreamcast guests into Ultimate. You can [fo
 
 [![Linux playtest coverage for selection, entrances, taunts, wins, tag attacks, snapbacks, supers and character-specific assists](linux/progress.svg)](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/#progress)
 
-Each bar counts a specific in-game test. In the latest local Linux build, Zero landed a five-hit launcher combo and all three assists. He can use Rekkoha, Genmu Zero and Sougenmu. [See Zero’s inputs and results](linux/zero.md).
+Each bar counts a specific in-game test. In Linux testing, Zero landed a five-hit launcher combo and all three assists. He can use Rekkoha, Genmu Zero and Sougenmu. [See Zero’s inputs and results](linux/zero.md).
 
 **[Entrances, taunts and wins](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/48#issuecomment-8141726254)** · All nine fighters passed all three checks in Linux Versus. Terry and Joe now use their own taunts, and Joe has his original win pose.
 
-**Solo supers** · All 22 activated and spent meter against idle Ryu in the local Linux build. Both Deadly Rave sequences reached their finishers. Terry, Kyo and Joe landed more hits in the corner. Holding back after the opener let Ryu block later hits in five mid-screen sequences from Kyo, Rock, Geese and Joe. Joe’s full 15-hit Hurricane Tiger connected in the corner.
+**Linux Playtest 1** · All 22 solo supers spent the expected meter and returned to neutral. Eight follow-up sequences stayed connected against a late block. All 56 directional ground and air throw inputs passed from both player sides. [See the move list, test conditions and remaining limitations](linux/native/PLAYTEST.md).
 
 **Tag-in update** · All nine guests now use their R21 entry attacks in the local Linux build. Each hit once from either slot on both player sides. Blocking cost no health. [Read the test results](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/27#issuecomment-8141540121) or [inspect the importer](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/tree/linux/fighter-importer/tools/r21_import). Each guest also landed a quarter-circle-forward special and super after tagging in. Assist and matchup checks are ongoing.
 
@@ -39,6 +65,8 @@ Select an image to open its video. Each row ends with the team in Training.
 **More Zero footage**　[Sougenmu into Hadangeki](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/?clip=sougenmu) · [Three-bar Genmu Zero](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/?clip=genmu)
 
 ## Installation
+
+These instructions cover **Dreamcast R21 in Flycast**. For Linux, use the [quick start](#quick-start).
 
 **You need an existing compatible expansion.** The tools upgrade the R16 five-file build or rebuild from the original combined Zero v10 development project. A retail game alone cannot supply the imported characters. The release contains Python source, no game images, extracted sprites, sound banks, emulator or saves. The tools preserve the underlying roster and update the nine guest slots shown here.
 

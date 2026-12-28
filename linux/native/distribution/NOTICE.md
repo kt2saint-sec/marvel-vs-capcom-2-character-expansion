@@ -1,0 +1,22 @@
+# Credits and source
+
+This community Linux release modifies [UMVC2](https://github.com/djultra64/UMVC2)
+by djultra64, based on the [decompilation and PC port](https://github.com/gibletto/mvc2-naomi-dc)
+by gibletto and contributors. It adds local support for nine R21 fighters.
+The [corresponding source and build files for linux-nine-1](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/tree/linux-nine-1/linux/native)
+are available under the [GNU AGPL version 3](LICENSE) for contributor-authored
+work, subject to the [original project notice](licenses/project.md).
+
+## Third-party components
+
+- [SDL3](licenses/SDL3.txt) supplies the bundled Linux runtime.
+- [libchdr](licenses/libchdr.txt) reads CHD images and includes
+  [LZMA](licenses/lzma.txt), [miniz](licenses/miniz.txt),
+  [Zstandard](licenses/zstd.txt) and the FLAC decoder from [dr_libs](licenses/dr_libs.txt).
+  The port also uses dr_libs for audio playback.
+- [GekkoNet](licenses/GekkoNet.txt), [zpp_bits](licenses/zpp_bits.txt)
+  and [Monocypher](licenses/Monocypher.txt) provide networking and verification code.
+
+Game assets, characters and trademarks belong to their respective owners.
+This unofficial project has no affiliation with Capcom, Marvel, SNK or Sega.
+The archive excludes disc images, extracted game data and R21 character packs.
