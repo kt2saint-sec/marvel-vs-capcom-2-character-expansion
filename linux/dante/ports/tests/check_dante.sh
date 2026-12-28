@@ -23,6 +23,7 @@ for name in unbound index; do
     "$cc" "${flags[@]}" "${san[@]}" "ports/tests/dante_$name.c" "${core[@]}" -o "$out/dante_$name"
 done
 python3 -B tools/dante_contract.py --check --probes "$out"
+python3 -B tools/dante_motion_test.py
 # The original translation units target SHC. Compile only their required
 # functions. Do not link the rest of the game or open any disc.
 host=(-DHOST_PORT -DTARGET_DC -DBUILD_DATE=20000529 -Isrc -include ports/port/include/port_prefix.h)

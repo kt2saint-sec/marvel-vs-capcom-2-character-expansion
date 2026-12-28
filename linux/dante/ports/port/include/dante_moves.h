@@ -38,5 +38,6 @@ typedef struct {
 const DanteMove *dante_move(DanteAction action);
 unsigned dante_end(const DanteMove *move); /* exclusive */
 unsigned dante_windows(DanteAction action, unsigned frame, bool contact);
+bool dante_boosted_shot(unsigned frame, unsigned presses);
 DantePose dante_pose(DanteAction action, unsigned frame, bool face_right);
 #endif

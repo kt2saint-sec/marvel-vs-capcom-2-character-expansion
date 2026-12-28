@@ -62,6 +62,8 @@ typedef struct DanteInput {
 } DanteInput;
 
 DanteAction dante_command(const DanteInput *input);
+/* A recognized but unaffordable hyper still owns its two attack edges. */
+unsigned dante_rejected_buttons(const DanteInput *input);
 DanteAction dante_assist(unsigned slot);  /* 0,1,2 = alpha,beta,gamma */
 unsigned dante_bars(DanteAction action);  /* minimum to start, not a debit */
 #endif

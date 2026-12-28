@@ -245,6 +245,21 @@ static void movement_and_team(void) {
 
 int main(void) {
     normals(); powers(); followups(); movement_and_team();
+    DanteInput reject = pad("623",KEY_PUNCH);
+    for (unsigned bars=0; bars<=5; ++bars) {
+        reject.bars = bars;
+        assert(dante_rejected_buttons(&reject) == (bars<3 ? KEY_PUNCH : 0));
+    }
+    reject = pad("236",KEY_PUNCH);
+    assert(dante_rejected_buttons(&reject) == KEY_PUNCH);
+    reject = pad("214",KEY_KICK);
+    assert(dante_rejected_buttons(&reject) == KEY_KICK);
+    reject.airborne = true;
+    assert(!dante_rejected_buttons(&reject));
+    reject = pad("5",KEY_PUNCH);
+    assert(!dante_rejected_buttons(&reject));
+    reject = pad("623",KEY_HP);
+    assert(!dante_rejected_buttons(&reject));
     assert(dante_command(NULL) == DANTE_NONE);
     DanteInput p = pad("623",KEY_HP);
     p.locked = true; EXPECT(p,NONE);

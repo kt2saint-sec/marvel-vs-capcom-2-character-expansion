@@ -1,6 +1,6 @@
 # Dante on the Linux port
 
-**Private lab only.** The branch reserves ID 72 outside the live roster. The default build leaves the observer out. With `MVC2_DANTE_LAB=ON`, the native tick can generate action, collision, movement and meter requests for a test work. The observer has no renderer, playable slot or character data. It never changes a player's position, health, team order or meter.
+**Standalone observer.** See the [playable Linux adapter and move map](DANTE_PLAYTEST.md) for the separate private build. The branch reserves ID 72 outside the live roster. The default build leaves the observer out. With `MVC2_DANTE_LAB=ON`, the native tick can generate action, collision, movement and meter requests for a test work. The observer has no renderer, playable slot or character data. It never changes a player's position, health, team order or meter.
 
 I read the project’s private `PS3-REFERENCE.txt` Training observations and the [UMvC3 Dante command chart](https://w.atwiki.jp/umvsc3/pages/42.html). The notes report three advancing Crystal hits, ten lifting Jam Session hits and 28 Million Dollars hits for a bar. They also describe Air Trick crossing above the target and a launcher with four air hits. Those observations guide the tests. No video frames or measured startup data were available here. All timings, boxes, movement distances and 144-HP damage budgets below are provisional Linux design choices. Emulator wall time was never converted to game frames.
 
@@ -29,7 +29,7 @@ Direction numbers face the opponent. 6 is forward, 4 back, 2 down, 5 neutral. PP
 
 Use 22K for Air Trick on the ground or in the air. In the air, 236P gives Air Play, 236LK gives Killer Bee and 236HK gives Sky Dance. During Devil Trigger, 214HK toggles Air Raid on the ground or in the air, air 236HP becomes Thunder Bolt and air 623K becomes Vortex.
 
-Ground 236PP requests Million Dollars for one bar. During its mash window, another attack requests extra hits. Ground 214KK activates Devil Trigger for one bar when inactive. Ground 623PP requests Devil Must Die for three bars. An unavailable super does not spend meter or fall through to a normal.
+Ground 236PP requests Million Dollars for one bar. During its mash window, up to six extra attack presses strengthen the late shots. Ground 214KK activates Devil Trigger for one bar when inactive. Ground 623PP requests Devil Must Die for three bars. An unavailable super does not spend meter or fall through to a normal.
 
 After a clean launcher hold up or up-forward, then air LP, LP, HP, HK for four air contacts ending in knockdown. Only the launcher hit of Prop Shredder grants that jump. Ordinary super jump also accepts down then up within 15 samples. No air dash.
 
@@ -59,7 +59,7 @@ Frames start at zero on admission. Ranges include both ends and describe the but
 | Killer Bee | 6–18 | LK Hammer |
 | Million Dollars | 12–71 | Up to six extra attack requests without another bar debit |
 
-Hold the initiating punch for Multi-Lock or Air Play. Releasing that punch or reaching clock 45 fires. A repeated action can restart up to three times without closing the routes to other weapons. Bold Move accepts a special or hyper on frames 0–4. Devil Trigger lasts 600 unfrozen ticks. Damage scaling, healing and extra gunfire from mashing still need a live consumer.
+Hold the initiating punch for Multi-Lock or Air Play. Releasing that punch or reaching clock 45 fires. A repeated action can restart up to three times without closing the routes to other weapons. Bold Move accepts a special or hyper on frames 0–4. Devil Trigger lasts 600 unfrozen ticks. The private adapter handles provisional damage scaling, recoverable health and stronger late rounds. See the playtest notes for evidence limits.
 
 ## Native handoff
 
@@ -67,7 +67,7 @@ Hold the initiating punch for Multi-Lock or Air Play. Releasing that punch or re
 - [Host observer](../ports/port/game/dante_host.c) uses physical work indices. It reads the real switch words, throw eligibility, reciprocal victim pointers, hit flags, team permissions and gauge. It starts assist and partner hyper requests on the landing callback. The next partner reads point inputs during DHC and holds its clock during incoming travel. A delayed request must use the native prepayment path once. A team request uses physical work bits. Never debit a second time at the flash.
 - [Move plans](../ports/port/game/dante_moves.c) define each action's startup, active width, strike count, period, recovery, shape, reaction, damage, hit stop and cancel mask. Strike index `i` starts at `startup + i * period` for zero-based `i`. Sample `dante_pose` for facing-relative boxes and cues. Bind the approved art to each phase, including whiff, recovery, entry, taunt and win. Attack cues are proposals. Apply stop and damage only on a valid `dante_impact` receipt. Key projectiles by physical work and serial. On `destroy` retire the old serial before spawning its replacement.
 - For a one-tick throw tap, keep the sampled direction and recheck native throw range on admission. A grip on frame 3 requires reciprocal catch links to the opposing point. It attaches without damage. A strike flag alone cannot confirm it. Losing the pair or switching victims cancels release. A successful release on 14 issues damage and detach once. A tech or interruption only detaches. `dante_place` computes bounded throw and tag positions. A tag transfers excess pushback to the attacker without a forced switch. Air Trick asks for a streak, disappearance and one warp on 12, above and behind the target where space permits. No invulnerability is assumed.
-- All three hypers request the blue presentation. Intro requests run halo 0–2, dark 3–4, cut-in 5–9. Million Dollars proposes horizontal fire from 12. Devil Must Die suppresses strikes after its opener unless it hits cleanly. Normals, assists, projectiles and effects still need real asset registration, collision dispatch and on-screen checks.
+- All three hypers request the blue presentation. Intro requests run halo 0–2, dark 3–4, cut-in 5–9. Million Dollars proposes horizontal fire from 12. Devil Must Die suppresses strikes after its opener unless it hits cleanly. These observer requests alone cannot verify what the private Linux adapter actually renders.
 
 ## Controls importer and index
 

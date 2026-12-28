@@ -99,6 +99,17 @@ unsigned dante_end(const DanteMove *m) {
     return m->startup + (m->hits ? (m->hits - 1) * m->period + m->active : 0) + m->recovery;
 }
 
+/* Each new press empowers a late round, never the knockdown or recovery. */
+bool dante_boosted_shot(unsigned frame, unsigned presses) {
+    const DanteMove *m = &moves[DANTE_MILLION_DOLLARS];
+    if (frame < m->startup || !presses) return false;
+    unsigned elapsed = frame - m->startup;
+    unsigned i = elapsed / m->period;
+    unsigned last = m->hits-1;
+    if (presses > 6) presses = 6;
+    return elapsed % m->period < m->active && i >= last-presses && i < last;
+}
+
 unsigned dante_windows(DanteAction a, unsigned t, bool contact) {
     const DanteMove *m = dante_move(a);
     if (!m || t >= dante_end(m)) return 0;
@@ -159,7 +170,17 @@ DantePose dante_pose(DanteAction a, unsigned t, bool right) {
             case DS_THRUST: p.attack = (DanteBox){10,26,83+extend,68}; p.hurt.right=34; break;
             case DS_SWEEP: p.attack = (DanteBox){-8,20,73+extend,88}; break;
             case DS_GRIP: p.attack = (DanteBox){0,14,42,79}; break;
-            case DS_SHOT: p.attack = (DanteBox){26+step*12,39,66+step*12,63}; break;
+            case DS_SHOT:
+                p.attack = (DanteBox){26+step*12,39,66+step*12,63};
+                if (a == DANTE_CLAY_PIGEON)
+                    p.attack = (DanteBox){18,48+step*12,68,96+step*12};
+                if (a == DANTE_COLD_SHOWER)
+                    p.attack = (DanteBox){18,0,70+step*10,34};
+                if (a == DANTE_HYSTERIC || a == DANTE_MULTI_LOCK_RELEASE)
+                    p.attack = (DanteBox){34+step*80,36,126+step*80,72};
+                if (a == DANTE_THUNDER_BOLT)
+                    p.attack = (DanteBox){44,40,184,69};
+                break;
             case DS_COLUMN:
                 p.attack = (DanteBox){5,0,57,144+12*i};
                 if (a==DANTE_JAM_SESSION) {
@@ -171,7 +192,10 @@ DantePose dante_pose(DanteAction a, unsigned t, bool right) {
                 p.effect=DE_ICE;
                 p.attack = (DanteBox){4+22*step,0,100+22*step,64};
                 break;
-            case DS_RAIN: p.attack = (DanteBox){12,0,78,165}; break;
+            case DS_RAIN:
+                p.attack = a == DANTE_RAIN_STORM ? (DanteBox){-9,-128,37,18}
+                                                : (DanteBox){12,0,78,165};
+                break;
             case DS_BEAM:
                 p.effect=DE_GUNFIRE;
                 p.attack = (DanteBox){5,12,640,88};

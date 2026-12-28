@@ -64,6 +64,16 @@ static DanteAction team(const DanteInput *in, enum Motion m, unsigned buttons) {
     return buttons == KEY_A1 ? DANTE_ASSIST_1 : DANTE_ASSIST_2;
 }
 
+unsigned dante_rejected_buttons(const DanteInput *in) {
+    if (!in || in->bars >= 3 || !(in->pressed & KEY_ATCK)) return 0;
+    DanteInput funded = *in;
+    funded.bars = 3;
+    DanteAction a = dante_command(&funded);
+    if (in->bars >= dante_bars(a)) return 0;
+    if (a == DANTE_MILLION_DOLLARS || a == DANTE_DEVIL_MUST_DIE) return KEY_PUNCH;
+    return a == DANTE_DEVIL_TRIGGER ? KEY_KICK : 0;
+}
+
 static DanteAction follow(const DanteInput *in, unsigned b) {
     if (!(in->windows & DANTE_FOLLOW)) return DANTE_NONE;
     unsigned d = in->direction;

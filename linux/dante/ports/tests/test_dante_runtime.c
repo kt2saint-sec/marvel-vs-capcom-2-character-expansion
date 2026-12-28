@@ -499,7 +499,32 @@ static void twirl(void) {
     }
 }
 
+static void weapon_geometry(void) {
+    for (unsigned taps=0;taps<=8;taps++) {
+        int boosted=0;
+        for (unsigned t=0;t<119;t++) {
+            bool on=dante_boosted_shot(t,taps);
+            if (on) CHECK(t>=75 && t<93 && dante_pose(DANTE_MILLION_DOLLARS,t,true).strike>0);
+            boosted+=on;
+        }
+        CHECK(boosted==2*(int)(taps>6?6:taps));
+    }
+    DantePose rain=dante_pose(DANTE_RAIN_STORM,5,true);
+    CHECK(rain.attack.bottom<0 && rain.attack.top<=18);
+    CHECK(dante_pose(DANTE_ACID_RAIN,12,true).attack.top>150);
+    CHECK(dante_pose(DANTE_CLAY_PIGEON,8,true).attack.top>=120);
+    CHECK(dante_pose(DANTE_COLD_SHOWER,5,true).attack.bottom==0);
+    CHECK(dante_pose(DANTE_THUNDER_BOLT,7,false).attack.left==-184);
+    for(int i=0;i<3;i++) {
+        DantePose shot=dante_pose(DANTE_MULTI_LOCK_RELEASE,4+i,true);
+        DantePose rocket=dante_pose(DANTE_HYSTERIC,12+i,false);
+        CHECK(shot.attack.right==-rocket.attack.left);
+        CHECK(shot.attack.left==34+i*80);
+    }
+}
+
 int main(void) {
+    weapon_geometry();
     plans(); human_inputs(); chains(); team_and_contact_fixtures(); interrupts();
     transitions(); corners(); branch_windows(); twirl();
     printf("Dante runtime passed %u checks, %u input ticks, %u pose frames, %u impact probes.\n",
