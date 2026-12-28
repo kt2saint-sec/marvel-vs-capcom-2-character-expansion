@@ -189,9 +189,14 @@ def commands(src, key, raw, modules):
             literal(read("kyo_commands"), "COMMANDS")
         ):
             hyper = action == 29
+            # kyo_commands kept its old descriptor name when the R21
+            # actor changed. Both strengths enter 14/90, recovery is 14/91.
+            rush = sel == 6 and hyper
+            if rush:
+                require(name == "mushiki", "Kyo selector 6 descriptor changed")
             words = [3, flags, 5 if hyper else 0, 0, *steps, buttons]
             add(
-                name,
+                "rush" if rush else name,
                 sel,
                 32 + 8 * i,
                 int(hyper),
@@ -199,6 +204,7 @@ def commands(src, key, raw, modules):
                 words,
                 section="dat",
                 bank="private",
+                animation=(14, 90, 90) if rush else None,
             )
             off += 16
             if name in ("oniyaki", "kai", "oboro"):

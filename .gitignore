@@ -11,3 +11,15 @@ __pycache__/
 *.zip
 .env*
 .DS_Store
+/linux/data/
+/linux/guests/
+/linux/native/distribution/data/
+/linux/native/distribution/guests/
+/build/
+*.dat
+*.art
+*.vq565
+*.tar.gz
+umvc2
+umvc2.cfg
+libSDL3.so.0

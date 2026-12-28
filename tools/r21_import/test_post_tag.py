@@ -1,22 +1,40 @@
 """Synthetic failures for the numeric checks in the Linux match replay."""
 import unittest
 
-from .post_tag import CASES, DAMAGE, check
+from .post_tag import CASES, DAMAGE, check, check_wind
+
+
+class WindCheck(unittest.TestCase):
+    def test_both_winds(self):
+        check_wind([(16, 18), (17, 26)], True, 183)
+        check_wind([(71, 64)], False, 318)
+
+    def test_no_invisible_or_mismatched_wind(self):
+        for layers, small in (([], True), ([(17, 26)], True), ([], False), ([(71, 18)], False)):
+            with self.subTest(layers=layers, small=small):
+                with self.assertRaisesRegex(AssertionError, "wind layer"):
+                    check_wind(layers, small, 183)
 
 
 class MatchCheck(unittest.TestCase):
     def setUp(self):
-        # Fictional fixture with one tag, a projectile and a four-hit super.
+        # One tag, a projectile and five release events on Rock's storm.
         self.name = "rock"
         _, _, tag, special, hyper = CASES[self.name]
         self.rows = {}
-        for t in (119, *range(140, 156), 225, 309, 310, 425, 509, 510, 929):
+        hits = (550, 567, 585, 602, 620)
+        for t in (119, *range(140, 156), 225, 309, 310, 425, 509, *range(510, 683), 929):
             self.rows[t] = dict(active=True, action=0, animation=(0, 0, 0), enemy=0,
-                                hp=144 - tag * (t >= 148) - 8 * (t >= 425) - 40 * (t >= 929),
-                                bars=3 - int(t >= 510))
+                                hp=144 - tag * (t >= 148) - 8 * (t >= 425) -
+                                sum(loss for hit, loss in zip(hits, (10, 10, 10, 9, 9)) if t >= hit),
+                                bars=3 - int(t >= 510), partial=10)
         self.rows[225]["enemy"] = 17
         self.rows[310].update(action=21, animation=special)
         self.rows[510].update(action=29, animation=hyper)
+        self.rows[550].update(action=29, animation=(6, 18, 53))
+        self.rows[635].update(action=29, animation=(6, 18, 56))
+        for t in hits:
+            self.rows[t].update(received=80, reaction=0, enemy=32)
 
     def test_tag_landing(self):
         self.assertEqual(set(CASES), set(DAMAGE))
@@ -30,6 +48,26 @@ class MatchCheck(unittest.TestCase):
     def test_incomplete_super(self):
         self.rows[929]["hp"] += 20
         with self.assertRaisesRegex(AssertionError, "damage"):
+            check(self.name, self.rows)
+
+    def test_delayed_fifth_pulse_with_same_total(self):
+        self.rows[620]["hp"] += 9
+        with self.assertRaisesRegex(AssertionError, "at 620"):
+            check(self.name, self.rows)
+
+    def test_double_flash_pause(self):
+        self.rows[550]["animation"] = (6, 18, 50)
+        with self.assertRaisesRegex(AssertionError, "super phase"):
+            check(self.name, self.rows)
+
+    def test_wrong_super_recovery(self):
+        self.rows[635]["animation"] = (6, 18, 53)
+        with self.assertRaisesRegex(AssertionError, "super phase"):
+            check(self.name, self.rows)
+
+    def test_partial_meter_refund(self):
+        self.rows[929]["partial"] += 1
+        with self.assertRaisesRegex(AssertionError, "refund"):
             check(self.name, self.rows)
 
     def test_punch_fallback(self):

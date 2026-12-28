@@ -11,6 +11,7 @@ from .handoff import validate
 from .mechanics import deployed_tag
 from .pack import seq, validate_boxes
 from .source import GUESTS, verify
+from .throw_audit import REFERENCES, audit_throws, compare_poses
 from .verify import cases
 
 
@@ -69,6 +70,36 @@ class HandoffTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     self.check()
                 self.data["commands"][0][field] = old
+
+
+class ThrowAuditTest(unittest.TestCase):
+    def test_pinned_references(self):
+        self.assertEqual(set(REFERENCES), set(GUESTS) - {"zero"})
+        self.assertEqual(REFERENCES["rock"], ((10, 23), (10, 4), (10, 23)))
+
+    def test_pose_timing(self):
+        self.assertTrue(compare_poses([3, 3, 5, 3], [3, 5, 5, 3], False))
+        with self.assertRaisesRegex(ValueError, "pose order"):
+            compare_poses([3, 5, 5], [3, 5, 3], False)
+
+    def test_uniform_sampling(self):
+        self.assertFalse(compare_poses([2, 7, 4], [2, 7, 3, 4], True))
+        with self.assertRaisesRegex(ValueError, "sampling"):
+            compare_poses([2, 3, 4], [2, 7, 3, 4], True)
+
+    def test_zero_back_triplet(self):
+        anim = bytearray(0x240)
+        struct.pack_into("<I", anim, 0x100 + 20 * 4, 0x16C)
+        for i in range(6):
+            offset = 0x188 + i * 20
+            struct.pack_into("<I", anim, 0x16C + 4 * i, offset)
+            anim[offset + 3] = 0x80
+        binding = dict(group=20, sequences=[0, 1, 2])
+        rows = audit_throws("zero", binding, anim)
+        self.assertEqual([r["sequence"] for r in rows if r["direction"] == "back"], [3, 4, 5])
+        anim[offset + 3] = 0
+        with self.assertRaisesRegex(ValueError, "unterminated"):
+            audit_throws("zero", binding, anim)
 
 
 class GuardTest(unittest.TestCase):

@@ -27,6 +27,6 @@ gcc -m32 -std=gnu17 -ffunction-sections -fdata-sections -fno-strict-aliasing \
     -fsigned-char -O1 -Iinclude -Iports/port/include -Iports/port/render -Isrc \
     -Wno-implicit-function-declaration -Wno-builtin-declaration-mismatch \
     -include ports/port/include/port_prefix.h -DTARGET_DC -DBUILD_DATE=20000529 \
-    -DMVC2_DC_HOLD tools/r21_import/test_grip.c src/pl_char.c src/pl_dm.c \
+    -DMVC2_DC_HOLD tools/r21_import/test_grip.c src/pl_char.c src/pl_dm.c src/dc/guest_rugal_pair.c \
     -Wl,--gc-sections -o "$scratch/test"
 (cd "$packs" && "$scratch/test")

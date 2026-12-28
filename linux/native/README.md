@@ -1,12 +1,12 @@
-# Nine-fighter Linux expansion
+# Nine-fighter Linux playtest
 
-[Native source patch](umvc2.patch) · [Importer and tests](../../tools/r21_import/USAGE.md) · [Original PC port by djultra64](https://github.com/djultra64/UMVC2)
+**[Download the Linux build](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-nine-1/umvc2-expansion-linux-i386.tar.gz)** · [Player guide](distribution/README.md) · [Inputs and test results](PLAYTEST.md) · [Source patch](umvc2.patch)
 
-This source update adds Terry Bogard, Kyo Kusanagi, Iori Yagami, Rock Howard, Geese Howard, Joe Higashi, Haohmaru, Ultra Rugal and Zero to Ultimate. It covers selection and HUD labels, tag attacks, throw positioning, specials, supers, counter reactions, effects and regression tests. The patch includes the latest Geese counter positioning changes and Zero’s launcher adjustments.
+This build adds Terry Bogard, Kyo Kusanagi, Iori Yagami, Rock Howard, Geese Howard, Joe Higashi, Haohmaru, Ultra Rugal and Zero to Ultimate Training and Versus. Use the archive for a prebuilt i386 executable and SDL3. Supply the game data and compatible R21 packs separately.
 
-## Apply to a clean checkout
+## Build from source
 
-Start at the root of this expansion repository. Use an empty destination for the upstream checkout. The patch targets the exact upstream revision below. It already contains the earlier guest fixes.
+From the root of the expansion repository or the extracted archive’s `source` directory, use an empty destination. The patch contains the prior guest fixes. It applies once to the exact upstream revision shown here.
 
 ```sh
 set -eu
@@ -21,12 +21,22 @@ cp -R "$EXPANSION/tools/r21_import" tools/
 python3 -B -m unittest tools.r21_import.test_import tools.r21_import.test_post_tag
 ```
 
-Follow the [upstream build instructions](https://github.com/djultra64/UMVC2/tree/409c70a8f33be96558654f9094ad779492d79cf1) for Linux i386. Prepare the game data separately. The [importer guide](../../tools/r21_import/USAGE.md) lists the required R21 inputs. Set `MVC2_EXPANSION_DIR` to the directory holding the nine matching DAT and ART pairs before starting the game. Select **Ultimate** in Training or Versus. This repository does not provide the private packs, disc data, music or a playable binary.
+Use a Linux i386 environment with GCC, G++, Python 3.11+, Ninja, CMake and 32-bit SDL3. Set `SDL_PREFIX` to the SDL3 installation prefix. See the [upstream port instructions](https://github.com/djultra64/UMVC2/blob/409c70a8f33be96558654f9094ad779492d79cf1/ports/README.md#linux-32-bit-x86) and [SDL source](https://github.com/libsdl-org/SDL/tree/release-3.4.2). The playtest uses an i686 toolchain on Debian 12.
 
-## Test coverage
+```sh
+cmake -S ports -B build-linux -G Ninja -DCMAKE_PREFIX_PATH="${SDL_PREFIX:?Set SDL_PREFIX}" \
+  -DMVC2_DECOMP="$PWD" -DMVC2_VERSION=expansion-1fcceb9 -DBUILD_TESTING=ON \
+  -DCMAKE_SKIP_RPATH=OFF -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON \
+  "-DCMAKE_C_FLAGS=-ffile-prefix-map=$PWD/=" "-DCMAKE_CXX_FLAGS=-ffile-prefix-map=$PWD/="
+cmake --build build-linux
+cp -L "$SDL_PREFIX/lib/libSDL3.so.0" build-linux/
+cp "$EXPANSION/linux/native/distribution/play" build-linux/
+chmod +x build-linux/play
+ctest --test-dir build-linux --output-on-failure
+```
 
-The nine-fighter playtest covered 22 solo super activations, 54 close attack inputs, 36 ground throws, 18 air throws and both quarter-circle-forward commands after tagging in. Five mid-screen sequences allowed a late guard in the tested setup. Rock’s Deadly Rave connected for 15 hits with tight follow-up timing. Slower follow-ups allowed a block. The subsequent Geese counter adjustment has separate grip and counter tests. Matchups, assists and team combinations still need testing.
+Some integration tests require local game inputs. To use the built program, follow the [player guide](distribution/README.md) from `build-linux`. Developers with the original R21 project can also use the [importer and regression tests](../../tools/r21_import/USAGE.md).
 
 ## Credits and license
 
-The Linux changes build on [djultra64’s Ultimate Marvel vs. Capcom 2](https://github.com/djultra64/UMVC2) and the work of [gibletto and contributors](https://github.com/gibletto/mvc2-naomi-dc). The expansion team modified these sources for the nine guest fighters on 2026-12-28. See the [AGPL-3.0 license](LICENSE), [upstream notice](NOTICE.md) and [port notices](ports/NOTICE.md).
+[djultra64](https://github.com/djultra64/UMVC2) created Ultimate Marvel vs. Capcom 2 using the work of [gibletto and contributors](https://github.com/gibletto/mvc2-naomi-dc). The expansion team modified these sources for the nine guest fighters on 2026-12-28. See the [AGPL-3.0 license](LICENSE), [upstream notice](NOTICE.md), [port notices](ports/NOTICE.md) and [runtime notices](distribution/NOTICE.md).

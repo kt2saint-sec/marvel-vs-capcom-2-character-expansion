@@ -2,7 +2,16 @@
 
 The importer converts the nine guest slots in the original private R21 mod. It does not install files, run a game, modify the original release or convert compiled character programs into C. Runtime behavior still depends on the native actor code. The public source package contains no game files.
 
-## Local conversion
+## Import from the R21 release
+
+Players only need a matching R21 expansion track to export the Linux fighters. The [Linux launcher](../../linux/native/distribution/README.md) includes this conversion. From the repository root with Python 3.11+, use the commands below to check an existing R21 folder and write the packs to a new directory. The exporter reads Track 3, reconstructs Zero’s lettering from the selection atlas and verifies all 18 expected SHA-256 values. It never overwrites an output directory.
+
+```sh
+python3 -B -m tools.r21_import.export_r21 "roster-v10r21" --check
+python3 -B -m tools.r21_import.export_r21 "roster-v10r21" --out linux/guests
+```
+
+## Developer conversion from the original project
 
 Use Python 3.11 or later from the repository containing this tool. Use trusted, authorized project inputs. The private mod directory must contain the pinned roster-v10r21 release, its original Python tools and logs/host-assist-r21.log. The replay additionally uses that project's tests. Use a compatible native Linux source checkout with guest_ids.h, guest_images.inc, guest_throw.c and the command and animation readers. Use the [native patch](../../linux/native/README.md) with the documented upstream revision.
 

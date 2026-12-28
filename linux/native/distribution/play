@@ -1,0 +1,181 @@
+#!/usr/bin/env python3
+"""Start the Linux port from an unpacked release. Python 3.8+, standard library."""
+import argparse
+import fcntl
+import os
+from pathlib import Path
+import struct
+import subprocess
+import sys
+import tempfile
+import zlib
+
+
+ROOT = Path(__file__).resolve().parent
+PROGRAM = ROOT / "umvc2"
+FILES = "manifest.txt effects fighters menus music online scenes sounds stages system".split()
+DEFAULTS = """fullscreen = off
+window = 1280x720
+scale = aspect
+unlock = all
+update_check = off
+renderer = soft
+"""
+# Match guest_images.inc. The art archive has its own checksummed header.
+GUESTS = {
+    "terry":    (60, 1034896, 0x9E8A0358),
+    "kyo":      (62, 1138140, 0x442EA931),
+    "iori":     (64, 1054280, 0xAF07D7FA),
+    "rock":     (66, 1357344, 0x06B7D0EF),
+    "geese":    (67, 1204768, 0x155C7A7B),
+    "joe":      (68,  846972, 0x9BC2E899),
+    "haohmaru": (69,  955256, 0x3B0732EA),
+    "rugal":    (70, 1163664, 0x7AD313A2),
+    "zero":     (71,  940596, 0x607DD077),
+}
+
+
+def folder(var, default):
+    return Path(os.environ.get(var) or default).expanduser().resolve()
+
+
+def art_ok(path, ident):
+    pictures = 5 * 64 * 64 * 2 + 0x4000 + 0x4800 + 0x20000
+    start = 20 + pictures
+    if not start + 12 <= path.stat().st_size <= start + 65536:
+        return False
+    raw = path.read_bytes()
+    magic, actor, size, checksum = struct.unpack_from("<8sIII", raw)
+    a, b, c = struct.unpack_from("<III", raw, start)
+    return (magic == b"GUEST01\0" and actor == ident and size == len(raw) - start
+            and 12 == a < b < c < size and not ((b | c | size) & 1)
+            and zlib.adler32(raw[20:]) == checksum)
+
+
+def check_guests(guests):
+    bad = []
+    for key, (ident, size, crc) in GUESTS.items():
+        dat, art = guests / (key + ".dat"), guests / (key + ".art")
+        if not dat.is_file() or dat.stat().st_size != size or zlib.crc32(dat.read_bytes()) != crc:
+            bad.append(dat.name)
+        if not art.is_file() or not art_ok(art, ident):
+            bad.append(art.name)
+    if bad:
+        sys.exit(f"Missing or incompatible R21 files in {guests}\n"
+                 + ", ".join(bad) + "\nUse ./play --base to play without these guests.")
+
+
+def data_links(target, data):
+    # The port uses one directory for saves and game data. Link only its imported files.
+    # Replace the data pointer atomically on an update, leaving real files untouched.
+    pointer = target / ".import"
+    for name in FILES:
+        link = target / name
+        expected = Path(pointer.name) / name
+        if not link.is_symlink() or os.readlink(link) != str(expected):
+            if link.exists() or link.is_symlink():
+                sys.exit(f"Cannot create a data link over an existing file at {link}")
+            link.symlink_to(expected)
+    if pointer.exists() and not pointer.is_symlink():
+        sys.exit(f"Cannot replace an existing file at {pointer}")
+    with tempfile.TemporaryDirectory(dir=target) as tmp:
+        staged = Path(tmp) / "data"
+        staged.symlink_to(data)
+        staged.replace(pointer)
+
+
+def prepare(env, directory, *args):
+    try:
+        return subprocess.run([str(PROGRAM), "--prepare", *args],
+                              env=dict(env, RECOMPLAUNCHER_DATA=str(directory)),
+                              stdout=subprocess.PIPE, text=True)
+    except FileNotFoundError:
+        sys.exit("Cannot start umvc2. Enable 32-bit x86 support and install the i386 glibc loader.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("--base", action="store_true", help="play or check without the nine R21 guests")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true", help="check installed files without opening the game")
+    mode.add_argument("--prepare", nargs=2, metavar=("MVC2", "CVS2"),
+                      help="import your USA and Japan Dreamcast discs, then exit")
+    mode.add_argument("--import-r21", type=Path, metavar="TRACK_OR_FOLDER",
+                      help="convert an existing R21 Track 3 into all nine Linux guest packs")
+    args = parser.parse_args()
+    if args.import_r21:
+        if sys.version_info < (3, 11):
+            sys.exit("Importing R21 requires Python 3.11 or newer.")
+        if args.base:
+            parser.error("--base cannot be combined with --import-r21")
+        source = ROOT / "source"
+        if not (source / "tools/r21_import/export_r21.py").is_file():
+            sys.exit("Keep the source directory beside play when importing R21.")
+        guests = folder("MVC2_EXPANSION_DIR", ROOT / "guests")
+        track = args.import_r21.expanduser().resolve()
+        return subprocess.call([sys.executable, "-I", "-B", "-c",
+            "import runpy, sys; sys.path.insert(0, sys.argv.pop(1)); "
+            "runpy.run_module('tools.r21_import.export_r21', run_name='__main__')",
+            str(source), str(track), "--out", str(guests)])
+    if not PROGRAM.is_file() or not (ROOT / "libSDL3.so.0").is_file():
+        sys.exit("Extract umvc2 and libSDL3.so.0 beside play.")
+    if not os.access(PROGRAM, os.X_OK):
+        sys.exit("Make umvc2 executable with chmod +x umvc2")
+    if ":" in str(ROOT) or ";" in str(ROOT):
+        sys.exit("Move the release to a folder without colons or semicolons.")
+    os.umask(0o077)
+    data = folder("MVC2_DATA", ROOT / "data")
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("MVC2_", "RECOMPLAUNCHER"))}
+    env.update(LD_LIBRARY_PATH=str(ROOT), RECOMPLAUNCHER="1")
+    if args.prepare:
+        if len(os.fsencode(data)) >= 1024:
+            sys.exit("Choose a shorter path for the data folder.")
+        result = prepare(env, data, "--disc", args.prepare[0], "--cvs2-disc", args.prepare[1])
+        print(result.stdout, end="")
+        return result.returncode
+
+    # With no disc arguments the port checks both imports. Use a disposable
+    # profile because even its command-line importer can seed settings files.
+    with tempfile.TemporaryDirectory() as tmp:
+        data_links(Path(tmp), data)
+        result = prepare(env, tmp)
+        if result.returncode:
+            sys.exit(result.stdout + f"Check the imported data at {data}. "
+                     "Run ./play --prepare MVC2_DISC CVS2_DISC with your two disc images.")
+    print("OK  Native loader and both Dreamcast imports", flush=True)
+    if not args.base:
+        guests = folder("MVC2_EXPANSION_DIR", ROOT / "guests")
+        if len(os.fsencode(guests)) + 16 >= 1536:
+            sys.exit("Choose a shorter path for the guests folder.")
+        check_guests(guests)
+        env["MVC2_EXPANSION_DIR"] = str(guests)
+        print("OK  All nine R21 data and art pairs", flush=True)
+    if args.check:
+        return 0
+
+    profile = folder("XDG_DATA_HOME", Path.home() / ".local/share") / "umvc2-expansion"
+    if profile.resolve() == data or len(os.fsencode(profile)) >= 1024:
+        sys.exit("Use a short, separate folder for imported data and the player profile.")
+    profile.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with (profile / ".lock").open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            sys.exit("The game is already using this profile.")
+        os.set_inheritable(lock.fileno(), True)
+        data_links(profile, data)
+        try:
+            with (profile / "umvc2.cfg").open("x") as cfg:
+                cfg.write(DEFAULTS)
+        except FileExistsError:
+            pass
+        env["RECOMPLAUNCHER_DATA"] = str(profile)
+        os.chdir(profile)
+        os.execve(PROGRAM, [str(PROGRAM), "--net", "off"], env)
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except (OSError, struct.error, UnicodeError) as exc:
+        sys.exit(f"Cannot start the game. {exc}")

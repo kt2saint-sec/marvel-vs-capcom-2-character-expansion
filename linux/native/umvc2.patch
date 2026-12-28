@@ -669,6 +669,64 @@ index 0000000000000000000000000000000000000000..e6602beb88a0167730a2a3cd69e4696b
 +    [G_HAOHMARU] = {955256, 0x3b0732eau},
 +    [G_RUGAL] = {1163664, 0x7ad313a2u},
 +    [G_ZERO] = {940596, 0x607dd077u},
+diff --git a/ports/port/sdl/guest_joe_data.h b/ports/port/sdl/guest_joe_data.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..8739262003eef8a4e0a6a65b8050b5188eda1b30
+--- /dev/null
++++ b/ports/port/sdl/guest_joe_data.h
+@@ -0,0 +1,52 @@
++#ifndef GUEST_JOE_DATA_H
++#define GUEST_JOE_DATA_H
++#include <stdint.h>
++#include <string.h>
++
++/* Joe's CRC-checked private R21 copy. Timings are simulation ticks.
++   The donor's neutral and directional jumps all use the same seven
++   pictures, 98..104. Share one complete arc at each jump height. */
++static int guest_joe_data(uint8_t *image, size_t size)
++{
++    enum { FRAME = 20, TABLE = 0xf050, NORMAL = 0xda80, SUPER = 0xdbdc };
++    static const uint32_t old[] = {
++        0xd9f0, NORMAL, 0xdb24, 0xde04, 0xde1c, 0xde34,
++        SUPER, 0xdc94, 0xdd4c, 0xde4c, 0xde78, 0xdea4
++    };
++    static const uint8_t normal[] = {6,6,7,8,7,7,6};
++    static const uint8_t high[] = {4,5,10,12,15,14,13,8};
++    uint32_t section[9], table;
++    if (size != 846972) return 0;
++    memcpy(section, image, sizeof section);
++    if (section[5] != 0xb6ec0 || section[8] != 0xcb91c) return 0;
++    uint8_t *anim = image + section[5];
++    uint8_t *hk = image + section[8] + 114 * 28;
++    uint8_t *air = hk + 2 * 28;
++    memcpy(&table, anim + 0x104, 4);
++    if (table != TABLE || memcmp(anim + table, old, sizeof old) ||
++        hk[8] != 4 || hk[9] != 11 || air[8] != 4 || air[9] != 11) return 0;
++
++    /* Keep the four takeoff ticks, direction-specific physics, collision
++       patterns and landing events. Center the tuck on the measured apex. */
++    for (int i = 0; i < 3; ++i) {
++        memcpy(anim + table + 4*i, &old[1], 4);
++        memcpy(anim + table + 4*(i+6), &old[6], 4);
++    }
++    for (int i = 0; i < 7; ++i) anim[NORMAL + FRAME*(1+i) + 2] = normal[i];
++    for (int i = 0; i < 8; ++i) anim[SUPER + FRAME*(1+i) + 2] = high[i];
++
++    /* Jump LP 10/18 and 10/24 ran 103,104,103,104 across the transition
++       to group 1. Leave the extension to the existing fall animation. */
++    anim[0x6000 + FRAME*6 + 4] = 103;
++    anim[0x6338 + FRAME*6 + 4] = 103;
++
++    /* Use the game's own weight adjustment, escape window and damage.
++       The knee pops the victim up. An airborne shoulder throw casts down
++       instead of launching a second super jump above the camera. */
++    hk[8] = 2;
++    hk[9] = 8;
++    air[8] = 10;
++    air[9] = 7;
++    return 1;
++}
++#endif
 diff --git a/ports/port/sdl/guest_names.h b/ports/port/sdl/guest_names.h
 new file mode 100644
 index 0000000000000000000000000000000000000000..078545de81b6562b3132943d52fc393d471a5c63
@@ -878,15 +936,16 @@ index 0000000000000000000000000000000000000000..078545de81b6562b3132943d52fc393d
 +#endif
 diff --git a/ports/port/sdl/guest_profiles.c b/ports/port/sdl/guest_profiles.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..270c6670e2330029e9abd1082fe20e3c873feb43
+index 0000000000000000000000000000000000000000..b3436f54b043864100291509a8c3cf8bdef96ac1
 --- /dev/null
 +++ b/ports/port/sdl/guest_profiles.c
-@@ -0,0 +1,49 @@
+@@ -0,0 +1,75 @@
 +/* Private, versioned character data, never fetched or bundled with the host. */
 +#include "fighter_roster.h"
 +#include "guest_ids.h"
 +#include "guest_art.h"
 +#include "guest_terry_jump.h"
++#include "guest_joe_data.h"
 +#include "guest_geese_recovery.h"
 +#include "guest_zero_data.h"
 +static int rugal_meter(int move) { return move==44 || move==45 ? 3 : 1; }
@@ -912,8 +971,33 @@ index 0000000000000000000000000000000000000000..270c6670e2330029e9abd1082fe20e3c
 +    int valid = p && fread(p, 1, size, fp) == size && fgetc(fp) == EOF && !ferror(fp)
 +            && SDL_crc32(0, p, size) == approved[id].crc;
 +    fclose(fp);
++    if (valid && id == G_ROCK) {
++        /* Frame 139 used body rectangle 177 for Storm, centered on Rock.
++           Use two spare rows on the checked in-memory copy, one for the
++           broad lower flare and one for the narrower upper shafts.
++           Keep the clash receiver and Rock's own body boxes unchanged. */
++        static const int16_t storm[2][4] = {{-60,88,-59,59},{-88,57,-155,37}};
++        static const int16_t attacks[2] = {201,202};
++        uint32_t offsets[9];
++        memcpy(offsets, p, sizeof offsets);
++        valid = offsets[6] == 1338144 && offsets[7] == 1340768 && offsets[8] == 1344192;
++        if (valid) {
++            memcpy(p + offsets[6] + 139*16, attacks, sizeof attacks);
++            memcpy(p + offsets[7] + 201*8, storm, sizeof storm);
++        }
++    }
++    if (valid && id == G_JOE) valid = guest_joe_data(p, size);
 +    if (valid && id == G_TERRY) valid = guest_terry_jump(p, size);
 +    if (valid && id == G_GEESE) valid = guest_geese_recovery(p, size);
++    /* The original Rugal HK toss has one impact. Combine the two
++       previous hits (15 + 8) on the in-memory release row. */
++    if (valid && id == G_RUGAL) {
++        uint32_t hits;
++        memcpy(&hits, p + 8 * 4, sizeof hits);
++        if (hits > size || size - hits < 75 * 28 ||
++            p[hits + 36 * 28] != 8 || p[hits + 74 * 28] != 15) valid = 0;
++        else p[hits + 36 * 28] += p[hits + 74 * 28];
++    }
 +    if (valid && id == G_ZERO) valid = guest_zero_data(p, size);
 +    if (!valid) { free(p); return 0; }
 +    *length = size;
@@ -1636,10 +1720,10 @@ index bf9307471a9a252d150133a914797a9ea6a1b5c9..f38f667f2ec57f22bfbb3443e730a479
              pushblock();
 diff --git a/src/dc/guest_columns.c b/src/dc/guest_columns.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..b2e6a256cc92895bef54b74d8c499389f9bc144d
+index 0000000000000000000000000000000000000000..294d0610a1dbd02b6c7fcd5a2ce2ac43dd28f07c
 --- /dev/null
 +++ b/src/dc/guest_columns.c
-@@ -0,0 +1,138 @@
+@@ -0,0 +1,141 @@
 +/* Iori's Ya Sakazuki (QCB+PP). Only the pillars can hit. */
 +#if defined(HOST_PORT) && defined(TARGET_DC)
 +#include "player.h"
@@ -1748,6 +1832,9 @@ index 0000000000000000000000000000000000000000..b2e6a256cc92895bef54b74d8c499389
 +        HIT_RESET(w);
 +        w->routine_2 = START;
 +        pl_char_set(w,17,53);
++        /* Warn a blocking opponent before the flash freezes guard input.
++           Iori's own attack number stays zero. Only a pillar can hit. */
++        w->cg_atck_flag |= CG_ATCK_ON;
 +        break;
 +    case START:
 +        pl_char_move(w);
@@ -1780,10 +1867,10 @@ index 0000000000000000000000000000000000000000..b2e6a256cc92895bef54b74d8c499389
 +#endif
 diff --git a/src/dc/guest_gigantic_pressure.c b/src/dc/guest_gigantic_pressure.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..3fbcb93442442fcb72e34638204e275e5d9e01b2
+index 0000000000000000000000000000000000000000..e102ce9124afc58bb091f096a643c558b059cf48
 --- /dev/null
 +++ b/src/dc/guest_gigantic_pressure.c
-@@ -0,0 +1,257 @@
+@@ -0,0 +1,260 @@
 +/* Ultra Rugal, R21 group 14. Strong Gigantic Pressure makes two passes.
 +   The rush is an ordinary guardable strike. Only the two wall impacts
 +   spend the paired damage rows, and the impact artwork cannot hit. */
@@ -1824,8 +1911,11 @@ index 0000000000000000000000000000000000000000..3fbcb93442442fcb72e34638204e275e
 +    s->pl_no = p->pl_no;
 +    s->work_no = p->work_no;
 +    s->col_cnt = p->col_cnt;
-+    s->prio = p->prio;
-+    s->sub_prio = -4;
++    /* Both moves spawn opaque columns. Stacking them in front of the
++       pair hides the entire G End hold and the Gigantic Pressure turn.
++       pl_prio_set assigns fighters layers 1..6, behind them use 7. */
++    s->prio = 7;
++    s->sub_prio = 0;
 +    s->disp_dir = p->disp_dir;
 +    s->disp_flag = 1;
 +    s->pos = p->pos;
@@ -2043,10 +2133,10 @@ index 0000000000000000000000000000000000000000..3fbcb93442442fcb72e34638204e275e
 +#endif
 diff --git a/src/dc/guest_grj.c b/src/dc/guest_grj.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..81c6afb93690940a8eb605555934e3d06d51750a
+index 0000000000000000000000000000000000000000..b88f78e792f3bff3cd6f5ac2f1cd7ed6570c778b
 --- /dev/null
 +++ b/src/dc/guest_grj.c
-@@ -0,0 +1,1235 @@
+@@ -0,0 +1,1279 @@
 +/* Native adapters for R21 player commands. The pack owns the animation,
 + * frame boxes, palette and contact records. No emulated code runs here. */
 +#if defined(HOST_PORT) && defined(TARGET_DC)
@@ -2123,7 +2213,15 @@ index 0000000000000000000000000000000000000000..81c6afb93690940a8eb605555934e3d0
 +    case G_JOE:
 +        /* Punch string, rising kicks and projectile pools. */
 +        for (n = 65; n <= 82; n++) super_rows[i][n].atck_kind |= A_HYPER;
-+        for (n = 96; n <= 107; n++) super_rows[i][n].atck_kind |= A_HYPER;
++        /* Double Cyclone retains R21's special damage and guard scaling.
++         * A_HYPER would turn 50 damage into 68 on a 15-hit juggle.
++         * shc 0x40 blocks the owner's refund, 1 keeps the defender's
++         * meter gain equal to the other supers. */
++        for (n = 96; n <= 107; n++) {
++            if (n == 96 || n == 97 || (n >= 101 && n <= 106))
++                super_rows[i][n].shc = 0x40 | 1;
++            else super_rows[i][n].atck_kind |= A_HYPER;
++        }
 +        break;
 +    case G_GEESE:
 +        for (n = 35; n <= 44; n++) super_rows[i][n].atck_kind |= A_HYPER;
@@ -2186,9 +2284,9 @@ index 0000000000000000000000000000000000000000..81c6afb93690940a8eb605555934e3d0
 +}
 +
 +/* Shots and their layers have only the short work, ending before act_st. */
-+static P *make_child(P *p, void (*step)(P *), int group, int seq)
++static P *make_child(P *p, P *after, void (*step)(P *), int group, int seq)
 +{
-+    P *s = work_get(0, CHAIN_SHL, LIST_TOP);
++    P *s = work_get(after, CHAIN_SHL, after ? LIST_BEHIND : LIST_TOP);
 +    if (!s) return 0;
 +    CHAR_PART_COPY(s, p);
 +    s->jmp_addr = step;
@@ -2227,24 +2325,35 @@ index 0000000000000000000000000000000000000000..81c6afb93690940a8eb605555934e3d0
 +static void joe_layer_step(P *fx)
 +{
 +    P *s = fx->ef_w;
-+    if (!s || !s->be_flag || s->jmp_addr != joe_shot_step ||
-+        s->master_w != fx->master_w || s->routine_0 == 2 ||
++    /* be_flag belongs to the player. A shot keeps it at zero even while
++     * active. Push_work clears disp_flag at 0x12c, the R21 parent guard. */
++    if (!s || !s->disp_flag || s->jmp_addr != joe_shot_step ||
++        s->master_w != fx->master_w || s->work_no != fx->work_no ||
 +        s->type != fx->type || !owner_ok(fx)) {
 +        Push_work(fx);
 +        return;
 +    }
++    if (vs_sys_w->game_stop || s->hit_stop) return;
++    if (s->routine_0 == 2) {
++        /* Only the two smaller wind layers linger after impact. */
++        if (fx->char_no.b.no == 71 || --fx->timer0 <= 0) Push_work(fx);
++        else pl_char_move(fx);
++        return;
++    }
 +    fx->pos = s->pos;
 +    fx->pos.x += fx->spd.x;
-+    if (!s->hit_stop && !vs_sys_w->game_stop) pl_char_move(fx);
++    if (!fx->routine_0) fx->routine_0 = 1;
++    else pl_char_move(fx);
 +}
 +
 +static void joe_layer(P *s, int seq, int shift)
 +{
 +    P *p = s->master_w;
-+    P *fx = make_child(p, joe_layer_step, 15, seq);
++    P *fx = make_child(p, s, joe_layer_step, 15, seq);
 +    if (!fx) return;
 +    fx->ef_w = s;
 +    fx->type = s->type;
++    fx->timer0 = 10;
 +    fx->spd.x = facing(p) * DOT_X((int)(shift * p->scale.x));
 +    fx->pos = s->pos;
 +    fx->pos.x += fx->spd.x;
@@ -2268,6 +2377,18 @@ index 0000000000000000000000000000000000000000..81c6afb93690940a8eb605555934e3d0
 +        return;
 +    }
 +    if (vs_sys_w->game_stop) return;
++    /* Only Hurricane Tiger's first wind keeps a grounded hit close.
++     * The second wind supplies the spacing for the rising kick. */
++    if (s->type == TIGER_WIND && s->timer1 && p->act_st == N_SUPER &&
++        p->pl_sp_type == HURRICANE && (s->hit_flag & HR_HIT) &&
++        !(s->hit_flag & (HR_GUARD | HR_ARMOR))) {
++        static Sint8 end_steps[] = {-1};
++        P *e = p->target_w;
++        if (e && e->vital_new && e->routine_1 == PL_DAMAGE && e->act_st == N_DAMAGE &&
++            e->pl_stance != STANCE_AIR && e->dm_hit_w == s &&
++            e->dm_atck_no == 100 && e->hit_data_adrs == &s->hit_data_tbl[100])
++            e->step_adrs = end_steps;
++    }
 +    if (s->hit_stop > 0) {
 +        --s->hit_stop;
 +        return;
@@ -2304,7 +2425,10 @@ index 0000000000000000000000000000000000000000..81c6afb93690940a8eb605555934e3d0
 +    /* Each strength block has its own short, stationary, moving pools. */
 +    int seq = type == WIND ? level : type == PILLAR ? 13 :
 +        4 + 3 * level + (type == FIRST ? 1 : type == SECOND ? 2 : 0);
-+    P *s = make_child(p, joe_shot_step, 15, seq);
++    /* Reserve both the contact and its visible layers or emit neither. */
++    P *s;
++    if (work_rest_cnt < (type == SECOND ? 2 : 3)) return;
++    s = make_child(p, 0, joe_shot_step, 15, seq);
 +    if (!s) return;
 +    if (type == TIGER_WIND && p->work_no < 6) {
 +        /* Hurricane Tiger's two winds are links, not the launcher. Native
@@ -2316,6 +2440,8 @@ index 0000000000000000000000000000000000000000..81c6afb93690940a8eb605555934e3d0
 +        memcpy(rows, p->hit_data_tbl, sizeof(tiger_rows[0]));
 +        rows[100].damage_type = (rows[100].damage_type & NO_ZU) | rows[68].damage_type;
 +        s->hit_data_tbl = rows;
++        /* Single-contact winds do not use the repeat-hit counter. */
++        s->timer1 = current_cell(p) == 7;
 +    }
 +    s->type = type;
 +    s->pos.x += facing(p) * DOT_X((int)(p->scale.x * 64));
@@ -2543,9 +2669,10 @@ index 0000000000000000000000000000000000000000..81c6afb93690940a8eb605555934e3d0
 +        P *s = joe_active(p, PILLAR);
 +        if (s && s->hit_stop > 0) return 1;
 +    }
-+    /* At the corner the native back-step transfers to Joe, moving him
-+     * out of range between punch twelve and the first finisher. */
-+    if (id == HURRICANE && p->atck_no == 68 && p->tlocal[LAPS] == 1) retain_ground(p);
++    /* Each confirmed jab pushes the opponent farther from the short
++     * advancing string. Keep grounded hits close through the last punch. */
++    if (id == HURRICANE && p->atck_no >= 65 && p->atck_no <= 68)
++        retain_ground(p);
 +    Sint8 *old = p->cg_adrs;
 +    pl_char_move(p);
 +    int cell = current_cell(p), changed = old != p->cg_adrs;
@@ -2616,6 +2743,14 @@ index 0000000000000000000000000000000000000000..81c6afb93690940a8eb605555934e3d0
 +{
 +    VEC3 pos = {-DOT_X(36), DOT_Y(57), 0};
 +    HIT_DATA *hd = &p->hit_data_tbl[row];
++    /* Follow the held body, including Geese's low counter behind him. */
++    if ((p->pl_type == G_RUGAL && (row == 116 || row == 119 ||
++         row == 104 || row == 105 || row == 98 || row == 100)) ||
++        (p->pl_type == G_GEESE && p->act_st == N_SPECIAL &&
++         ((row >= 23 && row <= 25) || row == 50 || row == 51))) {
++        pos.x = (p->disp_dir ? 1 : -1) * (p->pos.x - e->pos.x);
++        pos.y = e->pos.y - p->pos.y + DOT_Y(e->size_top) * .5f;
++    }
 +    e->dm_hit_w = p;
 +    e->atck_no = row;
 +    if (release) {
@@ -2687,9 +2822,8 @@ index 0000000000000000000000000000000000000000..81c6afb93690940a8eb605555934e3d0
 +    guest_bind_target(p, e);
 +    p->routine_2 = 2;
 +    pl_char_set(p, 14, 3 + level);
-+    /* The low counter just needs a front grip during the opening hold.
-+     * Leave the high and middle selectors intact for guest_held. */
-+    if (level == 2) p->cg_rival = 1;
++    /* Keep every authored selector, including low's opening zero.
++     * guest_held resolves the receiver on this sequence's clock. */
 +    return 1;
 +}
 +
@@ -2862,7 +2996,7 @@ index 0000000000000000000000000000000000000000..81c6afb93690940a8eb605555934e3d0
 +{
 +    int air = p->pl_type == G_GEESE;
 +    int lv = p->atck_level;
-+    P *s = make_child(p, shot_step, 21, (air ? 0 : 3) + lv);
++    P *s = make_child(p, 0, shot_step, 21, (air ? 0 : 3) + lv);
 +    if (!s) return;
 +    s->pos.x += facing(p) * DOT_X(air ? 89 : (int)(104 * p->scale.x));
 +    s->pos.y += DOT_Y(air ? 54 : (int)(72 * p->scale.y));
@@ -3080,7 +3214,7 @@ index 0000000000000000000000000000000000000000..81c6afb93690940a8eb605555934e3d0
 +    p->cg_atck_flag |= CG_ATCK_ON;
 +    if (id == KAISER) p->tlocal[LAPS] = 0;
 +    if (id == SMASH) {
-+        s = make_child(p, smash_fx, 21, 16);
++        s = make_child(p, 0, smash_fx, 21, 16);
 +        if (s) {
 +            s->scale.x *= 2;
 +            s->scale.y *= 2;
@@ -3092,7 +3226,7 @@ index 0000000000000000000000000000000000000000..81c6afb93690940a8eb605555934e3d0
 +        p->spd.x = direction * DOT_X((mode & 1) ? 8.0f : 11.5f);
 +        p->acc.x = -direction * DOT_X(.1875f);
 +        p->nml_catch_ng_timer = 2;
-+        s = make_child(p, lane_echo, 14, 76);
++        s = make_child(p, 0, lane_echo, 14, 76);
 +        if (s) s->timer0 = 8;
 +    }
 +}
@@ -3777,12 +3911,76 @@ index 0000000000000000000000000000000000000000..372f4acf7e95b500ace660ee9011586f
 +    p->pl_tbl[TBL_SP_ZERO] = assist;
 +}
 +#endif
+diff --git a/src/dc/guest_joe_throw.inc b/src/dc/guest_joe_throw.inc
+new file mode 100644
+index 0000000000000000000000000000000000000000..cc42555539f766e6f6d3e8e00404eca7e39b8b2a
+--- /dev/null
++++ b/src/dc/guest_joe_throw.inc
+@@ -0,0 +1,58 @@
++/* Joe's R21 14/57..59 streams retain the donor poses in their
++   original order. The generic held paths, however, turn away from his
++   knee and throw a full body length beyond it. Follow the knee (HK) or
++   shoulder (HP, air HK) until the existing release event. */
++static void joe_grip( PLAYER_WORK *w, PLAYER_WORK *e )
++{
++    static const HoldPoint knee[] = {
++        {0,47,0,0,1,0}, {4,45,0,0,1,0}, {7,42,1,5,1,0},
++        {10,43,4,5,1,0}, {14,46,2,13,1,0}, {18,55,9,13,1,0}
++    };
++    static const HoldPoint turn_knee[] = {
++        {0,47,0,0,1,0}, {4,45,0,0,1,0}, {7,40,15,5,1,0},
++        {10,27,43,13,1,0}, {12,0,56,14,1,0}, {15,41,29,13,1,0},
++        {18,55,9,13,1,0}
++    };
++    static const HoldPoint shoulder[] = {
++        {0,43,0,1,1,0}, {5,40,7,5,1,0}, {9,43,33,15,1,128},
++        {12,32,55,14,1,128}, {15,30,52,14,1,128},
++        {18,62,14,14,1,128}, {20,65,0,5,1,128}
++    };
++    static const HoldPoint air[] = {
++        {0,44,-3,13,1,0}, {6,42,1,13,1,0}, {10,43,20,15,1,128},
++        {13,32,37,14,1,128}, {16,36,19,14,1,128},
++        {20,64,-11,8,1,0}
++    };
++    int t = GUEST_TIMER(w), back = !(w->dir & 2);
++    switch( w->catch_no & CATCH_NO_MASK ){
++    case 0:
++        if( back ) hold_path(w,e,turn_knee,sizeof turn_knee/sizeof *turn_knee,t,1,12);
++        else hold_path(w,e,knee,sizeof knee/sizeof *knee,t,0,0);
++        break;
++    case 1:
++        hold_path(w,e,shoulder,sizeof shoulder/sizeof *shoulder,t,back,15);
++        break;
++    default:
++        hold_path(w,e,air,sizeof air/sizeof *air,t,back,16);
++        break;
++    }
++    /* The source shoulder sequence turns in its own artwork. Keep its
++       reaching hand on the receiver's side through the painted turn. */
++    if( w->spr_no >= 452 && w->spr_no <= 459 ) w->disp_dir ^= 1;
++}
++
++static void joe_recovery( PLAYER_WORK *w, int no )
++{
++    /* The release vector uses the opposite sign from the visible finish.
++       Preserve pl_dir until the victim has consumed the hit record. */
++    w->disp_dir = GRIP_EXIT(w) ^ !no;
++    if( no != 2 ) return;
++    if( w->pos.y <= w->ground_y ){
++        w->spd.y = w->acc.y = 0;
++        w->spr_no = 105;
++        w->disp_dir = !GRIP_EXIT(w);
++    } else if( GUEST_TIMER(w) >= 26 ){
++        w->spr_no = GUEST_TIMER(w) < 30 ? 103 : 104;
++        w->disp_dir = !GRIP_EXIT(w);
++    }
++}
 diff --git a/src/dc/guest_kir.c b/src/dc/guest_kir.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..33025d34d7916a112f10e2c911e4393e14faf672
+index 0000000000000000000000000000000000000000..d69d594d4fefc0076f5df2da1ea916d74696f72f
 --- /dev/null
 +++ b/src/dc/guest_kir.c
-@@ -0,0 +1,856 @@
+@@ -0,0 +1,1141 @@
 +/* Input and actor adapters for the R21 Kyo, Iori and Rock packs.
 + * Each command uses the host's per-player history. Source selector numbers
 + * are local to the pair (fighter, action), e.g. Iori special 5 != hyper 5. */
@@ -3796,7 +3994,7 @@ index 0000000000000000000000000000000000000000..33025d34d7916a112f10e2c911e4393e
 +extern P *guest_held_target(P *p);
 +extern void guest_paired_hit(P *p, P *e, int row, int release);
 +
-+enum { K_ONI = 1, K_REVERSE, K_PUNCH, K_KOTO, K_ORO, K_MUSHIKI,
++enum { K_ONI = 1, K_REVERSE, K_PUNCH, K_KOTO, K_ORO, K_RUSH,
 +       K_OBORO = 8, K_KAI, K_STRONG = 11 };
 +enum { I_YAMI, I_ONI, I_AOI, I_GRAB = 5, I_KOTO };
 +enum { R_WAVE, R_RISING, R_HARD, R_RUN, R_GRAB, R_COUNTER, R_STORM, R_SHINE, R_DEADLY };
@@ -3811,7 +4009,7 @@ index 0000000000000000000000000000000000000000..33025d34d7916a112f10e2c911e4393e
 +        {3, flags, cpu, 0, m, b}}
 +static const R21Command kyo[] = {
 +    ROUTE(G_KYO,K_ORO,1,R21_PRIVATE,0x20,COM_GROUND|BOTH,5,QCB,KEY_PUNCH),
-+    ROUTE(G_KYO,K_MUSHIKI,1,R21_PRIVATE,0x28,COM_GROUND|BOTH,5,QCF,KEY_PUNCH),
++    ROUTE(G_KYO,K_RUSH,1,R21_PRIVATE,0x28,COM_GROUND|BOTH,5,QCF,KEY_PUNCH),
 +    ROUTE(G_KYO,K_KOTO,0,R21_PRIVATE,0x30,COM_GROUND,0,QCB,KEY_PUNCH),
 +    ROUTE(G_KYO,K_ONI,0,R21_PRIVATE,0x38,COM_GROUND,0,DP,KEY_PUNCH),
 +    ROUTE(G_KYO,K_ONI,0,R21_PRIVATE,0x38,COM_AIR,0,DP,KEY_PUNCH),
@@ -3831,6 +4029,7 @@ index 0000000000000000000000000000000000000000..33025d34d7916a112f10e2c911e4393e
 +};
 +static const R21Command rock[] = {
 +    ROUTE(G_ROCK,R_DEADLY,1,R21_ACTOR,0x3a4,COM_GROUND|BOTH,6,QCB,KEY_KICK),
++    ROUTE(G_ROCK,R_DEADLY,1,R21_ACTOR,0x3c4,COM_GROUND|BOTH,6,QCB,KEY_PUNCH),
 +    ROUTE(G_ROCK,R_SHINE,1,R21_ACTOR,0x39c,COM_GROUND|BOTH,5,QCF,KEY_KICK),
 +    ROUTE(G_ROCK,R_STORM,1,R21_ACTOR,0x394,COM_GROUND|BOTH,5,QCF,KEY_PUNCH),
 +    ROUTE(G_ROCK,R_COUNTER,0,R21_ACTOR,0x384,COM_GROUND,0,QCF,KEY_KICK),
@@ -3868,6 +4067,24 @@ index 0000000000000000000000000000000000000000..33025d34d7916a112f10e2c911e4393e
 +        return;
 +    }
 +    if (vs_sys_w->game_stop) return;
++    if (s->pl_type == G_ROCK && s->char_no.b.no == 3) {
++        static Sint8 end_steps[] = { -1 };
++        P *v = p->target_w;
++        if (p->act_st != N_SPECIAL || p->pl_sp_type != R_WAVE ||
++            p->char_no.b.grp != 14 || p->char_no.b.no != 2 || p->cg_type == 1) {
++            Push_work(s);
++            return;
++        }
++        /* The burst causes a light stagger. On a confirmed ground hit
++         * only, keep it in reach through the traveling wave's startup. */
++        if (s->hit_stop == 1 && (s->hit_flag & HR_HIT) &&
++            !(s->hit_flag & (HR_GUARD | HR_ARMOR)) && v && v->be_flag &&
++            v->vital_new > 0 && v->routine_1 == PL_DAMAGE && v->act_st == N_DAMAGE &&
++            v->dm_no == 0 && v->pl_stance != STANCE_AIR && v->dm_hit_w == s) {
++            v->step_adrs = end_steps;
++            v->cg_ctr += 6;
++        }
++    }
 +    if (s->hit_stop > 0) {
 +        --s->hit_stop;
 +        return;
@@ -3882,9 +4099,23 @@ index 0000000000000000000000000000000000000000..33025d34d7916a112f10e2c911e4393e
 +        return;
 +    } else if (s->pl_type == G_KYO) {
 +        if ((s->cg_end_flag & CG_END) && s->cg_ctr <= 1) { Push_work(s); return; }
-+        pl_char_move(s);
-+        if (s->atck_no != (Uint8)s->cg_prm && s->cg_prm) {
-+            HIT_RESET(s);
++        /* R21 fire follows Kyo on each advance. After a contact it
++         * advances once, waits two live ticks, then re-arms even when
++         * adjacent cells share the same attack number. */
++        if (s->routine_0 == 3 || p->act_st != N_SUPER || p->pl_sp_type != K_ORO) {
++            /* Detached fire finishes its existing animation. A second
++             * cast must never revive the previous child's attack. */
++            s->routine_0 = 3;
++            pl_char_move(s);
++        } else if (s->timer1) {
++            if (!--s->timer1) {
++                s->hit_flag = s->hit_box_no = 0;
++                HIT_RESET(s);
++            }
++        } else {
++            if (s->hit_flag & HR_HIT) s->timer1 = 2;
++            pl_char_move(s);
++            s->pos.x = p->pos.x;
 +        }
 +    } else if (s->hit_flag || s->hit_box_no) {
 +        if (s->pl_type != G_IORI) { Push_work(s); return; }
@@ -3894,9 +4125,9 @@ index 0000000000000000000000000000000000000000..33025d34d7916a112f10e2c911e4393e
 +        return;
 +    } else {
 +        s->pos.x += s->spd.x;
-+        /* The Rock wave's end branch points into the next stream. Loop
-+         * its own travelling cells explicitly until impact or timeout. */
-+        if ((s->cg_end_flag & CG_END) && s->cg_ctr <= 1)
++        /* Rock's 15/0 and 15/2 branch to their traveling loops.
++         * Restarting the sequence reopens the wide startup rectangle. */
++        if (s->pl_type != G_ROCK && (s->cg_end_flag & CG_END) && s->cg_ctr <= 1)
 +            pl_char_set(s,15,s->char_no.b.no);
 +        else pl_char_move(s);
 +    }
@@ -3913,13 +4144,14 @@ index 0000000000000000000000000000000000000000..33025d34d7916a112f10e2c911e4393e
 +    return 0;
 +}
 +
-+static void spawn(P *p, int seq, Float offset, Float speed)
++/* Class 1 work only contains the shared part of PLAYER_WORK. */
++static P *kir_child(P *p, int kind, void (*step)(P *))
 +{
 +    P *s = work_get(0, CHAIN_SHL, LIST_TOP);
-+    if (!s) return;
++    if (!s) return 0;
 +    CHAR_PART_COPY(s,p);
++    s->jmp_addr = step;
 +    s->master_w = p;
-+    s->jmp_addr = flame_move;
 +    s->pl_type = p->pl_type;
 +    s->pl_no = p->pl_no;
 +    s->work_no = p->work_no;
@@ -3928,18 +4160,54 @@ index 0000000000000000000000000000000000000000..33025d34d7916a112f10e2c911e4393e
 +    s->sub_prio = -4;
 +    s->disp_dir = p->disp_dir;
 +    s->disp_flag = 1;
-+    s->routine_0 = 0;
-+    s->atck_flag = s->dm_flag = HIT_ON | HIT_SHOT;
-+    s->atck_level = p->atck_level;
-+    s->atck_no = s->hit_stop = s->hit_box_no = 0;
 +    s->scale = p->scale;
 +    s->pos = p->pos;
++    s->type = kind;
++    s->sub_type = s->routine_0 = 0;
++    s->timer0 = s->timer1 = 0;
++    s->atck_level = p->atck_level;
++    s->atck_flag = s->dm_flag = s->atck_no = 0;
++    s->hit_stop = s->hit_flag = s->hit_box_no = 0;
++    return s;
++}
++
++/* PL3C SHORT 16 loops while charging, SHORT 15 burns out on release.
++ * These are visual layers. Only the separate 15/8 fire can attack. */
++static void oro_layer_step(P *s)
++{
++    P *p = s->master_w;
++    if (!p || !p->be_flag || p->work_no != s->work_no || p->pl_type != G_KYO ||
++        p->act_st != N_SUPER || p->pl_sp_type != K_ORO ||
++        (s->type == 5 && p->char_no.b.no == 28)) {
++        Push_work(s);
++        return;
++    }
++    if (vs_sys_w->game_stop || p->hit_stop) return;
++    s->pos = p->pos;
++    if (!s->routine_0) s->routine_0 = 1;
++    else if (pl_char_move(s) < 0 && s->type == 4) Push_work(s);
++}
++
++static void oro_layer(P *p, int seq)
++{
++    P *s = kir_child(p,seq,oro_layer_step);
++    if (!s) return;
++    s->scale.x *= 2;
++    s->scale.y *= 2;
++    pl_char_set(s,15,seq);
++}
++
++static void spawn(P *p, int seq, Float offset, Float speed)
++{
++    P *s = kir_child(p,0,flame_move);
++    if (!s) return;
++    s->atck_flag = s->dm_flag = HIT_ON | HIT_SHOT;
 +    s->pos.x += facing(p)*DOT_X(offset)*p->scale.x;
 +    s->spd.x = facing(p)*DOT_X(speed);
 +    s->size_front = s->size_back = 64;
 +    s->size_top = 128;
 +    s->size_bottom = 8;
-+    s->timer0 = 180;
++    s->timer0 = p->pl_type == G_ROCK && seq == 3 ? 26 : 180;
 +    pl_char_set(s,15,seq);
 +    HIT_RESET(s);
 +}
@@ -3958,9 +4226,9 @@ index 0000000000000000000000000000000000000000..33025d34d7916a112f10e2c911e4393e
 +        p->tlocal[QUEUE] = 1;
 +}
 +
-+/* All three Rock supers have some rows still tagged as specials or
-+ * normals. Use a private view of those rows on this player's hyper so
-+ * neither the cast nor the follow-ups refund meter on hit. */
++/* Shine Knuckle and Deadly Rave have rows still tagged as specials or
++ * normals. Use a private view so their follow-ups cannot refund meter.
++ * Storm already uses the hyper row 80. */
 +static void rock_rows(P *p, int enable)
 +{
 +    static HIT_DATA rows[6][ATCK_NO_MASK+1];
@@ -3983,7 +4251,7 @@ index 0000000000000000000000000000000000000000..33025d34d7916a112f10e2c911e4393e
 +    COM_WORK *kh[] = {&p->com_w, &p->com_w0, &p->com_w1, &p->com_w2, &p->com_w3,
 +        &p->com_w4, &p->com_w5, &p->com_w6, &p->com_w7, &p->com_w8, &p->com_w11};
 +    COM_WORK *ih[] = {&p->com_w3, &p->com_w4, &p->com_w, &p->com_w1, &p->com_w0};
-+    COM_WORK *rh[] = {&p->com_w7, &p->com_w6, &p->com_w5, &p->com_w3,
++    COM_WORK *rh[] = {&p->com_w7, &p->com_w11, &p->com_w6, &p->com_w5, &p->com_w3,
 +        &p->com_w0, &p->com_w4, &p->com_w1, &p->com_w};
 +    COM_WORK **history;
 +    const R21Fighter *f;
@@ -4031,11 +4299,10 @@ index 0000000000000000000000000000000000000000..33025d34d7916a112f10e2c911e4393e
 +    if (f == &i_routes && k == I_GRAB && p->pl_stance == STANCE_AIR) return 0;
 +    com_sw_set(p,history[found]);
 +    p->atck_level = (c->bars || p->atck_level) ? 2 : 0;
-+    if (f == &r_routes && k == R_COUNTER) {
-+        if (history[found]->sw == KEY_KICK) p->atck_level = 1;
-+        else if (p->atck_level == 0 && p->target_w->pl_stance != STANCE_AIR)
-+            p->atck_level = 1;
-+    }
++    /* Choose LK's air or standing reply at contact. The attacker can
++     * still jump after Rock begins the stance. Metered KK won above. */
++    if (f == &r_routes && k == R_COUNTER && history[found]->sw == KEY_KICK)
++        p->atck_level = 1;
 +    if (f == &k_routes && k == K_PUNCH && p->atck_level) k = K_STRONG;
 +    p->com_w9.step = p->com_w10.step = 0;
 +    p->routine_1 = PL_NORM;
@@ -4204,7 +4471,7 @@ index 0000000000000000000000000000000000000000..33025d34d7916a112f10e2c911e4393e
 +    if (p->pl_type == G_KYO) {
 +        if (p->act_st == N_SUPER) {
 +            if (p->pl_sp_type == K_ORO) return 22;
-+            if (p->pl_sp_type == K_MUSHIKI) return 60;
++            if (p->pl_sp_type == K_RUSH) return 90;
 +        } else switch (p->pl_sp_type) {
 +        case K_ONI: return l;
 +        case K_REVERSE: return 6+l;
@@ -4242,30 +4509,53 @@ index 0000000000000000000000000000000000000000..33025d34d7916a112f10e2c911e4393e
 +    return -1;
 +}
 +
++/* R21 replaced selector 6 with a rush. In 14/90, cg_prm holds the
++ * actor in place, cg_type requests the flash, and cg_flag1 starts a hit.
++ * The usual Kyo field meanings would move the actor on the flash and
++ * erase each attack number before its later active frames. */
++static void kyo_rush(P *p)
++{
++    if (p->routine_2 == 3) {
++        if (pl_char_move(p) < 0) finish(p);
++        return;
++    }
++    if (p->routine_2 == 2 && !p->cg_prm && p->atck_no != 122) {
++        p->pos.x += p->spd.x;
++        p->spd.x += p->acc.x;
++    }
++    if (pl_char_move(p) < 0) {
++        p->atck_no = p->hyper_bg_tm = p->hyper_bg = 0;
++        p->spd.x = p->acc.x = 0;
++        p->routine_2 = 3;
++        pl_char_set(p,14,91);
++        return;
++    }
++    if (p->routine_2 == 1 && p->cg_type) {
++        VEC3 ofs = {DOT_X(26),120,0};
++        p->cg_type = 0;
++        p->routine_2 = 2;
++        p->spd.x = facing(p)*20;
++        p->acc.x = -facing(p)*DOT_X(.125f);
++        p->stop_move_flag = p->stop_move_timer = 0;
++        pl_hyper_start(p,&ofs,1);
++    }
++    if (p->hyper_bg) p->hyper_bg_tm = 5;
++    if (p->cg_flag1) {
++        p->atck_no = p->cg_flag1;
++        p->cg_flag1 = 0;
++        HIT_RESET(p);
++    }
++}
++
 +static void kyo_step(P *p, int n, int t)
 +{
 +    int l = p->atck_level, q = p->tlocal[QUEUE];
 +    switch (p->pl_sp_type) {
-+    case K_MUSHIKI:
-+        /* Source 51,54,57,60,61,63 were rebased by kyo_remaining_resources.
-+         * The last two attacks require a real hit, never just a guard. */
-+        if (n == 70) {
-+            if (t == 4) launch(p,2,9,.125f);
-+            if (p->tlocal[FLIGHT] && landed(p)) { load(p,14,71); return; }
-+        }
-+        if (!end(p)) break;
-+        switch (n) {
-+        case 60: load(p,14,63); return;
-+        case 63: load(p,14,66); return;
-+        case 66: load(p,14,p->tlocal[CONNECTED] ? 69 : 89); return;
-+        case 69: load(p,14,70); return;
-+        case 70: return;
-+        default: finish(p); return;
-+        }
 +    case K_ORO:
 +        if (n == 22 && end(p)) { load(p,14,25); return; }
 +        if (n == 25 && (!(p->pl_sw_new & KEY_PUNCH) || t >= 60)) {
 +            load(p,14,28);
++            oro_layer(p,4);
 +            return;
 +        }
 +        if (n == 25 && end(p)) { pl_char_set(p,14,25); sync_actor(p); return; }
@@ -4405,6 +4695,17 @@ index 0000000000000000000000000000000000000000..33025d34d7916a112f10e2c911e4393e
 +    if (p->pl_sp_type == I_KOTO && n == 36+l) hold(p,t,0);
 +}
 +
++/* Source 38..40 have a reaction on cells 1..3 only. Cell 4 repeats
++ * the last sprite for six ticks without a reaction. Use the actual frame
++ * pointer so hit stop and game speed cannot stretch the catch window. */
++static int rock_counter_open(P *p)
++{
++    const Uint32 *groups = (const Uint32 *)(p->char_adrs + p->char_ofs);
++    const Uint32 *sequences = (const Uint32 *)(p->char_adrs + groups[18]);
++    const Sint8 *first = (const Sint8 *)(p->char_adrs + sequences[p->char_no.b.no]);
++    return p->cg_adrs >= first + sizeof(CHAR_DATA) && p->cg_adrs < first + 4*sizeof(CHAR_DATA);
++}
++
 +/* Only the collision callback can authorize a counter. A guard, projectile,
 + * reserve, invulnerable presentation, or a strike from behind cannot pair. */
 +int guest_rock_counter(P *p, P *e)
@@ -4415,15 +4716,16 @@ index 0000000000000000000000000000000000000000..33025d34d7916a112f10e2c911e4393e
 +        !p->vital_new || !e || e != p->target_w || e->chain_no || e->team_no ||
 +        !e->be_flag || !e->vital_new || e->routine_1 != PL_NORM || e->catch_flag ||
 +        e->act_st == N_SUPER || e->change_req || e->ko_flag || !p->hit_data_adrs ||
-+        p->char_no.b.grp != 18 || p->char_no.b.no != 39+p->atck_level ||
-+        p->tlocal[TICK] >= 23 || facing(p)*(e->pos.x-p->pos.x) < 0) return 0;
++        p->atck_level > 2 || p->char_no.b.grp != 18 || p->char_no.b.no != 39+p->atck_level ||
++        !rock_counter_open(p) || facing(p)*(e->pos.x-p->pos.x) < 0) return 0;
 +    l = e->pl_stance == STANCE_AIR ? 0 : (p->hit_data_adrs->atck_kind & A_LO) ? 2 : 1;
-+    if (l != p->atck_level) return 0;
++    if (l != p->atck_level && !(p->atck_level == 0 && l == 1)) return 0;
++    p->atck_level = l;
 +    p->hit_stop = p->hit_box_no = 0;
 +    guest_bind_target(p,e);
 +    p->routine_2 = 2;
 +    load(p,18,42+l);
-+    p->cg_rival = 5;
++    p->cg_rival = l == 0 ? 21 : 5;
 +    return 1;
 +}
 +
@@ -4437,10 +4739,18 @@ index 0000000000000000000000000000000000000000..33025d34d7916a112f10e2c911e4393e
 +        return 1;
 +    }
 +    if (p->pl_sp_type == R_COUNTER) {
-+        if (event == 1) {
-+            guest_paired_hit(p,e,l == 0 ? 50 : l == 1 ? 86 : 88,1);
++        /* Event 1 starts the windup. R21 releases on the first packed
++         * attack, not that earlier pose. Consume the attack here once,
++         * keeping the victim on Rock's own grips through the kick. */
++        int row = l == 0 ? 50 : l == 1 ? 86 : 88;
++        pl_char_move(p);
++        p->cg_rival = t < 4 ? (l == 0 ? 21 : 5) : l == 0 ? 20 : 19;
++        if ((Uint8)p->cg_prm == row) {
++            sync_actor(p);
++            guest_paired_hit(p,e,row,1);
 +            p->routine_2 = 3;
-+        } else p->cg_rival = t < 4 ? 5 : 19;
++        }
++        return 1;
 +    } else {
 +        if (n == 34 && event == 2 && (p->pl_sw_new & KEY_PUNCH)) {
 +            load(p,18,35);
@@ -4463,19 +4773,142 @@ index 0000000000000000000000000000000000000000..33025d34d7916a112f10e2c911e4393e
 +    return 0;
 +}
 +
++/* R21 18/53 branches back into its own active cells. Respect its
++ * release markers instead of restarting the entire opening per pulse. */
++enum { STORM_WINDUP = 1, STORM_FLASH, STORM_PULSES, STORM_RECOVER };
++enum { STORM_PILLAR = 1, STORM_RECEIVER };
++
++/* R21's light recoil can end on the very tick of Rock's next hit.
++ * Keep only the last picture of this player's confirmed ground stagger
++ * through the following pulse or launcher. Never alter guard or launch. */
++static void rock_link(P *p, int storm)
++{
++    P *v = p->target_w;
++    if (!v || !v->be_flag || v->ko_flag || v->vital_new <= 0 ||
++        v->routine_1 != PL_DAMAGE || v->act_st != N_DAMAGE || v->dm_no != 0 ||
++        v->pl_stance == STANCE_AIR || v->dm_hit_w != p ||
++        (p->hit_flag & (HR_GUARD | HR_ARMOR))) return;
++    if (storm ? v->dm_atck_no != 80 : (v->dm_atck_no != 54 && v->dm_atck_no != 56)) return;
++    if ((v->cg_end_flag & CG_END) && v->cg_ctr < 3) v->cg_ctr = 3;
++}
++
++/* Stop only the intermediate grounded hit's step list. Guard, airborne
++ * reactions and the fifth pulse retain the pack's full knockback. */
++static void storm_contact(P *p)
++{
++    static Sint8 end_steps[] = { -1 };
++    P *v = p->target_w;
++    if (p->routine_2 != STORM_PULSES || p->routine_3 <= 1 || p->atck_no != 80 ||
++        !(p->hit_flag & HR_HIT) || (p->hit_flag & (HR_GUARD | HR_ARMOR))) return;
++    if (!v || !v->be_flag || v->ko_flag || v->vital_new <= 0 ||
++        v->routine_1 != PL_DAMAGE || v->act_st != N_DAMAGE || v->dm_no != 0 ||
++        v->pl_stance == STANCE_AIR || v->dm_hit_w != p || v->dm_atck_no != 80) return;
++    v->step_adrs = end_steps;
++}
++
++static void storm_step(P *s)
++{
++    P *p = s->master_w;
++    if (!p || !p->be_flag || p->pl_type != G_ROCK || p->vital_new <= 0 ||
++        p->work_no != s->work_no || p->pl_no != s->pl_no ||
++        p->act_st != N_SUPER || p->pl_sp_type != R_STORM) {
++        Push_work(s);
++        return;
++    }
++    if (vs_sys_w->game_stop) return;
++    if (s->type == STORM_RECEIVER) {
++        if (p->routine_2 != STORM_PULSES) {
++            Push_work(s);
++            return;
++        }
++        storm_contact(p);
++        s->pos = p->pos;
++        s->pos.x += facing(p) * DOT_X(12) * p->scale.x;
++        if (s->hit_stop) --s->hit_stop;
++        else hit_work_set(s);
++        return;
++    }
++    if (p->hit_stop) return;
++    s->pos = p->pos;
++    s->scale = p->scale;
++    /* The pillar cels include the old actor origin well behind the
++     * hand. Place the base under the planted hand, on either facing.
++     * This changes neither the receiver nor the player's hit boxes. */
++    if (s->type == STORM_PILLAR)
++        s->pos.x += facing(p) * DOT_X(76) * p->scale.x;
++    if (p->routine_2 == STORM_RECOVER) {
++        if (!s->routine_0) {
++            s->routine_0 = 1;
++            pl_char_set(s,20,s->sub_type+1);
++            return;
++        }
++        if (s->cg_end_flag & CG_END) {
++            Push_work(s);
++            return;
++        }
++    }
++    pl_char_move(s);
++}
++
++static void storm_part(P *p, int kind, int sequence)
++{
++    P *s = kir_child(p,kind,storm_step);
++    if (!s) return;
++    s->sub_type = sequence;
++    if (kind == STORM_RECEIVER) {
++        s->disp_flag = 0;
++        s->dm_flag = HIT_ON | HIT_SHOT;
++    }
++    pl_char_set(s,kind == STORM_RECEIVER ? 21 : 20,sequence);
++}
++
++static void rock_storm(P *p)
++{
++    VEC3 ofs = { -DOT_X(2), DOT_Y(70), 0 };
++    if (p->hyper_bg) p->hyper_bg_tm = 5;
++    if (p->delay_flag) p->delay_timer = 2;
++    if (p->routine_2 == STORM_RECOVER) {
++        if (p->cg_type == 8 || (p->cg_end_flag & CG_END)) {
++            finish(p);
++        } else pl_char_move(p);
++        return;
++    }
++    if (p->routine_2 == STORM_PULSES) rock_link(p,1);
++    storm_contact(p);
++    pl_char_move(p);
++    if (p->routine_2 == STORM_WINDUP && p->cg_type == 1) {
++        p->routine_2 = STORM_FLASH;
++        pl_hyper_start(p,&ofs,1);
++    } else if (p->routine_2 == STORM_FLASH) {
++        /* The engine has already paused both sides for the blue flash.
++         * The next playable tick is the first pulse, even with PP held.
++         * Enter at the first attack cell and retain the native loop. */
++        pl_char_set2(p,18,53,7);
++        p->routine_2 = STORM_PULSES;
++        p->routine_3 = 5;
++        storm_part(p,STORM_PILLAR,37);
++        storm_part(p,STORM_PILLAR,39);
++        storm_part(p,STORM_PILLAR,43);
++        storm_part(p,STORM_RECEIVER,24);
++    } else if (p->routine_2 == STORM_PULSES && p->cg_type) {
++        p->cg_type = 0;
++        if (!--p->routine_3) {
++            p->routine_2 = STORM_RECOVER;
++            pl_char_set(p,18,56);
++        }
++    }
++    sync_actor(p);
++}
++
 +static void rock_step(P *p, int n, int t)
 +{
-+    static const Uint16 buttons[] = {
-+        KEY_LP, KEY_LP, KEY_LK, KEY_LK, KEY_HP, KEY_HK, KEY_HP, KEY_HK
-+    };
 +    int l = p->atck_level, i = p->tlocal[CHAIN];
 +    int event = p->cg_type;
 +    p->cg_type = 0;
 +    /* R21's super callback terminates the extra native back-step list on
 +     * Rock's own confirmed grounded hits. Keep guard push and final blows. */
 +    if (p->act_st == N_SUPER && (p->hit_flag & HR_HIT) &&
-+        !(p->hit_flag & (HR_ARMOR | HR_GUARD)) &&
-+        !(n == 53 && p->routine_3 == 3) && n != 67) {
++        !(p->hit_flag & (HR_ARMOR | HR_GUARD)) && n != 67) {
 +        static Sint8 stop_steps[] = {-1};
 +        P *v = p->target_w;
 +        if (v && v->routine_1 == PL_DAMAGE && v->dm_hit_w == p &&
@@ -4486,6 +4919,22 @@ index 0000000000000000000000000000000000000000..33025d34d7916a112f10e2c911e4393e
 +        p->cg_ctr = 1; /* native flash already owns the pause */
 +    switch (p->pl_sp_type) {
 +    case R_HARD:
++        /* Heavy Hard Edge. Only a clean hit enters 18/22. Keep the
++         * elbow's three remaining cells but advance each on one tick,
++         * then show the three windup poses for two ticks apiece (the
++         * middle pose is split across two event cells). This puts row
++         * 45 nine ticks after 44, inside the normal ground stagger. */
++        if (n == 18 && p->tlocal[CONNECTED]) {
++            P *v = p->target_w;
++            p->cg_ctr = 1;
++            /* A rising target can float above the finisher before its
++             * first active cell. Stop only this hit's initial lift. */
++            if (v && v->routine_1 == PL_DAMAGE && v->pl_stance == STANCE_AIR &&
++                v->dm_hit_w == p && v->dm_atck_no == 44 && v->spd.y > 0 &&
++                v->pos.y - v->ground_y > DOT_Y(27) && !v->ko_flag && v->vital_new > 0)
++                v->spd.y = 0;
++        }
++        if (n == 22 && t <= 6 && p->cg_ctr > 2) p->cg_ctr = event == 1 ? 1 : 2;
 +        if (n == 16+l) {
 +            if (event == 2) p->spd.x = facing(p)*DOT_X(l ? 9 : 6);
 +            if (t >= 16) p->spd.x = 0;
@@ -4497,15 +4946,25 @@ index 0000000000000000000000000000000000000000..33025d34d7916a112f10e2c911e4393e
 +        break;
 +    case R_RUN:
 +        if (n == 23+l) {
-+            if (t == 1) p->spd.x = facing(p)*DOT_X(7);
-+            if (t >= 24 || (p->target_w &&
-+                facing(p)*(p->target_w->pos.x-p->pos.x) <= DOT_X(58))) {
-+                p->spd.x = 0;
++            Float gap = p->target_w ? facing(p)*(p->target_w->pos.x-p->pos.x) : DOT_X(999);
++            if (t >= 24 || gap <= DOT_X(80)) {
++                /* Blend the last stride into the hop. Keep approaching
++                 * during windup, then brake just outside the push boxes. */
++                p->spd.x = gap > DOT_X(53) ? facing(p)*DOT_X(5) : 0;
 +                load(p,18,l ? 27 : 26);
++                p->cg_ctr = 2;
 +                return;
 +            }
-+        } else if (n <= 27 && end(p)) { load(p,18,l ? 33 : 32); return; }
-+        else if (event == 8) { finish(p); return; }
++            p->spd.x = facing(p)*DOT_X(7);
++        } else if (n <= 27) {
++            if (p->atck_no || (p->target_w &&
++                facing(p)*(p->target_w->pos.x-p->pos.x) <= DOT_X(53))) p->spd.x = 0;
++            if (!p->atck_no && p->cg_ctr > 1) p->cg_ctr = 1;
++            if (end(p)) { load(p,18,l ? 33 : 32); return; }
++        } else {
++            if (event == 8) { finish(p); return; }
++            if (p->cg_ctr > 3) p->cg_ctr = 3;
++        }
 +        break;
 +    case R_GRAB:
 +        if (p->routine_2 == 1 && event == 1) {
@@ -4516,6 +4975,16 @@ index 0000000000000000000000000000000000000000..33025d34d7916a112f10e2c911e4393e
 +        break;
 +    case R_COUNTER:
 +        if (p->routine_2 == 2 && rock_pair(p,n,t,event)) return;
++        if (p->routine_2 == 3) {
++            /* 50/51, 86/87 and 88/89 are one kick. Keep the first
++             * collision latched through the last cell, just as in R21. */
++            if (end(p)) finish(p);
++            else {
++                pl_char_move(p);
++                p->atck_no = (Uint8)p->cg_prm;
++            }
++            return;
++        }
 +        if (n == 39+l && event == 1) {
 +            launch(p,3,5,0);
 +            p->acc.y = -DOT_Y(.5f);
@@ -4524,23 +4993,18 @@ index 0000000000000000000000000000000000000000..33025d34d7916a112f10e2c911e4393e
 +        if (event == 8) { finish(p); return; }
 +        break;
 +    case R_WAVE:
-+        if (event == 1) spawn(p,l,48,4+l);
-+        if (event == 2) spawn(p,3,48,4+l);
++        /* R21's stationary burst ends at the traveling wave marker.
++         * Marker 8 begins the optional pose, outside cast recovery. */
++        if (event == 2) spawn(p,3,56,0);
++        if (event == 1) spawn(p,l,32,4+l);
++        if (event == 8) { finish(p); return; }
 +        break;
 +    case R_RISING:
 +        if (n == l && t == 10) launch(p,1,6+l,.125f);
 +        if (p->tlocal[FLIGHT] && landed(p)) { load(p,17,3+l); return; }
 +        break;
-+    case R_STORM:
-+        if (n == 50 && end(p)) { load(p,18,53); return; }
-+        if (n == 53 && end(p)) {
-+            if (++p->routine_3 < 4) load(p,18,53);
-+            else load(p,18,56);
-+            return;
-+        }
-+        if (n == 56 && event == 8) { finish(p); return; }
-+        break;
 +    case R_SHINE:
++        if (n == 63 && !p->tlocal[FLIGHT]) rock_link(p,0);
 +        if (n == 59) {
 +            if (t == 12) p->spd.x = facing(p)*DOT_X(12);
 +            if (p->tlocal[CONNECTED]) { p->spd.x = 0; load(p,18,63); return; }
@@ -4559,19 +5023,18 @@ index 0000000000000000000000000000000000000000..33025d34d7916a112f10e2c911e4393e
 +            if (p->tlocal[CONNECTED]) { p->spd.x = 0; load(p,18,69); return; }
 +            if (end(p)) { p->spd.x = 0; load(p,18,68); return; }
 +        } else if (n >= 69) {
-+            /* The Dreamcast B3 window table lives in the actor module,
-+             * outside FILE_PART. Open the native link after each packed
-+             * strike, closing it at the end of that same animation. */
++            /* A confirmed dive plays the Rave through the finisher.
++             * Advance on each link's first legal tick, after hit stop.
++             * A blocked or missed dive never enters this sequence. */
 +            static const Uint8 open_tick[] = {1,4,7,9,9,6,8,10,8};
-+            if (i == 8 && t >= open_tick[i]) { load(p,18,67); return; }
-+            if (i < 8 && t >= open_tick[i]) p->tlocal[TOKEN] = 1;
-+            if (i < 8 && p->tlocal[TOKEN] > 0 && (p->pl_sw_now & buttons[i])) {
-+                p->tlocal[TOKEN] = 0;
-+                ++p->tlocal[CHAIN];
-+                load(p,18,70+i);
++            if (t >= open_tick[i]) {
++                if (i == 8) load(p,18,67);
++                else {
++                    ++p->tlocal[CHAIN];
++                    load(p,18,70+i);
++                }
 +                return;
 +            }
-+            if (p->tlocal[TOKEN] > 0) --p->tlocal[TOKEN];
 +        }
 +        if (event == 8) { finish(p); return; }
 +        break;
@@ -4582,13 +5045,23 @@ index 0000000000000000000000000000000000000000..33025d34d7916a112f10e2c911e4393e
 +    }
 +    pl_char_move(p);
 +    sync_actor(p);
-+    if (p->routine_2 == 2 && (p->pl_sp_type == R_GRAB || p->pl_sp_type == R_COUNTER))
++    /* R21's solo Deadly Rave flashes on its marked pause cell. Keep the
++     * preceding windup live so a defender already holding back can block.
++     * The existing 50-tick cell skip preserves the first strike timing. */
++    if (p->act_st == N_SUPER && p->pl_sp_type == R_DEADLY && p->team_type <= 2 &&
++        n == 66 && p->cg_type == 1 && p->cg_ctr == 50) {
++        VEC3 ofs = {-DOT_X(32.0f),DOT_Y(56.0f),0};
++        pl_hyper_start(p,&ofs,1);
++    }
++    if (p->routine_2 == 2 && p->pl_sp_type == R_GRAB)
 +        p->cg_rival = n == 35 ? 3 : t < 15 ? 5 : 2;
 +}
 +
 +int guest_kir_move(P *p)
 +{
 +    int g, n, t;
++    int storm = p->pl_type == G_ROCK && p->act_st == N_SUPER && p->pl_sp_type == R_STORM;
++    int rush = p->pl_type == G_KYO && p->act_st == N_SUPER && p->pl_sp_type == K_RUSH;
 +    P *v = p->target_w;
 +    if (p->act_st != N_SPECIAL && p->act_st != N_SUPER) return 0;
 +    n = start_seq(p,&g);
@@ -4607,6 +5080,11 @@ index 0000000000000000000000000000000000000000..33025d34d7916a112f10e2c911e4393e
 +        for (i = AGE; i <= CHAIN; ++i) p->tlocal[i] = 0;
 +        HIT_RESET(p);
 +        pl_sp_ef_set(p);
++        if (rush || storm) {
++            p->atck_no = 0;
++            pl_char_set(p,g,n);
++            return 1;
++        }
 +        load(p,g,n);
 +        if ((p->pl_type == G_IORI && p->pl_sp_type == I_KOTO) ||
 +            (p->pl_type == G_KYO && p->pl_sp_type == K_KOTO))
@@ -4614,12 +5092,17 @@ index 0000000000000000000000000000000000000000..33025d34d7916a112f10e2c911e4393e
 +        if (p->act_st == N_SUPER) {
 +            VEC3 ofs = {-DOT_X(32.0f),DOT_Y(56.0f),0};
 +            if (p->pl_type == G_ROCK) rock_rows(p,1);
++            if (p->pl_type == G_KYO && p->pl_sp_type == K_ORO) oro_layer(p,5);
 +            p->stop_move_flag = p->stop_move_timer = 0;
++            if (p->pl_type == G_ROCK && p->pl_sp_type == R_DEADLY && p->team_type <= 2)
++                return 1;
 +            pl_hyper_start(p,&ofs,1);
 +        }
 +        return 1;
 +    }
 +    if (++p->tlocal[AGE] > 360) { finish(p); return 1; }
++    if (rush) { kyo_rush(p); return 1; }
++    if (storm) { rock_storm(p); return 1; }
 +    if (p->act_st == N_SUPER) {
 +        p->hyper_bg_tm = 5;
 +        p->delay_timer = 2;
@@ -4913,10 +5396,10 @@ index 0000000000000000000000000000000000000000..5c924a1e87bda63daf6638a7aa70628f
 +#endif
 diff --git a/src/dc/guest_raging_storm.c b/src/dc/guest_raging_storm.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..b68bace40f1c3bc05c8e06c1f90871c0159af200
+index 0000000000000000000000000000000000000000..e7c3ddbb8c4534b65615b3494c0b263c77dd35a2
 --- /dev/null
 +++ b/src/dc/guest_raging_storm.c
-@@ -0,0 +1,162 @@
+@@ -0,0 +1,164 @@
 +/* Geese's grounded Raging Storm. The caster owns all five strikes.
 + * The separate storm field receives shots and carries the R21 overlay. */
 +#if defined(HOST_PORT) && defined(TARGET_DC)
@@ -4999,8 +5482,10 @@ index 0000000000000000000000000000000000000000..b68bace40f1c3bc05c8e06c1f90871c0
 +    s->pl_no = p->pl_no;
 +    s->work_no = p->work_no;
 +    s->col_cnt = p->col_cnt;
-+    s->prio = p->prio;
-+    s->sub_prio = -4;
++    /* This field is opaque in the port. Keep its two pillars behind
++       the fighters (pl_prio_set uses 1..6) throughout all five hits. */
++    s->prio = 7;
++    s->sub_prio = 0;
 +    s->disp_dir = p->disp_dir;
 +    s->disp_flag = 1;
 +    s->scale = p->scale;
@@ -5472,10 +5957,10 @@ index 0000000000000000000000000000000000000000..d7e14935916a9fd204bf5bac0ef1ebca
 +#endif
 diff --git a/src/dc/guest_rugal_pair.c b/src/dc/guest_rugal_pair.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..26798972e2fcc4d6884244114cea2062c76b46db
+index 0000000000000000000000000000000000000000..9795ee53d261e8fc71c09cb491d4c9cd5a5f3af3
 --- /dev/null
 +++ b/src/dc/guest_rugal_pair.c
-@@ -0,0 +1,351 @@
+@@ -0,0 +1,439 @@
 +/* R21 Rugal captures. God Press and G End need actual unguarded contact.
 + * Execution and Last Judgment use the two special throw rectangles.
 + * A hold ends through the same reciprocal caught state as a normal throw. */
@@ -5486,12 +5971,13 @@ index 0000000000000000000000000000000000000000..26798972e2fcc4d6884244114cea2062
 +typedef PLAYER_WORK P;
 +int guest_rugal_pair_commands(P *p);
 +int guest_rugal_pair_move(P *p);
++int guest_rugal_held(P *p, P *e);
 +extern void guest_bind_target(P *, P *);
 +extern P *guest_held_target(P *);
 +extern void guest_paired_hit(P *, P *, int, int);
 +extern void guest_rugal_impact(P *, int);
 +
-+enum { PRESS=36, EXECUTION=40, JUDGMENT=44, END=45 };
++enum { PRESS=36, PRESSURE=39, EXECUTION=40, JUDGMENT=44, END=45 };
 +enum { START=1, FLASH, RUSH, HOLD, FLURRY, RELEASE, RECOVERY, MISS };
 +#define CLOCK(p) ((p)->tlocal[24])
 +#define COUNT(p) ((p)->tlocal[25])
@@ -5535,6 +6021,93 @@ index 0000000000000000000000000000000000000000..26798972e2fcc4d6884244114cea2062
 +}
 +
 +static int face(P *p) { return p->disp_dir ? 1 : -1; }
++
++/* Resolve the victim on the attacker's animation clock. The imported
++ * special grips mostly select the same upright pose, even on impact.
++ * Use the actual caught frames of this opponent and let catch_pos_set
++ * retain its normal wall, height, facing and draw-order corrections. */
++int guest_rugal_held(P *p, P *e)
++{
++    CATCH_POS (*saved)[128] = p->catch_pos_tbl, path[128];
++    Sint16 old = p->cg_rival;
++    int g = LO_BYTE(old) & 127, n = p->char_no.b.no, elapsed;
++    int x, y, frame, dir = 1;
++    if (p->char_no.b.grp != 14) return 0;
++    if (p->act_st == N_SUPER && p->pl_sp_type == END && (n == 66 || n == 67)) {
++        /* 118..122 are high cinematic positions in the source. In the
++         * port their abrupt lift sends the camera above the caster.
++         * Lift from his palm into the column, then recoil on each pulse. */
++        if (g < 114 || g > 122) return 0;
++        static const Uint8 lift[][3] = {
++            {66,0,1}, {59,12,5}, {55,23,13}, {50,34,13},
++            {43,45,3}, {36,52,3}, {34,55,4}, {34,58,3}, {39,50,4}
++        };
++        x = lift[g-114][0];
++        y = lift[g-114][1];
++        frame = lift[g-114][2];
++    } else if (p->act_st == N_SPECIAL && p->pl_sp_type == EXECUTION && n == 74) {
++        /* A four-tick pickup leads into the repeated 89/91/92 hold. */
++        x = 57;
++        if (g == 88) {
++            y = (4 - p->cg_ctr) * 7;
++            frame = 1;
++        } else {
++            y = g == 92 ? 42 : g == 91 ? 39 : 36;
++            frame = g == 92 ? 3 : 13;
++        }
++    } else if (p->act_st == N_SUPER && p->pl_sp_type == JUDGMENT && n == 62) {
++        if (p->routine_2 == HOLD) {
++            elapsed = 30 - CLOCK(p);
++            x = 45 - (elapsed < 8 ? elapsed : 8);
++            y = 0;
++            frame = elapsed < 8 ? 1 : 5;
++        } else if (p->routine_2 == FLURRY) {
++            /* The first cell waits for all fourteen paired strikes. */
++            int hit = COUNT(p) >= 4 && (COUNT(p) & 3) < 2;
++            x = hit ? 45 : 38;
++            y = hit ? 4 : 0;
++            frame = hit ? ((COUNT(p) & 4) ? 3 : 4) : 5;
++        } else return 0;
++    } else if (p->act_st == N_SUPER && p->pl_sp_type == PRESSURE && n == 40) {
++        /* Keep the horizontal grip fixed throughout the return slide.
++         * Moving it in and out changes scrolling and wall arrival. */
++        int raised = p->spr_no == 471;
++        x = 76;
++        y = raised ? 25 : 21;
++        frame = raised ? 13 : 5;
++    } else if (p->act_st == N_SUPER && p->pl_sp_type == PRESSURE && n == 41) {
++        if (g < 68 || g > 75) return 0;
++        static const Uint8 slam[][3] = {
++            {60,14,5}, {67,19,3}, {78,14,4}, {73,11,4},
++            {58,10,3}, {48,8,5}, {42,10,5}, {38,12,5}
++        };
++        x = slam[g-68][0];
++        y = slam[g-68][1];
++        frame = slam[g-68][2];
++    } else if (p->act_st == N_SUPER && p->pl_sp_type == PRESSURE && n == 42) {
++        /* 4 + 4 + 1 ticks. Cross the body before Rugal flips into 43. */
++        elapsed = g == 76 ? 4 - p->cg_ctr : g == 77 ? 8 - p->cg_ctr : 8;
++        x = 38 - 12 * elapsed;
++        y = 12 + 3 * elapsed;
++        frame = elapsed < 4 ? 5 : 13;
++        dir = elapsed < 4;
++    } else if ((p->act_st == N_SUPER && p->pl_sp_type == PRESSURE && n == 44) ||
++               (p->act_st == N_SPECIAL && p->pl_sp_type == PRESS && n == 28)) {
++        /* Pull in on the windup, then extend to the original release
++         * point. The raw 95/96 transition snaps nearly half a body. */
++        x = g == 95 ? 56 + 5 * p->cg_ctr : 76;
++        y = g == 95 ? 9 + 3 * p->cg_ctr : 21;
++        frame = g == 95 ? 5 : 3;
++    } else return 0;
++    path[frame] = (CATCH_POS){-x, y, frame, dir, 1, 0};
++    p->cg_rival = frame;
++    p->catch_pos_tbl = &path;
++    catch_pos_set(p,e);
++    p->catch_pos_tbl = saved;
++    p->cg_rival = old;
++    if (e->pos.y < e->ground_y) e->pos.y = e->ground_y;
++    return 1;
++}
 +
 +static void pose(P *p, int state, int n)
 +{
@@ -5849,10 +6422,10 @@ index 0000000000000000000000000000000000000000..db36c06b4ea761c6442fbe9ce3735ffe
 +};
 diff --git a/src/dc/guest_terry.c b/src/dc/guest_terry.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..e992f10bff674476534d41c20fc9c74279d079d0
+index 0000000000000000000000000000000000000000..c1652f8044287598584d3a40102ee1d8d8f934f8
 --- /dev/null
 +++ b/src/dc/guest_terry.c
-@@ -0,0 +1,380 @@
+@@ -0,0 +1,391 @@
 +/* Native actor for the R21 Terry command table. Event indices below are
 + * local to that pack. In particular the branch byte is not a completion
 + * flag for a looping flight pose and cg_type does not carry the DC events. */
@@ -6115,7 +6688,18 @@ index 0000000000000000000000000000000000000000..e992f10bff674476534d41c20fc9c742
 +        if (k == GEYSER) {
 +            if (index == 6) effect(p,0);
 +            if (index == 16) effect(p,1);
++            /* The second eruption's air reaction ends before the last
++             * fist lands. Move five ticks from windup to recovery only
++             * on a confirmed juggle. Each pillar keeps its fixed origin. */
++            P *v = p->target_w;
++            if (index == 23 && v && v->be_flag && v->vital_new > 0 &&
++                v->routine_1 == PL_DAMAGE && v->dm_at_w == p && v->dm_atck_no == 85 &&
++                v->pl_stance == STANCE_AIR && p->cg_ctr > 5) {
++                p->cg_ctr -= 5;
++                p->tlocal[FLIGHT_TIME] = 5;
++            }
 +            if (index == 27) effect(p,2);
++            if (index == 29) p->cg_ctr += p->tlocal[FLIGHT_TIME];
 +            return;
 +        }
 +    }
@@ -6256,10 +6840,10 @@ index 0000000000000000000000000000000000000000..64bff9339eecc23694a27a6c9e5890a4
 +};
 diff --git a/src/dc/guest_throw.c b/src/dc/guest_throw.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..d86ab3042a4b5f4b10ad9fac16a25e0e72bd409b
+index 0000000000000000000000000000000000000000..6600a368b357476b0b20103a57842e4f7c6acfab
 --- /dev/null
 +++ b/src/dc/guest_throw.c
-@@ -0,0 +1,687 @@
+@@ -0,0 +1,921 @@
 +/* Local expansion. All group, hit and box numbers refer to each guest's own
 +   pack. No stock player's table is redirected. */
 +#if defined(HOST_PORT) && defined(TARGET_DC)
@@ -6272,14 +6856,16 @@ index 0000000000000000000000000000000000000000..d86ab3042a4b5f4b10ad9fac16a25e0e
 +void guest_throw( PLAYER_WORK *w );
 +void guest_held( PLAYER_WORK *victim );
 +void guest_ya( PLAYER_WORK *w );
++int guest_rugal_held( PLAYER_WORK *w, PLAYER_WORK *e );
 +
 +typedef struct {
 +    Uint16 reach;
 +    Uint8 group, first, hit;
 +} ThrowRoute;
 +
-+/* First six stock-compatible triplets are HK, HP, jumping HK. The
-+   swordsman and Rugal use their dedicated sequence and release tables. */
++/* The pack's stock-compatible triplets are HK, HP, jumping HK.
++   Rock and Rugal retain those pack bindings only in the air. The
++   swordsman and Zero also have dedicated sequences and release tables. */
 +static const ThrowRoute routes[G_ZERO+1] = {
 +    [G_TERRY]    = {501, 14, 52, 103},
 +    [G_KYO]      = {652, 14, 92, 117},
@@ -6298,6 +6884,156 @@ index 0000000000000000000000000000000000000000..d86ab3042a4b5f4b10ad9fac16a25e0e
 +#define GRIP_ENTRY(w) ((w)->tlocal[29])
 +#define GRIP_EXIT(w) ((w)->tlocal[30])
 +#define GRIP_AGE(w) ((w)->tlocal[31])
++
++/* The retained CvS2 ground streams are complete, but R21 stripped their
++   grip selectors. Follow the actor's animation clock (frozen in hitstop).
++   Each point is relative to the actor in source dots, positive X forward.
++   Use MVC2 receiver poses and earlier in-betweens for large arcs. In
++   particular the full CvS2 lift would take a rotated victim above the
++   Linux camera, and raw release X would lead Rugal's fist. */
++typedef struct {
++    Uint8 tick;
++    Sint16 x, y;
++    Uint8 pose, face, rot;
++} HoldPoint;
++
++#include "guest_throw_motion.h"
++
++static int paired_ground( PLAYER_WORK *w, int no )
++{
++    return no < 2 && (w->pl_type == G_ROCK || w->pl_type == G_RUGAL);
++}
++
++static void hold_path( PLAYER_WORK *w, PLAYER_WORK *e, const HoldPoint *a,
++                       int n, int t, int mirror, int pivot )
++{
++    int i = 0, x, y;
++    const HoldPoint *b;
++    CATCH_POS (*saved)[128] = w->catch_pos_tbl, path[128];
++    Sint16 rival = w->cg_rival;
++    while( i+1 < n && t >= a[i+1].tick ) ++i;
++    a += i;
++    x = mirror && a->tick >= pivot ? -a->x : a->x;
++    y = a->y;
++    if( i+1 < n ){
++        int span, elapsed, target;
++        b = a+1;
++        span = b->tick - a->tick;
++        elapsed = t - a->tick;
++        target = mirror && b->tick >= pivot ? -b->x : b->x;
++        x += (target - x) * elapsed / span;
++        y += (b->y - y) * elapsed / span;
++    }
++    int turn = mirror && t >= pivot;
++    if( w->routine_1 == PL_CATCH ) w->disp_dir = GRIP_ENTRY(w) ^ turn;
++    path[i] = (CATCH_POS){turn ? x : -x, y, a->pose, a->face, 1, a->rot};
++    w->cg_rival = i;
++    w->catch_pos_tbl = &path;
++    catch_pos_set(w,e);
++    w->catch_pos_tbl = saved;
++    w->cg_rival = rival;
++    if( e->pos.y < e->ground_y ) e->pos.y = e->ground_y;
++}
++
++#include "guest_joe_throw.inc"
++
++/* Rock HP and Rugal HK throw over the shoulder. Mirror the second part
++   for the other lever only after contact, near the apex of the carry.
++   GRIP_EXIT stores the physics direction for the existing MVC2 hit row. */
++static void ground_grip( PLAYER_WORK *w, PLAYER_WORK *e )
++{
++    static const HoldPoint rock_hp[] = {
++        {0,34,0,1,1,0}, {2,39,5,5,1,0}, {18,39,5,5,1,0}, {20,31,13,5,1,0},
++        {28,45,26,3,0,0}, {34,-13,90,14,1,128}, {40,-60,26,14,1,128}, {42,-74,0,8,1,0}, {44,-111,0,19,1,0}
++    };
++    static const HoldPoint rock_hk[] = {
++        {0,47,0,13,1,0}, {12,47,0,13,1,0}, {14,31,0,7,1,0}, {24,29,0,6,1,0},
++        {26,40,0,5,1,0}, {30,80,37,14,1,0}
++    };
++    static const HoldPoint rugal_hp[] = {
++        {0,33,0,0,1,0}, {12,33,0,0,1,0}, {15,37,0,0,1,0}, {21,39,25,13,1,0},
++        {27,62,28,13,1,0}, {31,63,29,13,1,0}, {34,60,27,13,1,0}, {37,62,28,13,1,0},
++        {40,63,29,13,1,0}, {43,60,27,13,1,0}, {46,62,28,13,1,0}, {49,63,29,13,1,0},
++        {52,60,27,13,1,0}, {55,62,28,13,1,0}, {58,63,29,13,1,0}, {61,60,27,13,1,0},
++        {64,39,25,13,1,0}, {70,12,35,6,1,0}, {79,10,35,6,1,0}, {82,70,36,9,1,0}
++    };
++    static const HoldPoint rugal_hk[] = {
++        {0,45,0,0,1,0}, {12,45,0,0,1,0}, {15,39,12,6,1,0}, {21,42,1,10,0,0},
++        {27,-79,3,14,1,0}, {33,-88,20,15,1,0}
++    };
++    int rock = w->pl_type == G_ROCK;
++    int hp = w->char_no.b.no == (rock ? 2 : 55);
++    int pivot = rock ? (hp ? 34 : 19) : (hp ? 73 : 24);
++    int mirror = !(w->dir & 2) ^ (rock == hp);
++    const HoldPoint *path;
++    int n;
++    if( rock ){
++        path = hp ? rock_hp : rock_hk;
++        n = hp ? sizeof(rock_hp)/sizeof(*rock_hp) : sizeof(rock_hk)/sizeof(*rock_hk);
++    } else {
++        path = hp ? rugal_hp : rugal_hk;
++        n = hp ? sizeof(rugal_hp)/sizeof(*rugal_hp) : sizeof(rugal_hk)/sizeof(*rugal_hk);
++    }
++    hold_path(w,e,path,n,GRIP_AGE(w),mirror,pivot);
++}
++
++/* Haohmaru's 15/0 is a variable-length hold. Use its grip changes for
++   the recoil, so mashing or escaping cannot advance the toss early.
++   The grounded release (mode 3) drops the opponent at the last grip.
++   Carry over the shoulder only on back HP, crossing above the head. */
++static void sword_toss( PLAYER_WORK *w, PLAYER_WORK *e )
++{
++    static const HoldPoint front[] = {
++        {1,62,2,0,1,0}, {4,49,15,5,1,0}, {8,47,42,13,1,0},
++        {11,57,35,14,1,0}, {13,67,17,12,1,0}, {15,72,0,12,1,0}
++    };
++    static const HoldPoint back[] = {
++        {1,62,2,0,1,0}, {4,43,32,5,1,0}, {7,20,74,13,1,0},
++        {9,9,84,14,0,128}, {11,39,61,14,0,128}, {13,61,24,12,1,0},
++        {15,72,0,12,1,0}
++    };
++    int t = GRIP_AGE(w) + (LO_BYTE(w->cg_rival) == 13 ? 12 : 0);
++    if( GRIP_ENTRY(w) == GRIP_EXIT(w) )
++        hold_path(w,e,front,sizeof(front)/sizeof(*front),t,0,0);
++    else
++        hold_path(w,e,back,sizeof(back)/sizeof(*back),t,1,9);
++}
++
++/* HK is legal both on the floor and in the air. Keep the opening
++   grip on the near side. Turn with the opponent above the shoulder
++   and send them away with the knee. HP in the air instead drives
++   the opponent below the hilt. Neither repeats a kick after landing. */
++static void sword_kick( PLAYER_WORK *w, PLAYER_WORK *e )
++{
++    static const HoldPoint path[] = {
++        {0,51,0,1,1,0}, {5,49,2,5,1,0}, {10,44,10,5,1,0},
++        {15,37,30,13,1,0}, {19,28,54,14,1,0}, {21,22,60,14,1,0},
++        {24,35,43,14,1,0}, {28,48,13,13,1,0}, {31,55,3,5,1,0},
++        {33,64,0,6,1,0}
++    };
++    hold_path(w,e,path,sizeof(path)/sizeof(*path),GUEST_TIMER(w),
++              GRIP_ENTRY(w) != GRIP_EXIT(w),21);
++}
++
++static void sword_pose( PLAYER_WORK *w, int no )
++{
++    int t = GUEST_TIMER(w);
++    if( w->routine_2 == 3 ){
++        w->spr_no = t < 5 ? 100 : t < 10 ? 128 : t < 15 ? 132 : 39;
++    } else if( no == 1 ){
++        int air = w->pos.y > w->ground_y;
++        w->spr_no = t < 4 ? (air ? 234 : 128) : t < 9 ? (air ? 235 : 131) :
++                    t < 14 ? (air ? 88 : 132) :
++                    t < 18 ? 88 : t < 22 ? 89 : t < 26 ? 90 :
++                    t < 30 ? 235 : t < 34 ? 236 : t < 39 ? 237 :
++                    t < 43 ? 238 : t < 49 ? 239 : 99;
++    } else {
++        w->spr_no = t < 4 ? 234 : t < 9 ? 235 : t < 14 ? 88 :
++                    t < 19 ? 89 : t < 22 ? 90 : t < 25 ? 228 :
++                    t < 28 ? 230 : t < 32 ? 231 : t < 36 ? 232 :
++                    t < 41 ? 233 : 99;
++    }
++}
 +
 +PLAYER_WORK *guest_throw_ck( PLAYER_WORK *w )
 +{
@@ -6339,7 +7075,7 @@ index 0000000000000000000000000000000000000000..d86ab3042a4b5f4b10ad9fac16a25e0e
 +    int no = w->catch_no & CATCH_NO_MASK;
 +    const ThrowRoute *route = &routes[w->pl_type];
 +    VEC3 ofs = { -DOT_X(50.0f), DOT_Y(74.0f), 0 };
-+    int seq = route->first + no;
++    int group = route->group, seq = route->first + no;
 +    int facing = w->pl_dir;
 +    GUEST_TIMER(w) = 0;
 +    GRIP_AGE(w) = -1;
@@ -6359,7 +7095,8 @@ index 0000000000000000000000000000000000000000..d86ab3042a4b5f4b10ad9fac16a25e0e
 +        }
 +    } else if( w->pl_type == G_RUGAL ){
 +        if( !( w->dir & (no ? 2 : 1) ) ) w->pl_dir ^= 1;
-+        seq = no == 0 ? 1 : no == 1 ? 6 : 5;
++        if( no == 2 ) seq = 5;
++        else { group = 14; seq = 55 + no; }
 +        ofs.x = no == 2 ? -DOT_X(64.0f) : -90.0f;
 +        ofs.y = no == 2 ? DOT_Y(88.0f) : DOT_Y(76.0f);
 +    } else {
@@ -6392,7 +7129,13 @@ index 0000000000000000000000000000000000000000..d86ab3042a4b5f4b10ad9fac16a25e0e
 +    nage_hit_set(w,&ofs);
 +    w->hit_stop = 10;
 +    catch_gauge_add(w);
-+    pl_char_set(w,route->group,seq);
++    if( w->pl_type == G_ROCK && no < 2 ){ group = 18; seq = no ? 2 : 3; }
++    pl_char_set(w,group,seq);
++    if( w->pl_type == G_HAOHMARU ){
++        if( no ) sword_pose(w,no);
++        else w->spr_no = 128;
++    }
++    else if( w->pl_type != G_ZERO && no <= 2 ) throw_pose(w,no);
 +}
 +
 +static PLAYER_WORK *paired( PLAYER_WORK *w )
@@ -6473,78 +7216,48 @@ index 0000000000000000000000000000000000000000..d86ab3042a4b5f4b10ad9fac16a25e0e
 +    return ended;
 +}
 +
-+static void normal_grip( PLAYER_WORK *w, PLAYER_WORK *e )
++static void sword_grip( PLAYER_WORK *w, PLAYER_WORK *e )
 +{
 +    CATCH_POS (*saved)[128] = w->catch_pos_tbl;
 +    const CATCH_POS *g = *saved;
 +    unsigned grip = LO_BYTE(w->cg_rival) & 127;
 +    CATCH_POS path[128], pos = g[grip];
-+    int age = GRIP_AGE(w), span = 4, from = 0, pivot = 0, move_self = 0;
++    int age = GRIP_AGE(w), move_self = 0;
 +
-+    if( w->pl_type == G_HAOHMARU ){
-+        /* The shoulder hold's positive offsets describe the far side.
-+           Keep the grab on the contact side until the actual toss (15/1).
-+           Its kick instead lifts the thrower until the final handoff. */
-+        if( w->char_no.b.no == 0 ) pos.x = -pos.x;
-+        else if( w->char_no.b.no == 1 && grip == 9 ){
-+            if( age <= 6 ) pos.x = -pos.x;
-+            else {
-+                from = 9;
-+                pos.x = g[13].x;
-+                pos.y = g[13].y;
-+                age -= 6;
-+                span = 7;
-+                pivot = 1;
-+            }
-+        } else if( grip == 18 ){
-+            from = 16;
-+            pivot = 1;
-+        } else if( !w->cg_flag1 ){
-+            move_self = 1;
-+            if( grip == 15 || grip == 16 ) from = grip - 1;
++    if( w->char_no.b.no == 0 ){
++        /* The donor offsets are for a much narrower body. Keep the
++           feet clear of Haohmaru through each hit of the hold. */
++        pos.x = grip == 6 ? -68 : -62;
++    } else if( w->char_no.b.no == 1 ){
++        sword_toss(w,e);
++        return;
++    } else if( w->char_no.b.no == 3 ){
++        sword_kick(w,e);
++        return;
++    } else if( w->char_no.b.no == 5 ){
++        /* Air HP. The old knee grip pushed the catch through the
++           torso and left the opponent standing in midair. Raise the
++           thrower first, then swing the target below the knee on a
++           reversal. Grip 16 lasts eighteen ticks, 18 lasts four. */
++        if( grip == 18 || (grip == 16 && age > 9) ){
++            static const HoldPoint front[] = {
++                {5,48,-18,13,1,0}, {13,49,-21,13,1,0}, {18,64,-12,5,1,0}
++            };
++            static const HoldPoint back[] = {
++                {5,48,-18,13,1,0}, {8,44,-35,13,1,0}, {11,16,-68,14,1,0},
++                {13,14,-70,14,0,0}, {16,54,-40,13,1,0}, {18,64,-12,5,1,0}
++            };
++            int t = grip == 18 ? age + 14 : age - 4;
++            if( GRIP_ENTRY(w) == GRIP_EXIT(w) )
++                hold_path(w,e,front,sizeof(front)/sizeof(*front),t,0,0);
++            else
++                hold_path(w,e,back,sizeof(back)/sizeof(*back),t,1,13);
++            return;
 +        }
-+    } else if( w->pl_type == G_RUGAL ){
-+        if( grip >= 10 && grip <= 13 ) from = grip - 1;
-+        /* Back HP traverses both shoulders. Begin the carry on the
-+           second half of the eight-tick lift, before the four-tick slam. */
-+        if( GRIP_EXIT(w) == GRIP_ENTRY(w) ){
-+            if( grip == 12 && age > 4 ){
-+                from = 12;
-+                pos.x = g[13].x;
-+                pos.y = g[13].y;
-+                age -= 4;
-+                span = 8;
-+            } else if( grip == 13 ){
-+                age += 4;
-+                span = 8;
-+            }
-+        }
-+        if( grip == 25 || grip == 26 ) from = grip - 1;
-+        if( grip == 27 ) from = 1;
-+        if( grip == 28 ) from = 27;
-+        pivot = grip == 13 || grip == 26 || grip == 28;
-+    } else {
-+        if( grip == 2 ) from = 5;
-+        if( grip == 3 ){
-+            /* Grip 4 is the single release tick, a long way past 3.
-+               Travel toward it throughout the four-tick kick swing. */
-+            from = 2;
-+            pos.x = g[4].x;
-+            span = 5;
-+        }
-+        if( grip >= 6 && grip <= 9 ) from = grip - 1;
-+        /* The air throw has a four-tick lift and a six-tick swing. */
-+        if( grip == 11 || grip == 12 ) from = grip - 1;
-+        if( grip == 12 ) span = 6;
-+        pivot = grip == 3 || grip == 8 || grip == 12;
-+    }
-+    if( pivot ) w->pl_dir = w->disp_dir = GRIP_EXIT(w);
-+    if( from && age < span ){
-+        int x = g[from].x;
-+        if( w->pl_type == G_HAOHMARU && from == 9 ) x = -x;
-+        if( pivot && GRIP_EXIT(w) != GRIP_ENTRY(w) ) x = -x;
-+        pos.x += (x - pos.x) * (span - age) / span;
-+        pos.y += (g[from].y - pos.y) * (span - age) / span;
++        move_self = 1;
++        pos.x = -48;
++        pos.y = grip == 14 ? -6 : grip == 15 ? -6 - age * 3 : -18;
++        pos.no = 13;
 +    }
 +    path[grip] = pos;
 +    w->catch_pos_tbl = &path;
@@ -6554,56 +7267,69 @@ index 0000000000000000000000000000000000000000..d86ab3042a4b5f4b10ad9fac16a25e0e
 +    if( e->pos.y < e->ground_y ) e->pos.y = e->ground_y;
 +}
 +
-+/* R21 installs the ordinary throw grips over Geese's counter table.
-+   Only 1..24 have usable positions. Resolve the original counter cells
-+   at attachment time so a held pose never changes the attack stream. */
++/* The ordinary throw table overwrote Geese's counter offsets. Use
++   the remaining time of each actual 14/3..5 cell, including hitstop.
++   His high and standing counters slam in front. The low counter has a
++   backward launch row, so roll the victim over the shoulder before it
++   fires instead of letting an upright opponent fly through Geese. */
 +static void geese_counter_grip( PLAYER_WORK *w, PLAYER_WORK *e )
 +{
-+    CATCH_POS (*saved)[128] = w->catch_pos_tbl;
-+    const CATCH_POS *g = *saved;
-+    unsigned grip = LO_BYTE(w->cg_rival) & 127;
-+    int high = w->char_no.b.no == 3;
-+    int slam = high ? 37 : 24;
++    static const HoldPoint high[] = {
++        {0,44,13,13,1,0}, {16,44,13,5,1,0}, {22,43,22,13,1,0},
++        {28,40,44,14,1,0}, {34,36,60,14,1,128}, {40,40,53,14,1,128},
++        {43,50,30,14,1,128}, {46,60,0,12,0,0}, {51,61,5,12,0,0},
++        {57,61,0,12,0,0}
++    };
++    static const HoldPoint standing[] = {
++        {0,46,0,1,1,0}, {12,46,0,1,1,0}, {16,44,4,5,1,0},
++        {20,39,10,5,1,0}, {25,42,16,3,1,0}, {31,44,26,13,1,0},
++        {39,42,41,13,1,0}, {45,41,54,14,1,0}, {51,37,63,14,1,128},
++        {57,44,50,14,1,128}, {63,55,18,12,0,0}, {66,60,9,12,0,0},
++        {69,62,0,12,0,0}, {72,62,5,12,0,0}, {77,62,0,12,0,0}
++    };
++    static const HoldPoint low[] = {
++        {0,46,0,5,1,0}, {7,45,2,5,1,0}, {11,42,15,13,1,0},
++        {14,32,43,14,1,0}, {16,13,60,14,1,128}, {18,-13,62,14,0,128},
++        {21,-49,37,14,0,128}
++    };
++    static const Uint8 high_end[] = {22,28,34,40,43,46,51,57,64,71,78,85};
++    static const Uint8 stand_end[] = {20,25,31,39,45,51,57,63,66,69,72,77,83,90,97};
++    int grip = LO_BYTE(w->cg_rival);
++    int end = 16;
 +    Float before = e->pos.y;
-+    CATCH_POS path[128], pos;
-+
-+    if( grip >= slam ){
-+        /* The slam lands on the contact side. Keep the victim down
-+           through the recoil instead of popping back to a standing pose. */
-+        pos = g[24];
-+        pos.x = high ? g[1].x : g[5].x;
-+        pos.y = grip == (high ? 38 : 27) ? g[16].y : 0;
-+        pos.dir ^= 1;
-+    } else if( high ){
-+        /* Selectors 31..36 lift, turn and lower the opponent. */
-+        pos = g[grip >= 32 ? grip - 13 : 6];
-+    } else if( grip >= 19 ){
-+        pos = g[grip];
++    if( w->char_no.b.no == 3 ){
++        if( grip >= 31 && grip <= 42 ) end = high_end[grip-31];
++        hold_path(w,e,high,sizeof(high)/sizeof(*high),end-w->cg_ctr,0,0);
++        if( !grip && w->cg_ctr > 1 && before > e->pos.y )
++            e->pos.y = before + (e->pos.y - before) / w->cg_ctr;
++    } else if( w->char_no.b.no == 4 ){
++        if( grip >= 16 && grip <= 30 ) end = stand_end[grip-16];
++        hold_path(w,e,standing,sizeof(standing)/sizeof(*standing),end-w->cg_ctr,0,0);
 +    } else {
-+        /* The normal throw's grips 16..18 cross behind the thrower. */
-+        pos = g[grip == 0 ? 1 : grip == 17 ? 2 : 6];
-+        if( grip == 17 ) pos.x = g[5].x;
++        if( grip == 6 ) end = 22;
++        hold_path(w,e,low,sizeof(low)/sizeof(*low),end-w->cg_ctr,0,0);
 +    }
-+    path[grip] = pos;
-+    w->catch_pos_tbl = &path;
-+    catch_pos_set(w,e);
-+    w->catch_pos_tbl = saved;
-+    /* Ease an airborne catch down over the remaining opening ticks.
-+       The native attachment already accounts for victim size and walls. */
-+    if( high && !grip && w->cg_ctr > 1 && before > e->pos.y )
-+        e->pos.y = before + (e->pos.y - before) / w->cg_ctr;
-+    if( e->pos.y < e->ground_y ) e->pos.y = e->ground_y;
 +}
 +
 +void guest_held( PLAYER_WORK *e )
 +{
 +    PLAYER_WORK *w = e->catch_w;
 +    if( !w || w->catch_w != e || e->catch_type ) return;
++    if( w->pl_type == G_RUGAL && guest_rugal_held(w,e) ) return;
 +    if( w->pl_type == G_ZERO && w->char_no.b.grp == 20 ) zero_grip(w,e);
 +    else if( w->pl_type == G_GEESE && w->act_st == N_SPECIAL && w->routine_2 == 2 &&
-+             w->char_no.b.grp == 14 && (w->char_no.b.no == 3 || w->char_no.b.no == 4) )
++             w->char_no.b.grp == 14 && w->char_no.b.no >= 3 && w->char_no.b.no <= 5 )
 +        geese_counter_grip(w,e);
-+    else if( w->routine_1 == PL_CATCH && GRIP_AGE(w) >= 0 ) normal_grip(w,e);
++    else if( w->routine_1 == PL_CATCH && GRIP_AGE(w) >= 0 ){
++        int no = w->catch_no & CATCH_NO_MASK;
++        if( no > 2 ) return;
++        const ThrowMotion *m = &motions[w->pl_type][no];
++        if( paired_ground(w,no) ) ground_grip(w,e);
++        else if( m->grips )
++            hold_path(w,e,m->grip,m->grips,GUEST_TIMER(w),!(w->dir & 2),m->pivot);
++        else if( w->pl_type == G_JOE ) joe_grip(w,e);
++        else if( w->pl_type == G_HAOHMARU ) sword_grip(w,e);
++    }
 +    else if( w->pl_type == G_HAOHMARU && !w->cg_flag1 ) catch_em_pos_set1(w,e);
 +    else catch_pos_set(w,e);
 +}
@@ -6614,6 +7340,15 @@ index 0000000000000000000000000000000000000000..d86ab3042a4b5f4b10ad9fac16a25e0e
 +{
 +    VEC3 pos = { -DOT_X(36.0f), DOT_Y(57.0f), 0 };
 +    HIT_DATA *hit = &w->hit_data_tbl[row];
++    if( w->pl_type == G_HAOHMARU && row == 32 ){
++        pos.x = -DOT_X(61.0f);
++        pos.y = DOT_Y(63.0f);
++    }
++    /* Rock strikes behind his displayed facing at the HP elbow. */
++    if( w->pl_type == G_ROCK && w->routine_1 == PL_CATCH && row == 104 ){
++        pos.x = DOT_X(47.0f);
++        pos.y = DOT_Y(43.0f);
++    }
 +    Uint8 saved_power = w->atck_pow;
 +    if( count ) combo_hit2(e,w,hit);
 +    e->dm_hit_w = w;
@@ -6667,7 +7402,26 @@ index 0000000000000000000000000000000000000000..d86ab3042a4b5f4b10ad9fac16a25e0e
 +static void sword_throw( PLAYER_WORK *w, PLAYER_WORK *e, int no )
 +{
 +    int ended = throw_step(w);
++    if( no ){
++        ++GUEST_TIMER(w);
++        sword_pose(w,no);
++    }
++    if( !no && !w->routine_2 ){
++        /* The retimed shoulder hold includes repeated strikes. Use the
++           five close-strike cells on each windup and impact, instead of
++           stretching a single sword swing across the entire hold. */
++        int grip = LO_BYTE(w->cg_rival);
++        int age = GRIP_AGE(w);
++        if( grip == 6 )
++            w->spr_no = age <= 4 ? 128 : age <= 8 ? 129 : age <= 13 ? 130 : 131;
++        else if( grip == 9 ) w->spr_no = age < 4 ? 132 : 128;
++        else w->spr_no = 128;
++    }
 +    if( w->routine_2 == 3 ){
++        /* The donor landing normally shows three jumping kick poses.
++           Finish grounded HP with the end of its own sword swing. */
++        if( !no && !ended && w->spr_no >= 240 && w->spr_no <= 244 )
++            w->spr_no = 140 + (w->spr_no - 240) / 2;
 +        if( ended ) throw_end(w);
 +        return;
 +    }
@@ -6680,6 +7434,10 @@ index 0000000000000000000000000000000000000000..d86ab3042a4b5f4b10ad9fac16a25e0e
 +            w->spd.x = w->spd.y = w->acc.y = 0;
 +            w->routine_2 = 3;
 +            pl_char_set(w,15,no ? 4 : 2);
++            if( no ){
++                GUEST_TIMER(w) = 0;
++                sword_pose(w,no);
++            } else w->spr_no = 140;
 +        }
 +        return;
 +    }
@@ -6768,11 +7526,47 @@ index 0000000000000000000000000000000000000000..d86ab3042a4b5f4b10ad9fac16a25e0e
 +    }
 +}
 +
++static void ground_throw( PLAYER_WORK *w, PLAYER_WORK *e, int no )
++{
++    int rock = w->pl_type == G_ROCK;
++    if( w->routine_2 < 2 ){
++        if( !e ){ throw_end(w); return; }
++        if( e->routine_3 == 4 || e->routine_3 == 5 ){
++            if( e->routine_3 == 5 ) w->catch_flag = 0;
++            return;
++        }
++        /* Rock signals the impact with type 2, then type 1 hands off to
++           the zero-power release row. Rugal uses flag1, including two
++           adjacent flagged cells on HP. Commit the handoff only once. */
++        if( rock ? w->cg_type == 1 : w->cg_flag1 == 1 ){
++            int facing = w->disp_dir;
++            release_hit(w,e,rock ? (no ? 73 : 74) : (no ? 36 : 33),1);
++            w->disp_dir = facing;
++            w->routine_2 = 2;
++            return;
++        }
++    }
++    if( (w->cg_end_flag & CG_END) && w->cg_ctr <= 1 ){
++        throw_end(w);
++        return;
++    }
++    Sint8 *before = w->cg_adrs;
++    if( pl_char_move(w) < 0 ){ throw_end(w); return; }
++    ++GRIP_AGE(w);
++    if( rock && e && before != w->cg_adrs && w->cg_type == 2 )
++        blow(w,e,no ? 104 : 103,0);
++}
++
 +void guest_throw( PLAYER_WORK *w )
 +{
 +    int no = w->catch_no & CATCH_NO_MASK;
 +    PLAYER_WORK *e = w->routine_2 < 2 ? paired(w) : 0;
-+    int ended, row;
++    int ended, row, landed = 0;
++    if( no > 2 ){ throw_end(w); return; }
++    if( paired_ground(w,no) ){
++        ground_throw(w,e,no);
++        return;
++    }
 +    if( w->pl_type == G_ZERO ){
 +        zero_throw(w,e,no);
 +        return;
@@ -6781,32 +7575,54 @@ index 0000000000000000000000000000000000000000..d86ab3042a4b5f4b10ad9fac16a25e0e
 +        sword_throw(w,e,no);
 +        return;
 +    }
++    if( w->routine_2 < 2 ){
++        if( !e ){ throw_end(w); return; }
++        if( e->routine_3 == 4 || e->routine_3 == 5 ){
++            if( e->routine_3 == 5 ) w->catch_flag = 0;
++            return;
++        }
++    }
++    /* Keep the low catch clear of the floor only until the handoff.
++       Rugal used to leave the second hit with his original rising speed. */
++    if( no == 2 && (w->pl_type != G_RUGAL || !e) ){
++        Float floor = w->ground_y + (e ? DOT_X(40.0f) : 0.0f);
++        w->pos.y += w->spd.y;
++        w->spd.y += w->acc.y;
++        if( w->pos.y <= floor ){
++            landed = !e && w->spd.y < 0;
++            w->pos.y = floor;
++            if( !e ) w->spd.y = w->acc.y = 0;
++        }
++    }
 +    if( w->pl_type == G_RUGAL ){
 +        ended = throw_step(w);
 +        if( e && w->cg_type < 0 ){
 +            w->cg_type = 0;
-+            blow(w,e,no == 2 ? 75 : 74,0);
++            blow(w,e,75,0);
 +        } else if( e && (w->cg_type || ended) ){
 +            w->cg_type = 0;
-+            release_hit(w,e,no == 0 ? 33 : no == 1 ? 36 : 35,1);
++            release_hit(w,e,35,1);
 +            w->routine_2 = 2;
++            w->spd.x = w->acc.x = w->spd.y = 0;
++            w->acc.y = -DOT_Y(.375f);
 +        }
 +    } else {
-+        if( no == 2 ){
-+            w->pos.y += w->spd.y;
-+            w->spd.y += w->acc.y;
-+            if( w->pos.y < w->ground_y + DOT_X(40.0f) ) w->pos.y = w->ground_y + DOT_X(40.0f);
-+        }
 +        if( e && w->cg_type ){
 +            w->cg_type = 0;
 +            row = routes[w->pl_type].hit + no;
-+            release_hit(w,e,row,1);
++            /* Joe's knee and air slam specify their own launch power.
++               Mode 1 would raise both to the standard minimum of 11. */
++            release_hit(w,e,row,w->pl_type == G_JOE && no != 1 ? 16 : 1);
 +            w->routine_2 = 2;
 +            if( no == 1 ) w->pl_dir ^= 1;
 +        }
 +        ended = throw_step(w);
 +    }
-+    if( ended ) throw_end(w);
++    if( ended ){ throw_end(w); return; }
++    ++GUEST_TIMER(w);
++    if( landed ) GRIP_AGE(w) = 0;
++    throw_pose(w,no);
++    if( w->pl_type == G_JOE && w->routine_2 == 2 ) joe_recovery(w,no);
 +}
 +
 +enum { YA_START=1, YA_FLASH, YA_RUSH, YA_PAIRED, YA_FLURRY, YA_MISS, YA_FOLLOW };
@@ -6863,6 +7679,8 @@ index 0000000000000000000000000000000000000000..d86ab3042a4b5f4b10ad9fac16a25e0e
 +        }
 +        HIT_RESET(w);
 +        ya_pose(w,YA_START,39);
++        /* Let an already guarding defender see the rush before freeze. */
++        w->cg_atck_flag |= CG_ATCK_ON;
 +        break;
 +    case YA_START:
 +        if( ya_next(w) < 0 ){ ya_end(w); break; }
@@ -6947,6 +7765,168 @@ index 0000000000000000000000000000000000000000..d86ab3042a4b5f4b10ad9fac16a25e0e
 +    }
 +}
 +#endif
+diff --git a/src/dc/guest_throw_motion.h b/src/dc/guest_throw_motion.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..6e7cafbed67298bdfdc858c2a7d988da93370049
+--- /dev/null
++++ b/src/dc/guest_throw_motion.h
+@@ -0,0 +1,156 @@
++/* Private R21 packs already have the poses. Keep the import's throw
++ * events, tech window and hit rows. Select both performers on one clock
++ * so a missed update, hitstop or a turn cannot advance just one of them.
++ * Ground keys with no pose override retain their complete pack sequence. */
++typedef struct { Uint8 tick; Uint16 sprite; } ThrowPose;
++typedef struct {
++    const HoldPoint *grip;
++    const ThrowPose *pose;
++    Uint8 grips, poses, pivot;
++    Uint16 landing, stand;
++} ThrowMotion;
++
++/* Rock catches with his low hand, draws up both arms and rolls through
++ * the release. The old 10/34 was a kick with no grab or follow-through. */
++static const ThrowPose rock_air[] = {
++    {0,389},{3,388},{6,387},{9,386},{12,385},{15,665},{18,666},
++    {20,667},{23,668},{26,669},{29,670},{33,721},{38,390}
++};
++static const HoldPoint rock_air_hold[] = {
++    {0,44,-4,13,1,0},{5,39,6,5,1,0},{9,34,33,13,1,0},
++    {12,24,56,14,1,0},{14,27,55,14,1,0},{17,49,23,15,1,0},{20,68,4,9,1,0}
++};
++
++/* Ultra Rugal's first hit is a knee at 14. The second is a downward
++ * palm strike at 22. Turn during the pull, before either impact. */
++static const ThrowPose rugal_air[] = {
++    {0,328},{3,329},{6,330},{9,331},{12,332},{14,333},{16,334},
++    {18,381},{20,382},{22,326},{25,327},{28,328},{31,329},{34,174},{37,175}
++};
++static const HoldPoint rugal_air_hold[] = {
++    {0,52,-4,13,1,0},{4,43,9,5,1,0},{7,31,36,13,1,0},
++    {9,22,54,14,1,0},{11,34,39,14,1,0},{14,44,12,5,1,0},
++    {16,48,14,6,1,0},{19,49,4,13,1,0},{21,59,-10,14,1,0}
++};
++
++static const ThrowPose terry_air[] = {
++    {0,431},{4,430},{7,429},{10,188},{13,186},{16,406},{19,407},
++    {21,408},{24,425},{27,424},{30,192},{35,193}
++};
++static const HoldPoint terry_air_hold[] = {
++    {0,44,-6,13,1,0},{4,40,2,5,1,0},{8,35,19,3,1,0},
++    {11,26,43,14,1,0},{13,20,55,14,1,0},{16,43,34,15,1,0},{20,59,6,9,1,0}
++};
++static const ThrowPose kyo_air[] = {
++    {0,680},{4,681},{7,401},{10,403},{12,404},{14,405},{16,406},
++    {18,687},{20,688},{23,686},{26,685},{29,680},{32,407},{35,408}
++};
++static const HoldPoint kyo_air_hold[] = {
++    {0,46,0,13,1,0},{5,42,7,5,1,0},{9,37,29,13,1,0},
++    {12,23,53,14,0,128},{14,25,54,14,0,128},{17,42,26,14,1,0},{20,59,2,5,1,0}
++};
++
++/* Iori's three motions previously played a fireball, a command grab
++ * and an anti-air. The ground routes now have separate claw and slam
++ * finishes. In the air he pulls both arms in before throwing down. */
++static const ThrowPose iori_hp[] = {
++    {0,605},{3,606},{5,607},{8,608},{10,609},{12,610},{14,611},
++    {16,509},{18,510},{20,511},{21,512},{26,513},{31,514},{36,515},
++    {40,516},{45,267}
++};
++static const HoldPoint iori_hp_hold[] = {
++    {0,48,0,0,1,0},{5,41,2,1,1,0},{9,38,13,5,1,0},{12,29,41,13,1,0},
++    {14,24,63,14,0,128},{16,37,55,14,0,128},{19,55,16,12,1,0},{21,66,1,19,1,0}
++};
++static const ThrowPose iori_hk[] = {
++    {0,429},{3,430},{6,431},{9,432},{11,428},{13,433},{15,434},
++    {17,435},{18,436},{23,437},{27,438},{33,439},{39,440},{44,441},{50,267}
++};
++static const HoldPoint iori_hk_hold[] = {
++    {0,48,0,1,1,0},{4,43,5,5,1,0},{7,39,24,13,1,0},{10,26,56,14,1,0},
++    {12,32,48,14,1,0},{15,49,21,13,1,0},{18,62,5,6,1,0}
++};
++static const ThrowPose iori_air[] = {
++    {0,255},{3,256},{6,251},{9,250},{12,491},{15,492},{18,487},
++    {20,488},{23,489},{26,490},{30,252},{33,253},{36,254}
++};
++static const HoldPoint iori_air_hold[] = {
++    {0,45,-5,13,1,0},{5,38,4,5,1,0},{9,34,28,13,1,0},
++    {12,25,56,14,1,0},{15,32,47,14,1,0},{18,48,8,5,1,0},{20,54,-9,14,1,0}
++};
++
++/* Retain every distinct pose in Geese's ground streams 14/6 and 14/7.
++ * The event cells in 22/51 and 22/52 alone skip the catch and turn. */
++static const ThrowPose geese_hp[] = {
++    {0,628},{3,629},{6,630},{9,631},{11,632},{13,633},
++    {16,634},{19,635},{21,636},{28,637},{35,638},{42,639}
++};
++static const HoldPoint geese_hp_hold[] = {
++    {0,53,1,0,1,0},{4,49,17,5,1,0},{8,39,44,13,1,0},{11,26,65,14,1,0},
++    {14,28,68,14,1,128},{17,42,54,14,1,128},{19,55,28,12,1,0},{21,65,0,19,1,0}
++};
++static const ThrowPose geese_hk[] = {
++    {0,533},{3,534},{6,535},{9,536},{12,537},{15,538},{18,539},
++    {23,540},{28,541},{34,542},{40,543},{46,544},{52,545}
++};
++static const HoldPoint geese_hk_hold[] = {
++    {0,49,3,1,1,0},{4,42,19,5,1,0},{7,32,48,13,1,0},{9,25,66,14,1,128},
++    {11,32,56,14,1,128},{14,48,29,14,1,0},{18,69,4,9,1,0}
++};
++static const ThrowPose geese_air[] = {
++    {0,440},{4,201},{7,202},{10,203},{12,204},{14,441},{16,445},
++    {19,446},{21,447},{24,448},{27,444},{30,199},{34,200}
++};
++static const HoldPoint geese_air_hold[] = {
++    {0,51,-4,13,1,0},{5,48,4,5,1,0},{8,38,26,13,1,0},
++    {11,29,52,14,1,0},{13,20,56,14,1,0},{16,39,31,14,1,0},{20,66,0,9,1,0}
++};
++
++/* The two original sets of ground sprites survive intact. The generic
++ * release grip was 149 dots out, far beyond either fighter's reach. */
++static const HoldPoint terry_hp_hold[] = {
++    {0,42,0,0,1,0},{6,40,8,5,1,0},{10,36,23,13,1,0},{14,25,60,14,1,0},
++    {16,32,56,14,1,0},{19,51,23,12,1,0},{21,59,0,19,1,0}
++};
++static const HoldPoint terry_hk_hold[] = {
++    {0,46,0,0,1,0},{4,41,9,5,1,0},{8,33,39,13,1,0},{11,24,61,14,0,128},
++    {13,36,53,14,0,128},{16,54,25,14,1,0},{18,68,4,9,1,0}
++};
++static const HoldPoint kyo_hp_hold[] = {
++    {0,42,0,0,1,0},{4,39,8,5,1,0},{8,34,20,13,1,0},{12,25,55,14,1,0},
++    {14,31,58,14,1,0},{17,43,35,14,1,0},{21,61,1,19,1,0}
++};
++static const HoldPoint kyo_hk_hold[] = {
++    {0,43,2,0,1,0},{3,40,13,5,1,0},{6,34,39,13,1,0},{9,26,59,14,1,128},
++    {12,36,39,14,1,128},{15,50,21,12,1,0},{18,65,2,9,1,0}
++};
++
++#define THROW_LEN(a) (sizeof(a)/sizeof(*(a)))
++#define PAIR(a,p,l,s) {a##_hold,a,THROW_LEN(a##_hold),THROW_LEN(a),p,l,s}
++#define ORIGINAL(a,p) {a##_hold,0,THROW_LEN(a##_hold),0,p,0,0}
++static const ThrowMotion motions[G_ZERO+1][3] = {
++    [G_TERRY] = { ORIGINAL(terry_hk,11), ORIGINAL(terry_hp,14), PAIR(terry_air,13,199,159) },
++    [G_KYO]   = { ORIGINAL(kyo_hk,9), ORIGINAL(kyo_hp,12), PAIR(kyo_air,12,410,371) },
++    [G_IORI]  = { PAIR(iori_hk,10,0,0), PAIR(iori_hp,14,0,0), PAIR(iori_air,12,260,209) },
++    [G_ROCK]  = { [2] = PAIR(rock_air,12,397,350) },
++    [G_GEESE] = { PAIR(geese_hk,9,0,0), PAIR(geese_hp,14,0,0), PAIR(geese_air,13,227,157) },
++    [G_RUGAL] = { [2] = PAIR(rugal_air,9,176,108) }
++};
++#undef ORIGINAL
++#undef PAIR
++#undef THROW_LEN
++
++static void throw_pose(PLAYER_WORK *w, int no)
++{
++    const ThrowMotion *m = &motions[w->pl_type][no];
++    int t = GUEST_TIMER(w);
++    if (!m->grips) return;
++    w->disp_dir = GRIP_ENTRY(w) ^ (!(w->dir & 2) && t >= m->pivot);
++    if (m->landing && w->routine_2 == 2 && w->pos.y <= w->ground_y) {
++        w->spr_no = GRIP_AGE(w) < 5 ? m->landing : m->stand;
++    } else if (m->poses) {
++        int i = 0;
++        while (i+1 < m->poses && t >= m->pose[i+1].tick) ++i;
++        w->spr_no = m->pose[i].sprite;
++    }
++}
 diff --git a/src/dc/guest_zero_normal.c b/src/dc/guest_zero_normal.c
 new file mode 100644
 index 0000000000000000000000000000000000000000..0fedc5c367f910a519cf2014f412abcce504c7d4

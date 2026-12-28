@@ -1,0 +1,71 @@
+# Linux Playtest 1 · Inputs and results
+
+[Download](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-nine-1/umvc2-expansion-linux-i386.tar.gz) · [Setup and controls](distribution/README.md)
+
+The Linux i386 game ran scripted controller inputs in Ultimate Versus on stage 102. The first pass covered 86 matches. Follow-up runs checked Iori’s guard damage, Rock’s opener and Joe’s recovery against a second opponent. Captures and frame traces came from the packaged executable.
+
+```text
+Build       1fcceb9
+Executable  0a43dffed6a5fb07650ff6fa4eba41527c991a6f133644c9558c0b5cc9e3929c
+```
+
+## Solo supers against Ryu
+
+Face right for the arrows below. Reverse the horizontal direction when facing left. Press both buttons together. A and S are light and heavy punch on the default keyboard. Z and X are light and heavy kick.
+
+Every listed super spent the expected meter and both fighters returned to neutral. Counts measure health deductions at the tested spacing and include manual follow-ups. They can vary with spacing, position and target.
+
+| Fighter | Super | Input | Bars | Hits | Damage |
+|---|---|---|---:|---:|---:|
+| Terry | Triple Geyser | ↓ ↘ → + LP + HP | 1 | 3 | 48 |
+| Terry | Buster Wolf | ↓ ↙ ← + LP + HP | 1 | 2 | 18 |
+| Kyo | Rush Super | ↓ ↘ → + LP + HP | 1 | 8 | 53 |
+| Kyo | Orochinagi | ↓ ↙ ← + LP + HP | 1 | 5 | 53 |
+| Iori | Ya Otome | ↓ ↘ → + LP + HP | 1 | 12 | 47 |
+| Iori | Ya Sakazuki | ↓ ↙ ← + LP + HP | 1 | 8 | 54 |
+| Rock | Raging Storm | ↓ ↘ → + LP + HP | 1 | 5 | 48 |
+| Rock | Shine Knuckle | ↓ ↘ → + LK + HK | 1 | 6 | 39 |
+| Rock | Deadly Rave | ↓ ↙ ← + LK + HK | 1 | 15 | 43 |
+| Geese | Raging Storm | ↓ ↘ → + LP + HP | 1 | 5 | 53 |
+| Geese | Deadly Rave | ↓ ↙ ← + LK + HK | 1 | 11 | 59 |
+| Joe | Double Cyclone | ↓ ↘ → + LP + HP | 1 | 15 | 50 |
+| Joe | Hurricane Tiger | ↓ ↘ → + LP + HK | 1 | 16 | 39 |
+| Haohmaru | Tenha Fuujin Zan | ↓ ↘ → + LP + HP | 1 | 14 | 38 |
+| Haohmaru | Tenha Seiou Zan | ↓ ↙ ← + LP + HP | 3 | 1 | 67 |
+| Ultra Rugal | Gigantic Pressure | ↓ ↘ → + LP + HP | 1 | 2 | 50 |
+| Ultra Rugal | Genocide Heaven | ↓ ↘ → + LP + HK | 1 | 7 | 52 |
+| Ultra Rugal | Last Judgment | ↓ ↙ ← + LP + HP | 3 | 15 | 32 |
+| Ultra Rugal | G. End | ↓ ↙ ← + LK + HK | 3 | 13 | 37 |
+| Zero | Rekkoha | ↓ ↘ → + LP + HP | 1 | 30 | 40 |
+| Zero | Sougenmu | ↓ ↙ ← + LP + HP | 1 | Install | Follow-ups |
+| Zero | Genmu Zero | ↓ ↘ → + LK + HK | 3 | 1 | 55 |
+
+- **Rock’s Deadly Rave** also accepts ↓ ↙ ← + LP + HP. A clean opener now completes the 15-hit sequence automatically. A pre-held block took one chip and stopped the chain.
+- **Geese’s Deadly Rave** uses LP, LP, LK, LK, LP, LK, HP, HK, then ↓ ↙ ← + LP. Delaying the finisher can allow a block.
+- **Zero’s Sougenmu** adds delayed copies to subsequent attacks. The test used HP followed by three separate fireball inputs.
+- **Joe’s Hurricane Tiger** and **Terry’s Triple Geyser** use a corner setup in the table. Midscreen they scored 15 hits for 35 and three for 48 respectively.
+
+## Rock Howard
+
+| Command | What to expect |
+|---|---|
+| ↓ ↘ → + LP or HP | LP sends one traveling wave. HP starts with a stationary burst and then sends one wave. The extra pose after recovery is gone. |
+| ↓ ↘ → + LK or HK | These are counters. Use LK against a jump-in or standing strike and HK against a low strike. A successful counter releases the target on the kick. |
+| ↓ ↙ ← + LK or HK | Rock runs into his hopping punch. The last stride continues through startup. |
+| ↓ ↙ ← + HP | Hard Edge links the second hit on a clean elbow. Ryu took 10 + 5 even with back held one tick after contact. Pre-guard took one chip. |
+| ↓ ↘ → + LP + HP | Raging Storm starts on the first playable tick after the flash. Holding the buttons adds no delay. Its lower flare and upper pillars have separate hitboxes. |
+
+## What changed
+
+- **Throws** · Rock and Ultra Rugal use paired airborne motions. Terry, Kyo, Iori, Geese and Joe received grip, pose or release corrections. Joe’s open heavy kick throw ended 296 game units apart instead of 548. Both escape attempts prevented throw damage.
+- **Receiver animations** · Geese’s high, standing and low counters and Ultra Rugal’s God Press and Execution moved the opponent through the hold and release. All 12 command tests across the two player sides ended with both players in control.
+- **Joe’s jump** · Six neutral and directional jump arcs covered normal and super jumps, plus a check after a jumping punch.
+- **Follow-ups** · Holding back after the opener failed to interrupt Triple Geyser, both Kyo supers, Rock’s three supers, Geese’s manual Rave and Hurricane Tiger. Pre-held guard stopped Iori’s Ya Otome and reduced Ya Sakazuki to eight one-point chips.
+
+## Throw coverage
+
+At close range hold forward or back and press HP or HK on the ground. In the air use HK for Terry, Kyo, Iori, Rock, Geese, Joe and Zero, HP for Ultra Rugal, and HP or HK for Haohmaru. Tests covered both directions, both player sides and every listed button. All 72 ground cases and 40 air cases dealt damage, released to the requested side and returned both fighters to neutral. The runtime combines poses from each fighter’s existing pack where a dedicated sequence was missing.
+
+## Limits
+
+These checks cover the listed moves, inputs and matchups. Six of 27 character-specific assist configurations have passed so far. Further tests are needed for other body sizes, heights, corner setups and team combinations. Joe can hit a larger opponent again after air recovery. Those extra contacts can be blocked.

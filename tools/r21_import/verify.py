@@ -127,6 +127,7 @@ def replay(src, keys, out):
             "tag",
             "callbacks",
             "native_id",
+            "native_throw",
             "source_id",
             "assist_observations",
         ):

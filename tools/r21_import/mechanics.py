@@ -7,6 +7,7 @@ from pathlib import Path
 
 from .pack import animation_counts, require, seq, sha, u16, u32
 from .routes import commands, literal, original, script
+from .throw_audit import audit_throws
 
 ROOT = Path(__file__).resolve().parents[2]
 # Seven-word records from roster_tag_entry.compile_component, indexed by DC slot.
@@ -229,7 +230,9 @@ def inspect_fighter(src, key, raw, data, report):
     )
     x, w, y, height = struct.unpack_from("<4h", data, h[7] + 8 * rect)
     require(w > 0 and height > 0, "empty throw reach")
+    provenance = audit_throws(key, throw, data[h[5] : h[6]])
     throw.update(
+        provenance=provenance,
         rectangle=[x, w, y, height],
         grip_records=128,
         grip_sha256=sha(grips),
@@ -237,7 +240,13 @@ def inspect_fighter(src, key, raw, data, report):
     )
     assists = assist_traces(src, slot)
     all_routes = {(g, i) for g, n in animation_counts(slot).items() for i in range(n)}
-    all_routes.update((throw["group"], i) for i in throw["sequences"])
+    for entry in provenance:
+        all_routes.add((throw["group"], entry["sequence"]))
+        all_routes.update(entry.get("references", ()))
+        if entry["kind"] in ("placeholder", "ground_reuse"):
+            report["unsupported"].append(f'{entry["button"]} throw poses use {entry["kind"]}')
+        elif entry.get("same_pose_order") is False:
+            report["unsupported"].append(f'{entry["button"]} throw omits source poses')
     all_routes.update(
         [
             snap_anim,
