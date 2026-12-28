@@ -4903,10 +4903,10 @@ index 3deb209af86ddf38fb30069ca4f64e6d0e4859b2..0a7eb04c1623453ddfddb65229ce9f46
  
 diff --git a/ports/port/sdl/guest_art.c b/ports/port/sdl/guest_art.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..26cf397971943e3ba3bbb8c40e67870991a507c2
+index 0000000000000000000000000000000000000000..0670e66b053278c1e57985b0b7d14c9ad9d86880
 --- /dev/null
 +++ b/ports/port/sdl/guest_art.c
-@@ -0,0 +1,268 @@
+@@ -0,0 +1,298 @@
 +/* Guest artwork for the local PC port. The user's converter supplies native
 +   texture layouts. A missing or malformed record leaves only that guest hidden. */
 +#include "guest_art.h"
@@ -5006,6 +5006,34 @@ index 0000000000000000000000000000000000000000..26cf397971943e3ba3bbb8c40e678709
 +    }
 +}
 +
++/* The supplied cards show a full torso facing outwards. Use the larger
++   portrait from the same validated pack for an inward head-and-shoulders
++   crop. Keep the globe icon, win screen and combat art unchanged. */
++static void select_card(int id, uint8_t* data) {
++    unsigned left, top, width, height;
++    switch (id) {
++        case G_DANTE:   left = 102; top = 30; width = 56; height = 197; break;
++        case G_VERGIL:  left = 113; top =  0; width = 56; height = 193; break;
++        case G_PHOENIX: left = 134; top = 19; width = 56; height = 198; break;
++        default: return;
++    }
++    uint16_t* card = (uint16_t*)(data + CARD);
++    const uint16_t* portrait = (const uint16_t*)(data + VICTORY);
++    for (unsigned y = 0; y < 256; ++y) {
++        unsigned v = 255 - top - (2 * y + 1) * height / 512;
++        for (unsigned x = 0; x < HEAD; ++x) {
++            unsigned u = left + width - 1 - (2 * x + 1) * width / (2 * HEAD);
++            uint16_t src = portrait[2 * interleave(u) + interleave(v)];
++            /* ARGB4444 to opaque RGB565 on the select scene's white. */
++            unsigned r = (src >> 8) & 15, g = (src >> 4) & 15, b = src & 15;
++            unsigned rgb = (r*31/15 << 11) | (g*63/15 << 5) | (b*31/15);
++            unsigned row = 255 - y;
++            unsigned tile = (row / HEAD) * HEAD * HEAD;
++            card[tile + 2 * interleave(x) + interleave(row % HEAD)] = (src >> 12) ? rgb : 0xffff;
++        }
++    }
++}
++
 +/* Read at profile load, before combat. Only a validated FAC may feed the
 +   native decompressor. A missing secondary stream keeps the regular art. */
 +static int32_t *dark_picture;
@@ -5014,18 +5042,19 @@ index 0000000000000000000000000000000000000000..26cf397971943e3ba3bbb8c40e678709
 +    return id == G_PHOENIX ? dark_picture : NULL;
 +}
 +
-+static void load_dark_picture(const char *dir) {
++static void load_dark_picture(const char *dir, const FighterDef *def) {
 +    char path[4096];
 +    int n = snprintf(path, sizeof path, "%s/phoenix-dark.fac", dir);
 +    if (n < 0 || (size_t)n >= sizeof path || dark_picture) return;
 +    FILE *f = fopen(path, "rb");
 +    if (!f) return;
-+    uint8_t *data = malloc(FAC_LIMIT);
++    uint8_t *data = malloc(FAC_LIMIT + HUD_BYTES);
 +    if (data) {
 +        size_t size = fread(data, 1, FAC_LIMIT, f);
-+        if (size >= 12 && fgetc(f) == EOF && !ferror(f) && valid_fac(data, size))
++        if (size >= 12 && fgetc(f) == EOF && !ferror(f) && valid_fac(data, size)) {
++            guest_hud(def, data, size, NULL);
 +            dark_picture = (int32_t *)data;
-+        else
++        } else
 +            free(data);
 +    }
 +    fclose(f);
@@ -5054,10 +5083,11 @@ index 0000000000000000000000000000000000000000..26cf397971943e3ba3bbb8c40e678709
 +            uint8_t* data = malloc(bytes + HUD_BYTES);
 +            if (data && fread(data, 1, bytes, f) == bytes && fgetc(f) == EOF && !ferror(f) &&
 +                checksum(data, bytes) == word(header + 16) && valid_fac(data + PICTURES, fac)) {
-+                guest_hud(def, data, fac);
++                guest_hud(def, data + PICTURES, fac, (const uint16_t *)data);
++                select_card(id, data);
 +                select_white(data);
 +                a->data = data;
-+                if (id == G_PHOENIX) load_dark_picture(dir);
++                if (id == G_PHOENIX) load_dark_picture(dir, def);
 +            } else
 +                free(data);
 +        }
@@ -5457,10 +5487,10 @@ index 0000000000000000000000000000000000000000..46497fe019166d1cf78bf19dbe6c4e8a
 +#endif
 diff --git a/ports/port/sdl/guest_names.h b/ports/port/sdl/guest_names.h
 new file mode 100644
-index 0000000000000000000000000000000000000000..078545de81b6562b3132943d52fc393d471a5c63
+index 0000000000000000000000000000000000000000..65c05f918177a9c4f458884c0fe9d8bd22c34419
 --- /dev/null
 +++ b/ports/port/sdl/guest_names.h
-@@ -0,0 +1,201 @@
+@@ -0,0 +1,234 @@
 +/* Use the player's native selection and fight alphabets. Both labels are
 +   assembled once their source textures are available. The supplied artwork
 +   remains the fallback when a file or a character is unavailable. */
@@ -5484,6 +5514,11 @@ index 0000000000000000000000000000000000000000..078545de81b6562b3132943d52fc393d
 +    ['I' - 'A'] = {0x02, 63, 3, 130,  5},
 +    ['L' - 'A'] = {0x02, 67, 8, 141,  8},
 +    ['E' - 'A'] = {0x02, 76, 8, 153,  9},
++    ['P' - 'A'] = {0x06, 78, 8, 151, 12},
++    ['D' - 'A'] = {0x0c, 45, 8,  98, 17}, /* select uses Dan, see below */
++    ['V' - 'A'] = {0x0e, 42, 8,  87, 15},
++    ['N' - 'A'] = {0x0e, 60, 8, 117, 13},
++    ['X' - 'A'] = {0x00,  0, 8,   0, 15}, /* drawn as crossed strokes */
 +    ['H' - 'A'] = {0x0d, 46, 8,  96, 14}, /* Hulk */
 +    ['K' - 'A'] = {0x0d, 73, 8, 147, 14},
 +    ['O' - 'A'] = {0x0e, 69, 8, 134, 13}, /* Venom */
@@ -5523,6 +5558,21 @@ index 0000000000000000000000000000000000000000..078545de81b6562b3132943d52fc393d
 +    }
 +}
 +
++/* No stock label contains X. Cross two copies of the native I stem,
++   retaining its weight, blended edges and the gradient behind it. */
++static void select_x(const uint8_t* atlas, uint8_t* dst, int column, int x) {
++    const GuestLetter* stem = glyph('I');
++    for (int y = 0; y < 32; ++y) {
++        int t = y < 5 ? 0 : y > 26 ? 10 : (10 * (y - 5) + 10) / 21;
++        int d = abs(x - t - 2);
++        if (abs(x + t - 12) < d) d = abs(x + t - 12);
++        if (d > 3) continue;
++        unsigned src = 2 * interleave(32 * stem->source + y) + interleave(stem->select + 2 + d);
++        unsigned out = 2 * interleave(y) + interleave(column);
++        memcpy(dst + 2 * out, atlas + 2 * src, 2);
++    }
++}
++
 +static int select_label(const char* text, const uint8_t* atlas, uint8_t* dst) {
 +    if (!text || !atlas) return 0;
 +    int gap = strlen(text) <= 4 ? 4 : strlen(text) <= 7 ? 3 : 2;
@@ -5544,13 +5594,19 @@ index 0000000000000000000000000000000000000000..078545de81b6562b3132943d52fc393d
 +        const GuestLetter* g = glyph(*text);
 +        int x0 = at * width / columns;
 +        int x1 = (at + g->select_width) * width / columns;
-+        if (*text != ' ') {
-+            stripe(atlas, g->source, g->select - 1, dst, start + x0 - 1);
++        if (*text == 'X') {
++            for (int x = x0; x < x1; ++x)
++                select_x(atlas, dst, start + x, (x-x0) * g->select_width / (x1-x0));
++        } else if (*text != ' ') {
++            /* Dan's full-width D fits the other letters better than the
++               compressed D in the longer name on his HUD source. */
++            int col = *text == 'D' ? 0x21 : g->source;
++            stripe(atlas, col, g->select - 1, dst, start + x0 - 1);
 +            for (int x = x0; x < x1; ++x) {
 +                int u = (2 * (x - x0) + 1) * g->select_width / (2 * (x1 - x0));
-+                stripe(atlas, g->source, g->select + u, dst, start + x);
++                stripe(atlas, col, g->select + u, dst, start + x);
 +            }
-+            stripe(atlas, g->source, g->select + g->select_width, dst, start + x1);
++            stripe(atlas, col, g->select + g->select_width, dst, start + x1);
 +        }
 +        at += g->select_width + gap;
 +    }
@@ -5597,9 +5653,17 @@ index 0000000000000000000000000000000000000000..078545de81b6562b3132943d52fc393d
 +    int start = (128 - width) / 2;
 +    for (; *text; ++text) {
 +        const GuestLetter* g = glyph(*text);
-+        const uint16_t* src = hud_source(g->source);
-+        if (!src) return 0;
-+        if (*text != ' ') {
++        if (*text == 'X') {
++            for (int y = 0; y < 8; ++y) {
++                int d = (y * 5 + 3) / 7;
++                for (int x = 0; x < 3; ++x) {
++                    plate[hud_at(start + d + x, y)] = 0xffff;
++                    plate[hud_at(start + 7 - d - x, y)] = 0xffff;
++                }
++            }
++        } else if (*text != ' ') {
++            const uint16_t* src = hud_source(g->source);
++            if (!src) return 0;
 +            for (int y = 0; y < 8; ++y) for (int x = 0; x < g->hud_width; ++x) {
 +                if (src[hud_at(g->hud + x, y)] == 0xffff)
 +                    plate[hud_at(start + x, y)] = 0xffff;
@@ -5642,14 +5706,13 @@ index 0000000000000000000000000000000000000000..078545de81b6562b3132943d52fc393d
 +   byte for byte, including their original relative spacing. */
 +enum { HUD_WORDS = 4096, HUD_BYTES = (HUD_WORDS + HUD_WORDS / 16 + 3) * 2 };
 +
-+static void guest_hud(const FighterDef* def, uint8_t* data, uint32_t size) {
-+    uint8_t* fac = data + PICTURES;
++static void guest_hud(const FighterDef* def, uint8_t* fac, uint32_t size, const uint16_t* icon) {
 +    uint16_t hud[HUD_WORDS];
 +    uint32_t old = word(fac + 4), second = 12 + HUD_BYTES;
 +    uint32_t third = second + (word(fac + 8) - old);
 +    if (stage_pack_unpack(fac + 12, old - 12, hud, HUD_WORDS, 0) != HUD_WORDS ||
 +        !hud_label(def->name, hud + 2048)) return;
-+    crop_face(def->id, (const uint16_t*)data, hud);
++    if (icon) crop_face(def->id, icon, hud);
 +    memmove(fac + second, fac + old, size - old);
 +    memcpy(fac + 4, &second, 4);
 +    memcpy(fac + 8, &third, 4);
@@ -24893,7 +24956,7 @@ index 41ace391d72d4f41ec7304f44a35b96ab819f3d9..0ee753a7169086338f6d3c63b9dc4134
  	ew->base_mtx = pl_w->base_mtx ;
  	ew->ef_w = pl_w->ef_w ;
 diff --git a/src/sel_sub.c b/src/sel_sub.c
-index 5d0ddc2c32bb9b2a4a2ae485f58ea06042816485..d8eb109e161bb2e61716f9a164d76e0edf1d218d 100644
+index 5d0ddc2c32bb9b2a4a2ae485f58ea06042816485..cb7787d43fdb4cdba9b281a4af10688c7071ea71 100644
 --- a/src/sel_sub.c
 +++ b/src/sel_sub.c
 @@ -3,7 +3,9 @@
@@ -24906,17 +24969,18 @@ index 5d0ddc2c32bb9b2a4a2ae485f58ea06042816485..d8eb109e161bb2e61716f9a164d76e0e
  #include "select.h"
  #endif
  #include "load.h"
-@@ -179,9 +181,22 @@ void sel_stance_disp( PLAYER_WORK *w )
+@@ -179,13 +181,37 @@ void sel_stance_disp( PLAYER_WORK *w )
  		Float sx = sy * fighter_pixel_aspect( def ) * ( 215.04f / 168.0f ) ;
  		Float px = ( 132.5f - 128.0f ) * ( 168.0f / 184.0f ) ;
  		Float py = ( 45.0f - 124.5f ) * ( 215.04f / 184.0f ) ;
 -		Float zoom = sx > sy ? sx : sy ;
-+		Float zoom ;
++		Float zoom, inset = 0.0f ;
  		int i ;
  
+-		if( side ) px = -px ;
 +		/* The packed select poses have their own framing, independent of
 +		   combat scale. Keep the feet on the same baseline for both models.
-+		   Zero's stance alone was packed facing out, unlike his portrait. */
++		   Zero and the three Linux poses were packed facing out. */
 +		switch( def->id ){
 +		case G_TERRY: sx *= 1.04f ; sy *= 1.16f ; break ;
 +		case G_KYO:                 sy *= 1.11f ; break ;
@@ -24925,12 +24989,28 @@ index 5d0ddc2c32bb9b2a4a2ae485f58ea06042816485..d8eb109e161bb2e61716f9a164d76e0e
 +		case G_JOE:   sx *= 0.88f ; sy *= 1.13f ; break ;
 +		case G_RUGAL: sx *= 0.81f ; sy *= 1.16f ; break ;
 +		case G_ZERO:  sx = -sx ; break ;
++		case G_DANTE:
++		case G_VERGIL:
++		case G_PHOENIX:
++			/* These poses use square pixels. Only the combat sheets
++			   already compensate for the narrower horizontal dots. */
++			sx = -sy * ( 215.04f / 168.0f ) ;
++			/* The source centres the body 60% across its canvas. Leave
++			   room at the screen edge for the tails after mirroring. */
++			inset = def->id == G_PHOENIX ? 12.0f : 18.0f ;
++			break ;
 +		}
-+		zoom = sx > sy ? sx : sy ;
- 		if( side ) px = -px ;
++		zoom = sx < 0 ? -sx : sx ;
++		if( sy > zoom ) zoom = sy ;
++		if( side ) { px = -px ; inset = -inset ; }
  		/* obj_calc rebuilds the matrix before each draw. */
  		for( i = 0 ; i < 4 ; i ++ ){
-@@ -454,9 +469,29 @@ void face_tex_send_2p( void )
+-			w->obj_mtx.m[3][i] += px * ( 1.0f - sx ) * w->obj_mtx.m[0][i]
++			w->obj_mtx.m[3][i] += ( inset + px * ( 1.0f - sx ) ) * w->obj_mtx.m[0][i]
+ 			                     + py * ( 1.0f - sy ) * w->obj_mtx.m[1][i] ;
+ 			w->obj_mtx.m[0][i] *= sx ;
+ 			w->obj_mtx.m[1][i] *= sy ;
+@@ -454,9 +480,29 @@ void face_tex_send_2p( void )
  /*			Unpack and send the player's first and second		*/
  /*			pictures from its loaded file						*/
  /****************************************************************/
@@ -24961,7 +25041,7 @@ index 5d0ddc2c32bb9b2a4a2ae485f58ea06042816485..d8eb109e161bb2e61716f9a164d76e0e
  
  	Meltw( src, ( Uint16 * )PIC_ADRS ) ;
  	nlSetCommonTextureOffset( 0 ) ;
-@@ -466,7 +501,7 @@ void pl_pic_send( PLAYER_WORK *pl_w )
+@@ -466,7 +512,7 @@ void pl_pic_send( PLAYER_WORK *pl_w )
  /****************************************************************/
  void pl_pic_send2( PLAYER_WORK *pl_w )
  {
@@ -24970,7 +25050,7 @@ index 5d0ddc2c32bb9b2a4a2ae485f58ea06042816485..d8eb109e161bb2e61716f9a164d76e0e
  
  	Meltw( src, ( Uint16 * )PIC_ADRS ) ;
  	nlSetCommonTextureOffset( 0 ) ;
-@@ -478,6 +513,16 @@ void pl_pic_send2( PLAYER_WORK *pl_w )
+@@ -478,6 +524,16 @@ void pl_pic_send2( PLAYER_WORK *pl_w )
  /****************************************************************/
  void tex_req_send( void )
  {

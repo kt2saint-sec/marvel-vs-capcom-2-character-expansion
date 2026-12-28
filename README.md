@@ -1,6 +1,6 @@
 # Marvel vs. Capcom 2 Character Expansion
 
-**[Download Linux Playtest 2 · 12 fighters](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2/umvc2-expansion-linux-i386.tar.gz)**　·　[Checksums and release notes](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/tag/linux-twelve-2)　·　[Controls and setup](linux/native/distribution/README.md)　·　[Test results and R21 super inputs](linux/native/PLAYTEST.md)
+**[Download Linux Playtest 2.1 · 12 fighters](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2-1/umvc2-expansion-linux-i386.tar.gz)**　·　[Checksums and release notes](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/tag/linux-twelve-2-1)　·　[Controls and setup](linux/native/distribution/README.md)　·　[Test results and R21 super inputs](linux/native/PLAYTEST.md)
 
 **Dante, Vergil and Phoenix join the same Ultimate roster as Terry, Kyo, Iori, Rock, Geese, Joe, Haohmaru, Ultra Rugal and Zero.** Build a team in Training or Versus on [djultra64’s native Linux port](https://github.com/djultra64/UMVC2).
 
@@ -10,6 +10,8 @@
 | UMVC2 game data only | `./play --trio` for Dante, Vergil and Phoenix |
 
 The archive includes the three new Linux fighters. Supply your own game data and, for the full roster, your **Dreamcast R21 expansion** or its nine native pack pairs. You can reuse both folders from Playtest 1.
+
+**New in 2.1** · Dante, Vergil and Phoenix face inward on both sides of character select. Their wider poses, close-up team portraits and name lettering now match the rest of the roster. Existing packs work unchanged.
 
 ### Quick start
 

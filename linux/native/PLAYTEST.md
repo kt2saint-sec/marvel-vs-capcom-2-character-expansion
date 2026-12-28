@@ -1,6 +1,8 @@
-# Linux Playtest 2 · Twelve-fighter roster
+# Linux Playtest 2.1 · Twelve-fighter roster
 
-[Download](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2/umvc2-expansion-linux-i386.tar.gz) · [Setup and controls](distribution/README.md)
+[Download](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2-1/umvc2-expansion-linux-i386.tar.gz) · [Setup and controls](distribution/README.md)
+
+[Character select update · #64](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/64) · On both player sides, Dante, Vergil and Phoenix turn toward the opposing team. The standing poses are 28.6% wider and the team cards use closer portraits. Names use the roster lettering on character select and the life bars. The change leaves combat scale and collision boxes intact.
 
 The release executable passed 80 engine tests and 20 in-game checks with scripted controller inputs. The checks covered three selection grids, two Training teams, three Arcade starts and twelve Ultimate Versus matches. Dante, Vergil and Phoenix loaded together on Player 1 in Training. The unlocked Ultimate grid had 72 selectable tiles on each side.
 
@@ -16,8 +18,8 @@ The release executable passed 80 engine tests and 20 in-game checks with scripte
 Each opponent started at 144 health. The opposing team rotated with the lead, so these results measure contact in those matchups. Full super, throw, tag and assist coverage for the three newcomers is still in progress.
 
 ```text
-Roster      cb3f117
-Executable  4110dc28242175350aa001aed115d7fde0e4afc3157839c78c3c9b3887811779
+Roster      fb9840f
+Executable  4766477c56189186ed284ce072fb1c126192a142468caf128d0d978a13b5d6d9
 ```
 
 ## Playtest 1 · Original nine fighters

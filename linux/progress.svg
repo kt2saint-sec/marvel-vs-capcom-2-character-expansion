@@ -1,41 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="486" viewBox="0 0 900 486" role="img" aria-labelledby="title">
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="537" viewBox="0 0 900 537" role="img" aria-labelledby="title">
 <title id="title">MVC2 Ultimate port progress</title>
-<rect width="900" height="486" rx="13" fill="#101835"/>
+<rect width="900" height="537" rx="13" fill="#101835"/>
 <g font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="white">
 <text x="24" y="43">Character select</text>
 <rect x="327" y="29" width="438" height="15" rx="7" fill="#344062"/>
 <rect x="327" y="29" width="438.00" height="15" rx="7" fill="#6be3ff"/>
 <text x="873" y="43" text-anchor="end" fill="#6be3ff">12 / 12</text>
-<text x="24" y="94">Entrances, taunts, wins</text>
+<text x="24" y="94">Menu poses and names</text>
 <rect x="327" y="80" width="438" height="15" rx="7" fill="#344062"/>
 <rect x="327" y="80" width="438.00" height="15" rx="7" fill="#6be3ff"/>
-<text x="873" y="94" text-anchor="end" fill="#6be3ff">27 / 27</text>
-<text x="24" y="145">Tag-in contact</text>
+<text x="873" y="94" text-anchor="end" fill="#6be3ff">6 / 6</text>
+<text x="24" y="145">Entrances, taunts, wins</text>
 <rect x="327" y="131" width="438" height="15" rx="7" fill="#344062"/>
 <rect x="327" y="131" width="438.00" height="15" rx="7" fill="#6be3ff"/>
-<text x="873" y="145" text-anchor="end" fill="#6be3ff">18 / 18</text>
-<text x="24" y="196">Snapbacks</text>
+<text x="873" y="145" text-anchor="end" fill="#6be3ff">27 / 27</text>
+<text x="24" y="196">Tag-in contact</text>
 <rect x="327" y="182" width="438" height="15" rx="7" fill="#344062"/>
 <rect x="327" y="182" width="438.00" height="15" rx="7" fill="#6be3ff"/>
 <text x="873" y="196" text-anchor="end" fill="#6be3ff">18 / 18</text>
-<text x="24" y="247">Ground supers</text>
+<text x="24" y="247">Snapbacks</text>
 <rect x="327" y="233" width="438" height="15" rx="7" fill="#344062"/>
 <rect x="327" y="233" width="438.00" height="15" rx="7" fill="#6be3ff"/>
-<text x="873" y="247" text-anchor="end" fill="#6be3ff">22 / 22</text>
-<text x="24" y="298">Character-specific assists</text>
+<text x="873" y="247" text-anchor="end" fill="#6be3ff">18 / 18</text>
+<text x="24" y="298">Ground supers</text>
 <rect x="327" y="284" width="438" height="15" rx="7" fill="#344062"/>
-<rect x="327" y="284" width="97.33" height="15" rx="7" fill="#ffe137"/>
-<text x="873" y="298" text-anchor="end" fill="#ffe137">6 / 27</text>
-<text x="24" y="349">Post-tag commands</text>
+<rect x="327" y="284" width="438.00" height="15" rx="7" fill="#6be3ff"/>
+<text x="873" y="298" text-anchor="end" fill="#6be3ff">22 / 22</text>
+<text x="24" y="349">Character-specific assists</text>
 <rect x="327" y="335" width="438" height="15" rx="7" fill="#344062"/>
-<rect x="327" y="335" width="438.00" height="15" rx="7" fill="#6be3ff"/>
-<text x="873" y="349" text-anchor="end" fill="#6be3ff">18 / 18</text>
-<text x="24" y="400">Ground and air throws</text>
+<rect x="327" y="335" width="97.33" height="15" rx="7" fill="#ffe137"/>
+<text x="873" y="349" text-anchor="end" fill="#ffe137">6 / 27</text>
+<text x="24" y="400">Post-tag commands</text>
 <rect x="327" y="386" width="438" height="15" rx="7" fill="#344062"/>
 <rect x="327" y="386" width="438.00" height="15" rx="7" fill="#6be3ff"/>
-<text x="873" y="400" text-anchor="end" fill="#6be3ff">56 / 56</text>
-<text x="24" y="451">Terry in Versus</text>
+<text x="873" y="400" text-anchor="end" fill="#6be3ff">18 / 18</text>
+<text x="24" y="451">Ground and air throws</text>
 <rect x="327" y="437" width="438" height="15" rx="7" fill="#344062"/>
 <rect x="327" y="437" width="438.00" height="15" rx="7" fill="#6be3ff"/>
-<text x="873" y="451" text-anchor="end" fill="#6be3ff">4 / 4</text>
+<text x="873" y="451" text-anchor="end" fill="#6be3ff">56 / 56</text>
+<text x="24" y="502">Terry in Versus</text>
+<rect x="327" y="488" width="438" height="15" rx="7" fill="#344062"/>
+<rect x="327" y="488" width="438.00" height="15" rx="7" fill="#6be3ff"/>
+<text x="873" y="502" text-anchor="end" fill="#6be3ff">4 / 4</text>
 </g></svg>
