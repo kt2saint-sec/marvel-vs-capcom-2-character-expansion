@@ -1,4 +1,4 @@
-# Linux Playtest 2.1 · Twelve guest fighters
+# Linux Playtest 2.2 · Twelve guest fighters
 
 Dante, Vergil and Phoenix ship in `extra/` beside the Linux game program, SDL3, launcher and notices. Keep that folder in place. Bring your own imported game data. For all twelve guests, add the original nine R21 fighters as described in step 3. Returning players can reuse their existing `data/` and `guests/` directories.
 

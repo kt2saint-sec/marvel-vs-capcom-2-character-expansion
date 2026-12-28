@@ -1,6 +1,20 @@
-# Linux Playtest 2.1 · Twelve-fighter roster
+# Linux Playtest 2.2 · Twelve-fighter roster
 
-[Download](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2-1/umvc2-expansion-linux-i386.tar.gz) · [Setup and controls](distribution/README.md)
+[Download](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2-2/umvc2-expansion-linux-i386.tar.gz) · [Setup and controls](distribution/README.md)
+
+[Zero update · #65](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/65) · Forward HP outside throw range landed three hits for 6 each. Jump HP landed twice for 10 and jumping down + HP landed three times for 15 in mirrored air-to-air tests. The active side of each spin lights up. Close forward HP still threw for 16. Sougenmu followed the recorded spin.
+
+**Rekkoha timing test** · Use Zero against Ryu in Ultimate Versus on stage 102. Walk forward for 55 ticks. Input down at 65, down-forward at 70 and forward + both punches at 75. Hold back with Ryu from tick 140, walk forward with Zero from 147 and tap LP every eleven ticks from 161 through 348.
+
+| Measurement | Playtest 2.1 | Playtest 2.2 |
+| --- | ---: | ---: |
+| Solo first and last hit, sampled ticks | 135–321 | 135–182 |
+| Solo damage / meter | 40 / 1 bar | 40 / 1 bar |
+| Ryu recovers | 346 | 206 |
+| Zero can move again | 222 | 222 |
+| Longest combo with the LP attempts against late guard | 35 | 30 |
+
+The defender also recovered first at both walls and in the jump test. Against an idle Ryu, the first follow-up LP started a new combo. Guard before the super blocked all 30 contacts for zero damage. See [Zero’s matchup notes](../zero.md) for the effect on team damage.
 
 [Character select update · #64](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/64) · On both player sides, Dante, Vergil and Phoenix turn toward the opposing team. The standing poses are 28.6% wider and the team cards use closer portraits. Names use the roster lettering on character select and the life bars. The change leaves combat scale and collision boxes intact.
 
@@ -18,8 +32,8 @@ The release executable passed 80 engine tests and 20 in-game checks with scripte
 Each opponent started at 144 health. The opposing team rotated with the lead, so these results measure contact in those matchups. Full super, throw, tag and assist coverage for the three newcomers is still in progress.
 
 ```text
-Roster      fb9840f
-Executable  4766477c56189186ed284ce072fb1c126192a142468caf128d0d978a13b5d6d9
+Roster      3cf351a
+Executable  38e4171c5240407aa47a03b14ac7065f9838e9e6bdab12580840a5e432939606
 ```
 
 ## Playtest 1 · Original nine fighters

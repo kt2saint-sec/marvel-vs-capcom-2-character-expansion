@@ -1,11 +1,17 @@
 {
-  "revision": "Linux Playtest 2.1",
+  "revision": "Linux Playtest 2.2",
   "milestones": [
     [
       "Character select",
       12,
       12,
-      "All 12 guests appeared on both sides of Ultimate select. Each landed a heavy punch in a separate Versus match. Dante, Vergil and Phoenix also loaded together in Training. The menu check below covers those three. The other checks cover the nine R21 guests."
+      "All 12 guests appeared on both sides of Ultimate select. Each landed a heavy punch in a separate Versus match. Dante, Vergil and Phoenix also loaded together in Training. The menu check below covers those three. Zero’s checks cover his four updated moves. The other checks cover the original R21 guests."
+    ],
+    [
+      "Zero’s saber and Rekkoha",
+      4,
+      4,
+      "Checked forward HP, both airborne HP spins and Rekkoha on both sides. Ryu recovered 16 ticks before Zero after the 30-hit super. Team damage increased in three tested sequences."
     ],
     [
       "Menu poses and names",

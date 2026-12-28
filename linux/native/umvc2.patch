@@ -4565,6 +4565,284 @@ index 0000000000000000000000000000000000000000..f8bdb46e59b0886bb019725d6067e096
 +VergilEvent vergil_step(VergilRuntime *r, PLAYER_WORK *p, uint32_t tick,
 +                        VergilRole role, float left, float right);
 +#endif
+diff --git a/ports/port/include/zero_fx.h b/ports/port/include/zero_fx.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..9c97b17700b20ada7ce58b1e852e209c41f73a01
+--- /dev/null
++++ b/ports/port/include/zero_fx.h
+@@ -0,0 +1,13 @@
++#ifndef ZERO_FX_H
++#define ZERO_FX_H
++
++/* Local sprite projection, with signed horizontal scale for the second side. */
++typedef struct {
++    float x, y, z, sx, sy, alpha;
++} ZeroFx;
++
++enum { ZERO_WHEEL_TIME = 14, ZERO_WHEEL_POSE = 52 };
++void host_zero_rain(ZeroFx fx, int tick, int fade);
++void host_zero_chop(ZeroFx fx, int pose, int remaining, int stop, int striking);
++void host_zero_wheel(ZeroFx fx, int turn, int reverse, int x, int y, int stop);
++#endif
+diff --git a/ports/port/nl/nl_sprite.c b/ports/port/nl/nl_sprite.c
+index 727658ffe3a066925b6ef8e98690487ec28bf8ef..f74d0b693ab68b0e66abdf6117163014dfe57b46 100644
+--- a/ports/port/nl/nl_sprite.c
++++ b/ports/port/nl/nl_sprite.c
+@@ -231,3 +231,5 @@ static int spr_put(const NLsprarg* a) {
+     }
+     return 0;
+ }
++
++#include "zero_fx.inc"
+diff --git a/ports/port/nl/zero_fx.inc b/ports/port/nl/zero_fx.inc
+new file mode 100644
+index 0000000000000000000000000000000000000000..9b0cc1fde546adbb09f595d1dc48a6e01a609439
+--- /dev/null
++++ b/ports/port/nl/zero_fx.inc
+@@ -0,0 +1,243 @@
++/* Zero's blade trails and rising light. Render from the actor's sampled
++   animation clock, without history buffers, random draws or collision work. */
++#include "zero_fx.h"
++
++typedef struct { float x, y; } ZPoint;
++typedef struct { ZeroFx f; RD_STATE state; float depth; int rain; } ZCanvas;
++
++static ZCanvas z_canvas(ZeroFx f)
++{
++    RD_STATE state = {0};
++    state.list = RD_TRANS;
++    state.depth = RD_GREATER;
++    state.src = RD_SRC_ALPHA;
++    state.dst = RD_INV_SRC_ALPHA;
++    state.use_alpha = 1;
++    state.origin = RD_SPRITE;
++    state.fog = RD_FOG_NONE;
++    /* Behind the actor, ahead of its shadow. */
++    return (ZCanvas){f, state, 1.0f / (f.z + 0.42f), 0};
++}
++
++static ZPoint z_pt(float x, float y) { return (ZPoint){x, y}; }
++
++static RD_VTX z_vertex(const ZCanvas *c, ZPoint p, uint32_t rgba)
++{
++    ZeroFx f = c->f;
++    /* Ease the light out behind the life bars. */
++    if (c->rain) {
++        float y = (f.y - p.y * f.sy) * screen_y;
++        f.alpha *= .13f + .87f * fminf(1, fmaxf(0,(y - 96)*.024f));
++    }
++    unsigned alpha = (unsigned)((rgba >> 24) * f.alpha + 0.5f);
++    return (RD_VTX){(f.x + p.x * f.sx) * screen_x, (f.y - p.y * f.sy) * screen_y,
++                    c->depth, 0, 0, (alpha << 24) | (rgba & 0xffffff), 0};
++}
++
++static void z_band(const ZCanvas *c, ZPoint a, ZPoint b, ZPoint d, ZPoint e,
++                   uint32_t start, uint32_t end)
++{
++    RD_VTX q[4] = {z_vertex(c,a,start), z_vertex(c,b,start), z_vertex(c,d,end), z_vertex(c,e,end)};
++    rd_quad(&c->state, q);
++}
++
++static void z_line(const ZCanvas *c, ZPoint a, ZPoint b, float w, float tail,
++                   uint32_t start, uint32_t end)
++{
++    float x = a.y - b.y, y = b.x - a.x;
++    float k = 1.0f / sqrtf(0.01f + x*x + y*y);
++    x *= k; y *= k;
++    z_band(c, z_pt(a.x-x*w,a.y-y*w), z_pt(a.x+x*w,a.y+y*w),
++           z_pt(b.x+x*tail,b.y+y*tail), z_pt(b.x-x*tail,b.y-y*tail), start,end);
++}
++
++static uint32_t z_color(float a, uint32_t rgb)
++{
++    return ((uint32_t)(fminf(1, fmaxf(0, a))*255 + .5f) << 24) | rgb;
++}
++
++/* Local X dots are narrower than Y dots. Draw a round wheel in screen
++   pixels, still following any camera zoom or mirror applied to the body. */
++static ZPoint z_polar(ZPoint p, float angle, float r)
++{
++    return z_pt(p.x + r*cosf(angle), p.y + r*(7.0f/9.0f)*sinf(angle));
++}
++
++/* A curved wake with three tapered bands. Concentrate the white edge at
++   the working end of the sword. A thin separated glint marks its path. */
++static void z_wake(ZCanvas c, ZPoint hub, float radius, float angle, float sweep,
++                   float width, int steps, float intensity)
++{
++    static const float edge[] = {0, .72f, .91f, 1};
++    static const uint32_t ink[] = {0x039970, 0x61ff61, 0xdbffb0};
++    static const float opacity[] = {.58f,.92f,.98f};
++    ZPoint last[4], previous = {0};
++    c.f.alpha *= intensity;
++    for (int i=0; i<=steps; ++i) {
++        float t = (float)i/steps;
++        float a = angle + sweep*(1-t);
++        float r = radius - (1-t)*(1-t)*radius*.19f;
++        float band = width*(.06f+.94f*t);
++        ZPoint next[4];
++        for (int j=0;j<4;++j) next[j] = z_polar(hub,a,r-band*(1-edge[j]));
++        ZPoint glint = z_polar(hub,a,r+3.5f+4*(1-t));
++        if (i) {
++            for (int j=0;j<3;++j) {
++                float v=opacity[j];
++                z_band(&c,last[j],last[j+1],next[j+1],next[j],
++                       z_color(v*(i-1)/steps,ink[j]), z_color(v*t,ink[j]));
++            }
++            if (t>.18f && t<.92f)
++                z_line(&c,previous,glint,.7f,.7f,z_color(.8f*t,0xa3ff87),z_color(.8f*t,0x85ff70));
++        }
++        for (int j=0;j<4;++j) last[j]=next[j];
++        previous=glint;
++    }
++}
++
++static void z_spark(const ZCanvas *c, ZPoint p, float r, uint32_t rgb)
++{
++    for (int i=0; i<4; ++i) {
++        ZPoint tip=z_polar(p,.28f + i*1.5707963f,(i&1) ? r*.65f : r);
++        z_line(c,p,tip,r*.17f,0,0xffffffff,z_color(.32f,rgb));
++    }
++}
++
++void host_zero_wheel(ZeroFx fx, int turn, int reverse, int x, int y, int stop)
++{
++    if (rd_discard || fx.alpha <= 0 || fx.z <= 0) return;
++    ZCanvas c=z_canvas(fx);
++    ZPoint hub={0,43};
++    float angle=turn*(6.28318531f/65536.0f)+.187f;
++    int striking = x != 0;
++    float dir=reverse ? -1.f : 1.f;
++    /* The existing blade reaches (68,53) on pose 52. Its tip and the
++       head of this arc rotate around the same pivot as the glove. */
++    z_wake(c,hub,69,angle,dir*(striking ? 4.55f : 3.25f),striking ? 27 : 17,27,striking ? 1:.52f);
++    if (striking) {
++        z_wake(c,hub,58,angle+dir*.21f,dir*2.23f,14,14,.68f);
++        z_spark(&c,z_polar(hub,angle,69),8,0x69ff70);
++        /* The cutting edge stays bright in the live quadrant. */
++        float a = atan2f((y - 43)*9.f/7.f, x);
++        float r = hypotf(x,(y - 43)*9.f/7.f);
++        z_wake(c,hub,r+4,a-dir*.38f,dir*.92f,stop ? 18 : 10,10,.94f);
++        if (stop) z_spark(&c,z_pt(x,y),12+stop*.52f,0xbaff7a);
++    }
++}
++
++void host_zero_chop(ZeroFx fx, int pose, int remaining, int stop, int striking)
++{
++    if (rd_discard || fx.alpha <= 0 || fx.z <= 0) return;
++    ZCanvas c=z_canvas(fx);
++    float hot=stop>0 ? fminf(1,stop*.12f):0;
++    if (pose==74) {
++        /* Overhead sweep. */
++        z_wake(c,z_pt(29,36),75,1.12f,1.84f,24,18,1);
++    } else if (pose==14) {
++        /* Diagonal cut, leading into the low slash. */
++        z_wake(c,z_pt(36,35),110,1.24f,.91f,41,16,.84f);
++        z_wake(c,z_pt(36,35),82,1.24f,1.62f,22,17,.68f);
++        z_spark(&c,z_pt(72,116),8+5*hot,0x6eff7a);
++    } else if (pose==75) {
++        float fade=striking ? 1 : fminf(1,remaining*.21f);
++        z_wake(c,z_pt(23,32),78,-.25f,1.56f,32,20,fade);
++        if (striking) z_spark(&c,z_pt(99,17),6+4*hot,0xb6ff82);
++    }
++}
++
++/* The three emitters share one strike rectangle spanning +/-100 dots.
++   Keep the cores inside its edges. Stagger only the rising highlights,
++   so the first active frame already shows the complete width. */
++static void z_pillar(ZCanvas c, int lane, int tick, float fade)
++{
++    static const uint32_t color[] = {0x17eaae,0x12cdff,0xffab28};
++    static const uint32_t edge[]  = {0x009f91,0x475bff,0xff3740};
++    static const uint32_t frost[] = {0xa8ffb4,0xb5ffff,0xffed6b};
++    int k=lane+1, age=tick+7*k;
++    float pulse=.5f+.5f*cosf(age*.72f);
++    float x=lane*78.f, w=(15+3.5f*pulse)*fade;
++    float height=fminf(282, 106+tick*63.f);
++    float base=1.0f;
++    ZPoint root=z_pt(x,base);
++    c.f.alpha *= fade;
++    c.rain = 1;
++    /* Segment the rising core so the pulse and HUD falloff follow
++       the camera. A bright crest travels up each shaft. */
++    float prev=0;
++    for (int n=0;n<=20;++n) {
++        float y=base+n*14, end=fminf(y+14,height);
++        if (end<=y) break;
++        float u=(age*13+320-(int)end)%160;
++        float crest=fmaxf(0,1.f-fabsf(u-40)/40);
++        float inner=w*(.81f+prev*.24f), outer=w*(.81f+crest*.24f);
++        for (int side=-1;side<=1;side+=2) {
++            float a=inner*side, b=outer*side;
++            z_band(&c,z_pt(x+a*.6f,y),z_pt(x+b*.6f,end),
++                   z_pt(x+2*b,end),z_pt(x+2*a,y),
++                   z_color(.88f,edge[k]),z_color(0,edge[k]));
++            z_band(&c,z_pt(x,y),z_pt(x,end),z_pt(x+b,end),z_pt(x+a,y),
++                   z_color(.98f,frost[k]),z_color(.87f,color[k]));
++        }
++        z_line(&c,z_pt(x,y),z_pt(x,end),w*(.2f+prev*.45f),w*(.2f+crest*.45f),
++               z_color(.52f+.48f*prev,0xffffff),z_color(.52f+.48f*crest,0xffffff));
++        prev=crest;
++    }
++    /* A burst climbs the column, pulling two bright edges up after it. */
++    for (int j=0;j<3;++j) {
++        float y=(age*13+107*j)%318;
++        if (y>height+28) continue;
++        float length=40+12*j;
++        /* A pair of expanding arcs races up from the emitter. */
++        float halo=1.05f + .54f*sinf(.035f*y);
++        for (int i=0;i<12;++i) {
++            float a=i*.523599f;
++            float b=(i+1)*.523599f;
++            ZPoint a0=z_pt(x+cosf(a)*w*halo, y+sinf(a)*w*.29f);
++            ZPoint a1=z_pt(x+cosf(b)*w*halo, y+sinf(b)*w*.29f);
++            z_line(&c,a0,a1,1.5f,1.5f,0xffffffff,z_color(.84f,frost[k]));
++        }
++        for (int side=-1;side<=1;side+=2) {
++            float u=x+side*w*(.63f+.18f*j);
++            z_line(&c,z_pt(u,fmaxf(1,y-length)),z_pt(u,fminf(height,y)),
++                   1.2f+1.5f*pulse,.3f,z_color(0,frost[k]),0xffffffff);
++            z_line(&c,z_pt(x+side*w*.27f,fmaxf(1,y-28)),z_pt(x+side*w*.93f,y),
++                   w*.24f,0,z_color(0,color[k]),z_color(.9f,frost[k]));
++        }
++    }
++    /* Broken, travelling filaments are widest near the floor. */
++    for (int side=-1;side<=1;side+=2) {
++        ZPoint a=z_pt(x+side*w,2);
++        for (int j=0;j<15;++j) {
++            int n=age+side*19+j*13;
++            float y=fminf(height, (float)(j*19+(age*5)%19));
++            float q=1+.42f*sinf(n*1.41f)+.24f*sinf(n*.87f);
++            ZPoint b=z_pt(x+side*(w+6*q*fade),y);
++            z_line(&c,a,b,1.6f,.8f,z_color(.85f,color[k]),z_color(.45f,color[k]));
++            z_line(&c,a,b,.55f,.23f,0xffffffff,z_color(.8f,frost[k]));
++            a=b;
++            if (y>=height) break;
++        }
++    }
++    /* Floor corona and sparks lift away from the fixed contact point. */
++    for (int j=0;j<12;++j) {
++        float t=((age*3+j*11)%38)/38.f;
++        float dx=(j&1 ? -1 : 1)*(12+j*2.f)*fade;
++        float rise=2+t*(23+7*j);
++        ZPoint a=z_pt(x+dx*t,rise);
++        ZPoint b=z_pt(x+dx*(t+.35f),rise+7+1.3f*j);
++        z_line(&c,a,b,(1-t)*2.8f,.05f,z_color(1-t,0xffffff),z_color(.4f,color[k]));
++    }
++    for (int side=-1;side<=1;side+=2) {
++        float reach=side*(28+13*pulse)*fade;
++        z_line(&c,root,z_pt(x+reach,2),4,0,0xffffffff,z_color(.3f,frost[k]));
++        z_line(&c,root,z_pt(x+reach*.7f,15),5,0,0xffffffff,z_color(.65f,color[k]));
++    }
++}
++
++void host_zero_rain(ZeroFx fx, int tick, int fade)
++{
++    if (rd_discard || fx.alpha <= 0 || fx.z <= 0 || !fade) return;
++    ZCanvas c=z_canvas(fx);
++    float power=fade<0 ? 1.f : fminf(1,fade*.25f);
++    for (int lane=-1;lane<=1;++lane) z_pillar(c,lane,tick,power);
++}
 diff --git a/ports/port/sdl/dante_fx.inc b/ports/port/sdl/dante_fx.inc
 new file mode 100644
 index 0000000000000000000000000000000000000000..7bb2f8302e3f61755be325e6dc1f0993b452c474
@@ -6354,10 +6632,10 @@ index 0000000000000000000000000000000000000000..8400a3ce5c7343f04de42fb14d723c93
 +}
 diff --git a/ports/port/sdl/guest_zero_data.h b/ports/port/sdl/guest_zero_data.h
 new file mode 100644
-index 0000000000000000000000000000000000000000..7d828fa535e45f176585d07c8bfce7ce97a96c3a
+index 0000000000000000000000000000000000000000..2b7c58315dbc2be0c61c2be60952e34fc318f665
 --- /dev/null
 +++ b/ports/port/sdl/guest_zero_data.h
-@@ -0,0 +1,130 @@
+@@ -0,0 +1,147 @@
 +#ifndef GUEST_ZERO_DATA_H
 +#define GUEST_ZERO_DATA_H
 +
@@ -6428,12 +6706,29 @@ index 0000000000000000000000000000000000000000..7d828fa535e45f176585d07c8bfce7ce
 +       The final contact sends the target away at the original strength. */
 +    static const uint8_t lift[5] = {14, 12, 9, 7, 8};
 +    enum { HIT_BYTES = 28, FIX_VECTOR = 0x40 };
-+    if (size - sections[3] < 55 * HIT_BYTES) return 0;
-+    /* Keep the third hit live through the downward swing. Pattern
-+       89 is shared with the assist. Only change the 7/12 durations. */
++    if (size - sections[3] < 96 * HIT_BYTES) return 0;
++
++    /* Thirty full-screen flashes at two-tick intervals obscure both
++       fighters. Mark every fifth pulse with a small impact and keep
++       the large finish. Only change the mark, never the hit or sound. */
++    for (unsigned id = 66; id < 95; ++id) {
++        uint8_t *hit = image + sections[3] + id * HIT_BYTES;
++        if (hit[0] != 3 || hit[11] != 3) return 0;
++        hit[11] = (id - 66) % 5 ? 0xff : 0;
++    }
++
++    /* The first two swings on 7/12 both showed the overhead arc (74).
++       Insert the upright saber from standing HP (14) between the arc
++       and the low finish (75). Replace just the sprite on attack 20,
++       preserving both contact windows and the original body boxes.
++       Pattern 89 is shared with the assist. Extend the final active
++       pose by borrowing three ticks from its own recovery. */
 +    uint8_t *chop = anim + 0x3400;
-+    if (chop[4*FRAME] != 21 || chop[4*FRAME+18] != 89 ||
++    if (chop[2*FRAME] != 19 || chop[2*FRAME+4] != 74 ||
++        chop[3*FRAME] != 20 || chop[3*FRAME+4] != 74 || chop[3*FRAME+18] != 88 ||
++        chop[4*FRAME] != 21 || chop[4*FRAME+4] != 75 || chop[4*FRAME+18] != 89 ||
 +        chop[5*FRAME+18] != 90 || chop[5*FRAME+2] != 7) return 0;
++    chop[3*FRAME+4] = 14;
 +    chop[4*FRAME+2] = 4;
 +    chop[5*FRAME+2] = 4;
 +
@@ -22782,24 +23077,24 @@ index 0000000000000000000000000000000000000000..5131385f55621dbd53dedb9df13b502c
 +}
 diff --git a/src/dc/guest_zero_normal.c b/src/dc/guest_zero_normal.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..94058e6e3ccc40c1f4c09c9fda97edc40b121d15
+index 0000000000000000000000000000000000000000..51d768229805b48cdc2ad331e590e11aa93856cb
 --- /dev/null
 +++ b/src/dc/guest_zero_normal.c
-@@ -0,0 +1,95 @@
+@@ -0,0 +1,105 @@
 +/* R21 command normals. The native parser checks throws before this
 +   callback, so close forward + HP leaves the throw intact. */
 +#if defined(HOST_PORT) && defined(TARGET_DC)
 +#include "player.h"
 +#include "pl_char.h"
++#include "zero_fx.h"
 +
 +int guest_zero_normal(PLAYER_WORK *p);
 +void guest_zero_spin(PLAYER_WORK *p);
 +
-+/* Repeat the existing four-pose wheel inside the original jump timing.
-+   The three attack windows and their forward/rear arcs stay on the
-+   animation clock. Match the body to the displayed pose, including
-+   during recovery. Echo history retains these pointers for 16 ticks. */
-+enum { SPIN_TIME = 14 };
++/* Both wheels use the tucked, extended saber. The renderer rotates the
++   complete pose at the animation clock rate. Keep the original quadrant
++   hurtboxes and three attack windows, including the forward/rear arcs.
++   Echo history retains these pointers for 16 ticks. */
 +void guest_zero_spin(PLAYER_WORK *p)
 +{
 +    static FRAME_BOX frames[2][3][4];
@@ -22807,11 +23102,21 @@ index 0000000000000000000000000000000000000000..94058e6e3ccc40c1f4c09c9fda97edc4
 +    int reverse = p->char_no.b.no == 11;
 +    if (p->act_st != N_NML_ATCK || p->char_no.b.grp != 7 ||
 +        (!reverse && p->char_no.b.no != 8)) return;
-+    int age = ++p->tlocal[SPIN_TIME] - (reverse ? 4 : 5);
-+    if (age < 0 || age >= (reverse ? 27 : 36)) return;
++    int age = ++p->tlocal[ZERO_WHEEL_TIME] - (reverse ? 4 : 5);
++    int duration = reverse ? 27 : 36;
++    if (age < 0 || age > duration) return;
 +
-+    int pose = (age * 12 / (reverse ? 27 : 36)) % 4;
-+    int pattern = ((CHAR_DATA *)p->cg_adrs)->frame_box_no;
++    const CHAR_DATA *cell = (const CHAR_DATA *)p->cg_adrs;
++    int pattern = cell->frame_box_no;
++    if (age == duration) {
++        /* pl_char_move only reloads the sprite on a cell boundary.
++           Hand back both fields even if recovery is already underway. */
++        __builtin_memcpy(&p->spr_no, cell->unk_04, sizeof p->spr_no);
++        p->frame_box = &p->frame_box_tbl[pattern];
++        return;
++    }
++
++    int pose = (age * 12 / duration) % 4;
 +    int window = pattern == (reverse ? 81 : 60) ? 1 :
 +                 pattern == (reverse ? 82 : 61) ? 2 : 0;
 +    FRAME_BOX *box = &frames[reverse][window][pose];
@@ -22819,7 +23124,7 @@ index 0000000000000000000000000000000000000000..94058e6e3ccc40c1f4c09c9fda97edc4
 +    box->atck_box = p->frame_box_tbl[pattern].atck_box;
 +    box->atck_box2 = p->frame_box_tbl[pattern].atck_box2;
 +    p->frame_box = box;
-+    p->spr_no = (reverse ? 67 : 49) + pose;
++    p->spr_no = ZERO_WHEEL_POSE;
 +}
 +
 +int guest_zero_normal(PLAYER_WORK *p) {
@@ -22830,7 +23135,7 @@ index 0000000000000000000000000000000000000000..94058e6e3ccc40c1f4c09c9fda97edc4
 +    int down = p->pl_stance == STANCE_CROUCH || (p->atck_lever & KEY_DOWN);
 +    int route;
 +    if (air) {
-+        p->tlocal[SPIN_TIME] = 0;
++        p->tlocal[ZERO_WHEEL_TIME] = 0;
 +        if (p->atck_pk || !down) return 0;
 +        /* A regular jump spends one punch. A super jump can continue
 +           into the air HK finisher under the native chain rules. */
@@ -23455,10 +23760,10 @@ index 0000000000000000000000000000000000000000..7eb2c25716d1ef5cc6b71b5cdbd42ae8
 +#endif
 diff --git a/src/dc/guest_zero_super.c b/src/dc/guest_zero_super.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..e67d213b38bfd4bb961aa13d34fcf1c0cefd52cf
+index 0000000000000000000000000000000000000000..8b8def76d6fb5ee5ac436dc7aa739f2ba1a96c94
 --- /dev/null
 +++ b/src/dc/guest_zero_super.c
-@@ -0,0 +1,359 @@
+@@ -0,0 +1,366 @@
 +/* Zero's supers. The supplied PL44 group 12 contains the body, rain and
 +   crescent. The release and landing clocks count active updates, excluding
 +   the host's hyper freeze, as on the R21 Dreamcast implementation. */
@@ -23466,6 +23771,7 @@ index 0000000000000000000000000000000000000000..e67d213b38bfd4bb961aa13d34fcf1c0
 +#include "player.h"
 +#include "pl_char.h"
 +#include "guest_ids.h"
++#include "zero_fx.h"
 +
 +typedef PLAYER_WORK P;
 +int guest_zero_commands(P *p);
@@ -23568,9 +23874,7 @@ index 0000000000000000000000000000000000000000..e67d213b38bfd4bb961aa13d34fcf1c0
 +           p->char_no.b.grp != Char_Appear;
 +}
 +
-+/* A hit pauses the attack clock, but the supplied discharge still
-+   needs to play. Otherwise a close Genmu hit only shows its first
-+   small cell, while the rain stalls on each of its 30 contacts. */
++/* Keep Genmu's crescent growing even during its contact stop. */
 +static void discharge(P *s)
 +{
 +    int t = s->timer1++;
@@ -23590,6 +23894,11 @@ index 0000000000000000000000000000000000000000..e67d213b38bfd4bb961aa13d34fcf1c0
 +    P *owner = s->master_w;
 +    if (owner->hyper_bg && owner->hyper_bg_tm < 3) owner->hyper_bg_tm = 3;
 +    if (vs_sys_w->game_stop) return;
++    /* Rekkoha's 30 pulses take 60 active ticks inside the caster's
++       108-tick release and recovery. Per-contact shot stop used to add
++       180 ticks, letting Zero attack again before the barrage finished.
++       Leave the victim's hit stop and the global hyper freeze intact. */
++    if (!wave) s->hit_stop = 0;
 +    if (s->hit_stop > 0) {
 +        if (s->routine_0 == 1) discharge(s);
 +        --s->hit_stop;
@@ -23645,7 +23954,7 @@ index 0000000000000000000000000000000000000000..e67d213b38bfd4bb961aa13d34fcf1c0
 +    CHAR_ANIM pose;
 +    CHAR_NO sequence;
 +    FRAME_BOX *box;
-+    Uint8 act, level, facing, attack;
++    Uint8 act, level, facing, attack, spin;
 +} EchoSample;
 +static EchoSample echo_history[PLAYERS][ECHO_DELAY];
 +
@@ -23657,6 +23966,8 @@ index 0000000000000000000000000000000000000000..e67d213b38bfd4bb961aa13d34fcf1c0
 +    s->disp_flag = 1;
 +    __builtin_memcpy(&s->cg_prm, &f->pose, sizeof f->pose);
 +    s->char_no = f->sequence;
++    /* Project the clone at the recorded angle, even if Zero has landed. */
++    s->work2 = f->spin;
 +    s->frame_box = f->box;
 +    s->atck_level = f->level;
 +    int offense = f->act == N_NML_ATCK || f->act == N_SPECIAL || f->act == N_CMD_ATCK;
@@ -23707,6 +24018,7 @@ index 0000000000000000000000000000000000000000..e67d213b38bfd4bb961aa13d34fcf1c0
 +    f->level = p->atck_level;
 +    f->facing = p->pl_dir;
 +    f->attack = p->atck_no;
++    f->spin = (Uint8)p->tlocal[ZERO_WHEEL_TIME];
 +    ++s->timer1;
 +    --s->timer0;
 +}
@@ -25104,18 +25416,19 @@ index a3dbad1ad856c57bfaf108b1038be7f7c0c74936..fdc1c0b2e4f2f946d863e0100eda3e9a
  	na_req( side * 2 + 64 ) ;
  }
 diff --git a/src/sprite.c b/src/sprite.c
-index 2063b63ce68d99d5c447044d5e0f8ba48f0e1e2f..1686f907be535de79b2c3bc519722dc05615cd07 100644
+index 2063b63ce68d99d5c447044d5e0f8ba48f0e1e2f..257c99d89862f3e9adfd0f27b561c04ed07199eb 100644
 --- a/src/sprite.c
 +++ b/src/sprite.c
-@@ -4,6 +4,7 @@
+@@ -4,6 +4,8 @@
  #include "load.h"
  #if defined(HOST_PORT) && defined(TARGET_DC)
  #include "fighter_mods.h"
 +#include "guest_ids.h"
++#include "zero_fx.h"
  #endif
  
  /* one cell of a sprite: where it goes, its palette and flips, and its number */
-@@ -561,6 +562,118 @@ void hit_box_sel_disp( PLAYER_WORK *w, int sel )
+@@ -561,6 +563,143 @@ void hit_box_sel_disp( PLAYER_WORK *w, int sel )
  	pos_mark_disp( w ) ;
  }
  
@@ -25176,87 +25489,134 @@ index 2063b63ce68d99d5c447044d5e0f8ba48f0e1e2f..1686f907be535de79b2c3bc519722dc0
 +
 +/* Render Zero's existing multipart effects around their own origins.
 +   Work coordinates, attack boxes and clash tests remain in game space. */
-+static void zero_projectile_cell( const PLAYER_WORK *w, const NLsprarg *cell,
-+                                  Float x, Float y, int local_x )
++static void zero_projectile_cell( const PLAYER_WORK *w, const NLsprarg *cell, Float x, Float y )
 +{
 +    NLsprarg part = *cell;
 +    Float forward = w->disp_flip ? w->disp_zm_x : -w->disp_zm_x;
-+    Float width = 1.0f, height = 1.0f;
-+    Float axis = x;
++    Float width = 1.18f, height = 1.0f;
 +    int seq = w->char_no.b.no;
 +    if (w->char_no.b.grp == 14) {
-+        /* The heavy wave has two coincident pictures, but the upper
-+           and lower rectangles are centred 21 dots apart. Separate
-+           their drawing and give the trailing edge a dimmer echo. */
++        /* The heavy wave's two rectangles are centred 21 dots apart. */
 +        width = seq >= 2 ? 1.60f : 1.45f;
 +        height = seq >= 2 ? 0.90f : 1.22f;
 +        if (seq >= 2) part.y += (seq == 2 ? -11 : 10) * w->disp_zm_y;
-+    } else if (seq == 8) {
-+        /* The travelling crescent fills out before the impact fade. */
-+        width = 1.18f;
-+    } else {
-+        /* Beam strips in 12/4 occupy three distinct columns. Widen
-+           each around its shaft instead of spreading the whole field.
-+           Keep every piece of a column on the same pulse clock. */
-+        int lane = local_x < -40 ? -1 : local_x < 32 ? 0 : 1;
-+        Float phase = nlSin((w->timer1 + lane * 9) * 2048);
-+        axis -= forward * (lane * 80);
-+        width = 1.8f + phase * 0.30f;
-+        if (seq == 7) width = 1.0f + (width - 1.0f) * w->cg_ctr * 0.25f;
 +    }
-+    part.x += (cell->x - axis) * (width - 1.0f);
++    part.x += (cell->x - x) * (width - 1.0f);
 +    part.y += (cell->y - y) * (height - 1.0f);
 +    part.zm_x *= width;
 +    part.zm_y *= height;
-+    if (w->char_no.b.grp == 12 && seq == 4) {
-+        /* A soft edge behind the shaft, using the same cached tile.
-+           No second shot, no additional texture or collision work. */
-+        NLsprarg glow = part;
-+        glow.attr |= NLSPR_ADD;
-+        glow.trnsl *= 0.23f;
-+        glow.x += (part.x - axis) * 0.70f;
-+        glow.zm_x *= 1.70f;
-+        nlSprPut(&glow);
-+    } else if (w->char_no.b.grp == 14 || seq == 8) {
-+        NLsprarg trail = part;
-+        trail.attr |= NLSPR_ADD;
-+        trail.trnsl *= 0.45f;
-+        trail.x -= 10.0f * forward;
-+        nlSprPut(&trail);
-+        trail.trnsl *= 0.45f;
-+        trail.x -= 10.0f * forward;
-+        nlSprPut(&trail);
-+    }
++    NLsprarg trail = part;
++    trail.attr |= NLSPR_ADD;
++    trail.trnsl *= 0.45f;
++    trail.x -= 10.0f * forward;
++    nlSprPut(&trail);
++    trail.trnsl *= 0.45f;
++    trail.x -= 10.0f * forward;
++    nlSprPut(&trail);
 +    nlSprPut(&part);
++}
++
++/* Use the displayed frame, including a delayed Sougenmu sample. The
++   blade in the tucked pose points 11 degrees above the horizontal.
++   Rotate every tile about the same waist pivot rather than its corner. */
++static int zero_saber(const PLAYER_WORK *w, ZeroFx fx)
++{
++    int pose = w->spr_no & SPR_NO_MASK;
++    int seq = w->char_no.b.no;
++    int striking = w->frame_box && (w->frame_box->atck_box || w->frame_box->atck_box2);
++    if (seq == 12) {
++        host_zero_chop(fx, pose, w->cg_ctr, w->hit_stop, striking);
++    } else if ((seq == 8 || seq == 11) && pose == ZERO_WHEEL_POSE) {
++        int reverse = seq == 11;
++        int age = (w->chain_no == CHAIN_PL ? w->tlocal[ZERO_WHEEL_TIME] : w->work2)
++                - (reverse ? 4 : 5);
++        int period = reverse ? 9 : 12;
++        if ((unsigned)age >= (unsigned)(3 * period)) return 0;
++        int turn = (reverse ? -175 : 164) * 65536 / 360
++                 + (reverse ? 1 : -1) * (age % period) * 65536 / period;
++        /* Let the last sweep settle into the actual recovery poses.
++           Both attack windows are over at age 23. */
++        if (age > 22) {
++            if (reverse) turn = (-15 + 27*(age-22)) * 65536 / 360;
++            else turn = (-136 - 16*(age-22)) * 65536 / 360;
++        }
++        /* Highlight the outer edge of the active attack, even while
++           the glove is already turning away from the contact. */
++        const HIT_BOX *edge = 0;
++        if (striking && w->hit_box_tbl) {
++            int a = w->frame_box->atck_box, b = w->frame_box->atck_box2;
++            const HIT_BOX *boxes = w->hit_box_tbl;
++            edge = &boxes[a ? a : b];
++            if (b && (boxes[b].x < 0 ? -boxes[b].x : boxes[b].x) >
++                     (edge->x < 0 ? -edge->x : edge->x)) edge = &boxes[b];
++        }
++        host_zero_wheel(fx, turn, reverse, edge ? -edge->x : 0, edge ? -edge->y : 0, w->hit_stop);
++        return w->disp_flip ? turn : -turn;
++    }
++    return 0;
++}
++
++static void zero_wheel_cell(NLsprarg *spr, const PLAYER_WORK *w, Float x0, Float y0,
++                            Float fx, Float fy, int wheel)
++{
++    Float mid = 43.0f * w->disp_zm_y;
++    Float c = nlCos(wheel), sn = nlSin(wheel);
++    spr->x = x0 + fx * c + (fy + mid) * sn;
++    spr->y = y0 - mid - fx * sn + (fy + mid) * c;
++    spr->ang = wheel;
++    nlSprPut(spr);
++    spr->ang = 0;
 +}
 +#endif
 +
  /*==============================================================*/
  /*			Draw a work's sprite from the tiles					*/
  /*			sprite_tex_set loaded for it this frame; returns	*/
-@@ -576,6 +689,14 @@ static int sprite_put( PLAYER_WORK *w )
+@@ -576,6 +715,16 @@ static int sprite_put( PLAYER_WORK *w )
  	Sint16 ox, oy, px, py, dx, dy, a, b ;
  	int cnt, n, i, j, total ;
  	Sint32 ang ;
 +#if defined(HOST_PORT) && defined(TARGET_DC)
++	int wheel = 0;
 +	int zero_shot = w->chain_no == CHAIN_SHL && w->pl_type == G_ZERO && !w->disp_ang &&
 +		((w->char_no.b.grp == 14 && w->char_no.b.no < 4) ||
 +		 (w->char_no.b.grp == 12 && (w->char_no.b.no == 4 ||
 +		  w->char_no.b.no == 7 || w->char_no.b.no == 8)));
++	int zero_rain = zero_shot && w->char_no.b.grp == 12 && w->char_no.b.no != 8;
 +	int zero_launch = w->chain_no == CHAIN_PL && w->pl_type == G_ZERO &&
 +		w->char_no.b.grp == Char_Stand_P && w->char_no.b.no == 9 && !w->disp_ang ;
 +#endif
  
  	p = ( Uint16 * )( w->spr_adrs + ( ( Sint32 * )w->spr_adrs )[w->spr_no & SPR_NO_MASK] ) ;
  	cnt = *p ++ ;
-@@ -670,7 +791,14 @@ static int sprite_put( PLAYER_WORK *w )
+@@ -594,6 +743,15 @@ static int sprite_put( PLAYER_WORK *w )
+ 		ox = -ox ;
+ 		oy = -oy ;
+ 	}
++#if defined(HOST_PORT) && defined(TARGET_DC)
++	if( w->pl_type == G_ZERO && !w->disp_ang &&
++	    (w->chain_no == CHAIN_PL || w->chain_no == CHAIN_SHL) ){
++		ZeroFx fx = {x0, y0, w->disp_z, w->disp_flip ? w->disp_zm_x : -w->disp_zm_x,
++		             w->disp_zm_y, w->alpha};
++		if( zero_rain ) host_zero_rain(fx, w->timer1, w->char_no.b.no == 7 ? w->cg_ctr : -1);
++		else if( w->char_no.b.grp == 7 ) wheel = zero_saber(w, fx);
++	}
++#endif
+ 	spr.z = w->disp_z ;
+ 	spr.sprno = w->tile_top + tile_disp_top ;
+ 	spr.trnsl = w->alpha ;
+@@ -670,7 +828,18 @@ static int sprite_put( PLAYER_WORK *w )
  				spr.y = y0 - fx * nlSin( spr.ang ) + fy * nlCos( spr.ang ) ;
  			}
  			spr.z += 0.001f ;
 -			nlSprPut( &spr ) ;
 +#if defined(HOST_PORT) && defined(TARGET_DC)
-+			if( zero_shot )
-+				zero_projectile_cell( w, &spr, x0, y0, w->disp_flip ? -ox : ox ) ;
++			if( wheel )
++				zero_wheel_cell( &spr, w, x0, y0, fx, fy, wheel ) ;
++			else if( zero_shot ){
++				/* Rain is drawn once per field. Keep accounting for its tiles. */
++				if( !zero_rain ) zero_projectile_cell( w, &spr, x0, y0 ) ;
++			}
 +			else if( zero_launch && n == 1 && tile->size == 32 && !PART( p )->attr )
 +				zero_launch_cell( &spr, w->spr_no & SPR_NO_MASK, PART( p )->no ) ;
 +			else
