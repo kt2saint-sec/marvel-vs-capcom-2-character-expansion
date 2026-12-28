@@ -16,7 +16,7 @@ Our independent fork brings the nine Dreamcast guests into Ultimate. You can [fo
 
 Each bar counts a specific in-game test. In the latest local Linux build, Zero landed a five-hit launcher combo and all three assists. He can use Rekkoha, Genmu Zero and Sougenmu. [See Zero’s inputs and results](linux/zero.md).
 
-**Still in progress** · All nine guests can hit on entry. [Tag animations and knockback](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/27) still differ from the Dreamcast mod. The remaining supers, assists and individual move checks are ongoing.
+**Tag-in update** · All nine guests now use their R21 entry attacks in the local Linux build. Each hit once from either slot. [Read the test results](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/27) or [inspect the importer](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/tree/linux/fighter-importer/tools/r21_import). The remaining supers, assists and matchup checks are ongoing.
 
 [View the test criteria and counts](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/#progress) · [Linux playtest footage](linux/evidence/README.md) · [Progress data](linux/progress.json)
 

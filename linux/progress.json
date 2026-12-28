@@ -1,5 +1,5 @@
 {
-  "revision": "423402f",
+  "revision": "b934381",
   "milestones": [
     [
       "Selectable fighters",
@@ -11,7 +11,7 @@
       "Tag-in contact",
       18,
       18,
-      "Both reserve slots made contact at close range. The entry animations and knockback still need work."
+      "Each fighter hit once from both reserve slots using its R21 entry. A separate guard test confirmed zero damage on block."
     ],
     [
       "Snapbacks",
