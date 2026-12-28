@@ -1,0 +1,23 @@
+{
+  "logs/host-assist-r21.log": "d7ffbced4940c5c76a14f1a8829f907999ac1d4a0c07254b2312d521e7e4579b",
+  "repair_snap10.py": "93edd1f11c5ea5693a3757538fcfd5d49e9ffefc690511b3e118bfad5ecd1d03",
+  "tools/geese_live_checkpoint.py": "b9aae6b163d981ec563fc777df56b5a4e93dff01ed58190cc064cedbce42b9a2",
+  "tools/geese_snap_counter.py": "390f057f6501bcc1eae5d5b95ac54dea6168fb8a665846655fde80f4ee53dbc9",
+  "tools/haohmaru.py": "6a9a08a74ca474dfad11d463845a0c4f127535797b9e9100f7c6695babc1893d",
+  "tools/haohmaru_specials.py": "82386531a009ede6bc64000cd279d90020d32d7be245893f7b821db746ffe77d",
+  "tools/iori_fighter.py": "179ed509b4327005d78839f910f442e323f7ecf8f68ee9e2db6dc2ad4cf3196d",
+  "tools/joe_polish.py": "5f378582a3c843cc07620293c254387a1644b7a2cf8038f6d6b4f025417942d9",
+  "tools/joe_remaining_specials.py": "04e5bd35a0e6d9d8aa66bbc0d5ce3c28da0b8f08ff92500779fb79baa65186bd",
+  "tools/kyo_commands.py": "134152b36a835682896d9602f0dae28d7a7490d1d464385c69d69574fa6310d8",
+  "tools/manual_feedback.py": "e8786725f793d2f05ee66f4c2c5729aff5b9db7ea1c80f0d051ae25c9d7c4f04",
+  "tools/rock_super_checkpoint.py": "3de1d3181186b6ea190f925c21c08421a3b6320a674d8d47e35697e6db3caf0d",
+  "tools/roster_snapback.py": "9471f457a8d4d041051287e440585b19eefe78590329c553d48b9084813d5f48",
+  "tools/terry_native_inputs.py": "dc932d2fbc47480852deb38648311da957bd5e5b439e543cfb59d4aa1e9c29c4",
+  "tools/terry_program.py": "55283262fc32f83c1c3324bb93bd6023fd3a3a6f44e1665ffc1b1a5df1ed6cbc",
+  "tools/terry_snapback.py": "c4190b4cb683a9465722659d1ddbc1d7ffece25a89ae45e027c4d40f533d2649",
+  "tools/ultra_rugal.py": "fc28b57fd58f8967abfd5e7adf9683a72dd192de29a46cb14ff1b4f4a2a71130",
+  "tools/zero_hyper_inputs.py": "60a989d0768d0b1defe2681cd67c78f19fd1f9fe908e9efe1fcb3afb782a2f67",
+  "tools/zero_hyper_resources.py": "a55b6418121878d9e4af3e6e6cf34f59b26b28b74ea58fce96f77a9a61240729",
+  "tools/zero_projectile_inputs.py": "6789938eb66cf74bfd506081020b77e14e234493b0d3963c2e60261e3177d807",
+  "tools/zero_snapback.py": "5ef3fdfb9fe9d3035bd094f2a927d54e2145d15e02b7f6e12afad068a1fe463a"
+}

@@ -1,0 +1,56 @@
+{
+  "terry": {
+    "host": 60,
+    "slot": "3B",
+    "dat": "330e433cb0ef5517446e6bd0d33acd411aa54ae165306ebc64fbb934e79c3a67",
+    "art": "f2d8d6e032fd9d6e4ac514fe5ce6d89e108007693e1d07978224b5b41f5b1292"
+  },
+  "kyo": {
+    "host": 62,
+    "slot": "3C",
+    "dat": "3e400dea94a0f6f5333cfa1fb2a73f1717f2301c4aa16f312826ab7077f12f7e",
+    "art": "7ee616cd9a9b5db433aff2fe2eba052f6998e05cf1835ca566a6327f63cdf285"
+  },
+  "iori": {
+    "host": 64,
+    "slot": "3D",
+    "dat": "c69e871a2a6753823f88450aa1869142b2672e3b7debd9d63394fbfdec8c2e16",
+    "art": "57d5571fb14a8b46dc8da3aadec2b67e593771d7d4170ad243a2a99435eb6078"
+  },
+  "rock": {
+    "host": 66,
+    "slot": "3E",
+    "dat": "aa50edaa06ba7cc8a1549b7802f03bf2b5bb7dbf47fc6b1850e6a878c3045319",
+    "art": "22806bd5bfe220a9e706c33ea8c2621b255425308a2061a9efab9ce46a72cc07"
+  },
+  "geese": {
+    "host": 67,
+    "slot": "3F",
+    "dat": "054724938169bc165757abd7632fe24f6056171dd639c8620b86521bb79034c9",
+    "art": "c85172f3e03867265be3c6196a77d78dbc64a33db507d49a8e84bdb28f638551"
+  },
+  "joe": {
+    "host": 68,
+    "slot": "40",
+    "dat": "e8b24e12b57d9b31133ac22d50df96b18c3103e9af474ab4fb5fc4f250b2ffd4",
+    "art": "cd48532cbc97bdc0367531760a0b5feb35b3d1afa5538198c0fd5b9573444391"
+  },
+  "haohmaru": {
+    "host": 69,
+    "slot": "41",
+    "dat": "f19813dd649256e52ed6ee5be5e8509d06d077b7fc330c6533292a45454d6274",
+    "art": "3c8a28f00920a477eb960e64a81ffe60d28c5bc34273702fd835d12db83d62fe"
+  },
+  "rugal": {
+    "host": 70,
+    "slot": "43",
+    "dat": "68bb49a29ee054be6e2e0f48eabcd1098f1ab41ed5d9ca8a5233c11ff385c40c",
+    "art": "161f098b65188f9f376532023dd56cbbe0396b62acd30bf7acae9c9d20008459"
+  },
+  "zero": {
+    "host": 71,
+    "slot": "44",
+    "dat": "2b3e6223c1273ff258ccabdcaec1f9fec2b83a621805a9b29a380d5ab4f78a71",
+    "art": "3241de0f37e34c87f88ef117a221cbcc59657c56033c0d78a8eea14559353c8a"
+  }
+}

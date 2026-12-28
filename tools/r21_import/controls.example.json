@@ -1,0 +1,9 @@
+{
+  "schema": "mvc2.controls.v1",
+  "fighter": "input_test",
+  "commands": [
+    {"name": "launch", "state": 10, "stance": "ground", "motion": "2", "buttons": "HP", "bars": 0},
+    {"name": "launch", "state": 10, "stance": "ground", "motion": "3", "buttons": "HP", "bars": 0},
+    {"name": "pair_test", "state": 20, "stance": "air", "motion": "236", "buttons": "PP", "bars": 1}
+  ]
+}

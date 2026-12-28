@@ -1,5 +1,5 @@
 {
-  "revision": "bd1278f",
+  "revision": "9b1c473",
   "milestones": [
     [
       "Selectable fighters",
@@ -27,15 +27,27 @@
     ],
     [
       "Ground supers",
-      7,
       22,
-      "Iori and Haohmaru each landed two supers. Zero landed Rekkoha and Genmu Zero and activated Sougenmu."
+      22,
+      "All 22 solo supers activated and spent meter against idle Ryu. Zero’s Sougenmu produced delayed attacks. In separate tests Ryu blocked later hits of five mid-screen sequences after taking the first hit."
     ],
     [
       "Character-specific assists",
       6,
       27,
       "All three assists landed and withdrew for Zero and Haohmaru. Temporary attacks are excluded."
+    ],
+    [
+      "Post-tag commands",
+      18,
+      18,
+      "All nine fighters executed their quarter-circle-forward special and super after tagging in. Damage, meter and recovery matched the test cases."
+    ],
+    [
+      "Ground and air throws",
+      54,
+      54,
+      "All 36 grounded and 18 airborne throws paired and recovered against Ryu. Ultra Rugal needed a four-tick difference in jump timing."
     ]
   ]
 }
