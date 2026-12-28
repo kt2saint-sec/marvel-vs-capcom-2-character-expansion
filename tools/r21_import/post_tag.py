@@ -2,6 +2,7 @@
 
 Run with Python 3 in the native test environment. --game is the folder with
 umvc2 and libSDL3.so.0. --data and --packs point at the private test inputs.
+--geese-sweep checks an early cancel vs Terry and a later OTG vs Cable.
 Only numeric results leave the temporary match directory.
 """
 import argparse
@@ -95,7 +96,7 @@ def joe_layers(folder, frame, symbols, owner):
     return sorted(layers.items())
 
 
-def replay(name, args, symbols, build, guard_from=None):
+def replay(name, args, symbols, build, guard_from=None, sweep=None):
     from linux_selection import run, VERSUS
     from linux_ultimate import CVS2_GRID, controls, read_region, read_works
 
@@ -107,6 +108,8 @@ def replay(name, args, symbols, build, guard_from=None):
     p2 = (0, 6, 22)
     if args.joe_point:
         p1, p2 = (68, 69, 70), (23, 22, 11)
+    if sweep:
+        p1, p2 = (67, 71, 70), (sweep[0], 22, 19)
     teams = tuple(tuple((fighter, 0) for fighter in ids) for ids in (p1, p2))
     select, last = controls(VERSUS, teams, grid)
     start = last + 1460
@@ -115,7 +118,16 @@ def replay(name, args, symbols, build, guard_from=None):
     def press(t, *buttons):
         inputs.extend(f"{start + t}:{b}" for b in buttons)
 
-    if args.joe_point:
+    if sweep:
+        for t in range(0, 76, 5):
+            press(t, "right")
+        press(97, "down")
+        press(100, "down", "b5")
+        end = sweep[1]
+        press(end - 10, "down")
+        press(end - 5, "down", "right")
+        press(end, "right", "b1", "b2")
+    elif args.joe_point:
         for t in range(10, 105, 5):
             press(t, "right")
         press(130, "down")
@@ -151,6 +163,10 @@ def replay(name, args, symbols, build, guard_from=None):
     else:
         ticks = sorted({*ticks, *PHASES.get(name, {}), *(n for t, *_ in hits for n in (t-1, t))})
     roster = [n for pair in zip(p1, p2) for n in pair]
+    if sweep:
+        ticks = [*range(99, 250), 354]
+    elif name == "geese":
+        ticks = sorted(set(ticks) | {180, *range(510, 561)})
     wind_ticks = set()
     if name == "joe" and guard_from is None:
         wind_ticks = {t for t, *_ in hits} | {ticks[-1]}
@@ -167,12 +183,17 @@ def replay(name, args, symbols, build, guard_from=None):
             units = read_works(folder, start + t, symbols)
             require([w[1] for w in units] == roster,
                     f"wrong roster at tick {t}")
-            p, e = units[0 if args.joe_point else 2], units[1]
+            p, e = units[0 if args.joe_point or sweep else 2], units[1]
             vs = read_region(folder, start + t, symbols["vs_sys_work"])
             rows[t] = dict(active=p[0] and not p[0x411], action=p[0x1d0],
                            animation=(p[0x1e9], p[0x159], p[0x158]),
                            hp=struct.unpack_from("<h", e, 0x420)[0],
                            enemy=e[0x1d0], bars=vs[0x5a])
+            if name == "geese":
+                rows[t].update(frozen=bool(vs[6]), height=struct.unpack_from("<f", e, 0x38)[0],
+                               reaction=e[0x233], received=e[0x1a2])
+            if sweep:
+                rows[t].update(stance=e[0x1f9], combo=struct.unpack_from("<h", p, 0x260)[0])
             if hits:
                 rows[t].update(received=e[0x1a2], reaction=e[0x233],
                                partial=struct.unpack_from("<h", vs, 0x56)[0])
@@ -180,6 +201,8 @@ def replay(name, args, symbols, build, guard_from=None):
                 rows[t]["pad"] = struct.unpack_from("<H", e, 0x34a)[0]
             if t in wind_ticks:
                 rows[t]["layers"] = joe_layers(folder, start + t, symbols, p[0x1a4])
+    if sweep:
+        return check_sweep(rows, *sweep)
     if args.joe_point:
         return check_point(rows)
     if guard_from is not None:
@@ -239,11 +262,42 @@ def check_hurricane(guard_from, rows):
     return dict(guard_from=guard_from, contacts=contacts, damage=130-end["hp"], verified_ticks=rows)
 
 
+def check_sweep(rows, opponent, command):
+    hits = [t for t in range(100, 250) if rows[t]["hp"] < rows[t-1]["hp"]]
+    require(rows[command]["animation"] == CASES["geese"][4], "Storm did not cancel sweep")
+    require([rows[t]["received"] for t in hits] == [12] + [66] * 5 and
+            [rows[t]["combo"] for t in hits] == list(range(1, 7)), f"broken sweep combo {hits}")
+    pickup = rows[hits[1]-1]
+    # The guest may touch down and get hit within one rendered frame.
+    impact = rows[hits[1]]
+    require(abs(pickup["height"]) < 0.001 and impact["height"] == 0 and
+            impact["reaction"] == 0 and (opponent != 23 or pickup["stance"] == 3),
+            "missing ground pickup")
+    end = rows[354]
+    require(rows[99]["hp"] - end["hp"] == {60: 66, 23: 65}[opponent] and rows[99]["bars"] == 3 and end["bars"] == 2,
+            "unexpected sweep damage or cost")
+    require(end["active"] and not end["action"] and not end["enemy"], "failed sweep recovery")
+    return dict(opponent=opponent, command=command, contacts=hits, verified_ticks=rows)
+
+
+def check_geese(rows, tag):
+    # Ordinary jumping HK deals the same 13 damage and leaves Ryu grounded.
+    require(rows[tag]["reaction"] == 10 and rows[180]["height"] > 0,
+            "Geese tag did not launch")
+    flash = [t for t in range(510, 561) if rows[t]["frozen"]]
+    require(flash and flash[0] <= 513, "late or missing Storm flash")
+    hits = [t for t in range(510, 561) if rows[t]["hp"] < rows[t-1]["hp"]]
+    require(hits and 1 <= hits[0] - flash[-1] <= 2 and rows[hits[0]]["received"] == 66,
+            "Geese Storm startup after flash")
+
+
 def check(name, rows):
     _, _, tag, special, hyper = CASES[name]
     tag_hits = [t for t in range(141, 156) if rows[t]["hp"] < rows[t-1]["hp"]]
     require(len(tag_hits) == 1 and rows[119]["hp"] - rows[225]["hp"] == tag,
             f"unexpected tag contact {tag_hits}")
+    if name == "geese":
+        check_geese(rows, tag_hits[0])
     # Ryu is still landing from the launch on 225. Require him to be
     # actionable before the first move, after the incoming fighter walks.
     require(rows[225]["active"] and not rows[225]["action"] and not rows[309]["enemy"],
@@ -281,6 +335,8 @@ def main():
                       help="Check 236LP+HK with back held before and after the opener")
     mode.add_argument("--joe-point", action="store_true",
                       help="Check Joe's mid-screen Double Cyclone against Cable")
+    mode.add_argument("--geese-sweep", action="store_true",
+                      help="Check 2HK into 236PP against Terry and Cable")
     args = parser.parse_args()
     from linux_selection import game_symbols
 
@@ -290,11 +346,16 @@ def main():
     with args.output.open("x") as out:
         cases = ([("joe", 240), ("joe", 357)] if args.joe_hurricane else
                  [(name, None) for name in (["joe"] if args.joe_point else args.fighter or CASES)])
-        for name, guard_from in cases:
+        if args.geese_sweep:
+            cases = [("geese", (60, 115)), ("geese", (23, 140))]
+        for name, variant in cases:
+            guard_from, sweep = (None, variant) if args.geese_sweep else (variant, None)
             result = dict(fighter=name, build=build)
             try:
-                result.update(replay(name, args, symbols, build, guard_from))
-                if args.joe_point:
+                result.update(replay(name, args, symbols, build, guard_from, sweep))
+                if sweep:
+                    print(name, "sweep vs", sweep[0], result["contacts"], flush=True)
+                elif args.joe_point:
                     print(name, "on point", len(result["contacts"]), result["damage"], flush=True)
                 elif guard_from is None:
                     print(name, result["tag_damage"], result["special_damage"], result["super_damage"], flush=True)

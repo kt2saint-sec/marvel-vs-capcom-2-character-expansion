@@ -18,6 +18,8 @@ __pycache__/
 /build/
 *.dat
 *.art
+*.fac
+/linux/native/distribution/extra/
 *.vq565
 *.tar.gz
 umvc2

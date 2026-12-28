@@ -1,7 +1,6 @@
-# Nine-fighter expansion for Linux
+# Linux Playtest 2 · Twelve guest fighters
 
-The archive contains the Linux game program, SDL3, a launcher and license notices.
-Supply your own game data. You can play the base port without the nine guest packs.
+Dante, Vergil and Phoenix ship in `extra/` beside the Linux game program, SDL3, launcher and notices. Keep that folder in place. Bring your own imported game data. For all twelve guests, add the original nine R21 fighters as described in step 3. Returning players can reuse their existing `data/` and `guests/` directories.
 
 ## First launch
 
@@ -13,16 +12,18 @@ Supply your own game data. You can play the base port without the nine guest pac
    in that order. Both discs are required even in base mode.
 
    ```sh
-   ./play --prepare "/path to/MVC2.chd" "/path to/CVS2.chd"
+   ./play --prepare "MVC2.chd" "CVS2.chd"
    ```
 
-3. If you have the **Dreamcast R21 expansion**, run this once with Python 3.11+
+   To try the three bundled guests with just the game data, run `./play --trio`.
+
+3. For the full roster, import the **Dreamcast R21 expansion** once with Python 3.11+
    and the original R21 folder or its Track 3 BIN. The importer reads your local
    mod, verifies all 18 files and creates a new `guests/` folder. It leaves
    existing folders alone. Keep the included `source/` directory in place.
 
    ```sh
-   ./play --import-r21 "path to/roster-v10r21"
+   ./play --import-r21 "roster-v10r21"
    ```
 
    If you already have the native R21 `.art` and `.dat` pairs, place them in `guests/`
@@ -33,12 +34,17 @@ Supply your own game data. You can play the base port without the nine guest pac
    terry  kyo  iori  rock  geese  joe  haohmaru  rugal  zero
    ```
 
-   The disc importer only builds the base data. It does not produce these packs.
+   The launcher checks the nine pairs and combines them with the three bundled packs at launch. It leaves your files intact. If you supply a full twelve-pack folder, keep all three extra pairs together. An incomplete set will fail the check.
+
+   The retail discs supply the base game. The original nine require R21 or an existing set of native pairs. Owners of the matching R16 files can use the [R21 upgrade tools](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/tag/r21) first.
+
 4. Choose a row below. Run the check first, then start the game.
 
    | Mode | Check without opening a window | Play |
    | --- | --- | --- |
-   | All nine R21 guests | `./play --check` | `./play` |
+   | All 12 guests | `./play --check` | `./play` |
+   | Dante, Vergil and Phoenix | `./play --trio --check` | `./play --trio` |
+   | Original nine R21 guests | `./play --r21 --check` | `./play --r21` |
    | Base port | `./play --check --base` | `./play --base` |
 
 ## Find the guests
@@ -48,8 +54,7 @@ Press **Down** and **Z** to choose **Ultimate**. From the initial Player 1
 cursor, press **Up twice** and **Right four times** for Terry. Confirm with **Z**,
 choose an assist and finish choosing your team.
 
-The rightmost column holds Geese, Joe, Haohmaru, Ultra Rugal and Zero from top
-to bottom. One column left, Iori and Terry occupy the top two slots and Kyo and
+The rightmost column holds Phoenix, Geese, Joe, Haohmaru, Ultra Rugal, Zero, Dante and Vergil from top to bottom. One column left, Iori and Terry occupy the top two slots and Kyo and
 Rock the bottom two. Arrow keys move, **A/S** punch, **Z/X** kick, **D/C** call
 assists and **Escape** goes back. Change controls in **Option Mode → Controls**.
 

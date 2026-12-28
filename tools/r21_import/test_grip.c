@@ -180,6 +180,19 @@ static int check(const Expected *c, int move, int right, int forward, int wall)
         }
         assert(w.routine_1 == PL_NORM && strikes == 4);
     }
+    if (c->id == G_TERRY && move == 0) {
+        /* 14/52 releases from shoulder height, with the baked-in
+           turnaround cancelled on the last six poses. */
+        assert(w.spr_no == 555 && w.disp_dir == exit);
+        assert(e.pos.y >= DOT_Y(26.0f));
+        assert((forward ? last : -last) >= 90);
+        for (int i = 0; i < 60 && w.routine_1 == PL_CATCH; ++i) {
+            guest_throw(&w);
+            if (w.routine_1 == PL_CATCH)
+                assert(w.spr_no >= 555 && w.spr_no <= 560 && w.disp_dir == exit);
+        }
+        assert(w.routine_1 == PL_NORM);
+    }
     if (held_frames) {
         assert(poses >= 7 && __builtin_popcount(reactions) >= 3);
         assert(held_frames == release);

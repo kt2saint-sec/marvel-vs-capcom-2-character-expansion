@@ -1,11 +1,11 @@
 {
-  "revision": "1fcceb9",
+  "revision": "Linux Playtest 2",
   "milestones": [
     [
-      "Selectable fighters",
-      9,
-      9,
-      "Each guest loaded into a Linux match."
+      "Character select",
+      12,
+      12,
+      "All 12 guests appeared on both sides of Ultimate select. Each landed a heavy punch in a separate Versus match. Dante, Vergil and Phoenix also loaded together in Training. The remaining checks cover the nine R21 guests."
     ],
     [
       "Entrances, taunts, wins",
@@ -17,7 +17,7 @@
       "Tag-in contact",
       18,
       18,
-      "Each guest hit once from either slot on P1 and P2. Blocking took zero damage. Geese kept the opponent grounded and the other eight launched them."
+      "All nine guests hit once from either reserve slot on P1 and P2. Blocking took zero damage. Geese originally kept the opponent grounded. A later wall test on c8e14ea confirmed one spinning launch for 13 damage from either slot and zero damage on guard."
     ],
     [
       "Snapbacks",
@@ -48,6 +48,12 @@
       56,
       56,
       "All 36 ground and 20 air inputs dealt damage, released on the requested side and recovered for both players. Some motions combine existing poses from the fighter packs."
+    ],
+    [
+      "Terry in Versus",
+      4,
+      4,
+      "Forward HK threw Ryu forward for 16. Terry could double jump and could no longer air dash. Air light Burn Knuckle recovered on all three attempts. Both air kicks hit twice."
     ]
   ]
 }

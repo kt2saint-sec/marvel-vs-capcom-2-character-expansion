@@ -2,6 +2,7 @@
 """Start the Linux port from an unpacked release. Python 3.8+, standard library."""
 import argparse
 import fcntl
+import hashlib
 import os
 from pathlib import Path
 import struct
@@ -32,11 +33,66 @@ GUESTS = {
     "haohmaru": (69,  955256, 0x3B0732EA),
     "rugal":    (70, 1163664, 0x7AD313A2),
     "zero":     (71,  940596, 0x607DD077),
+    "dante":    (72, 1041988, 0x8D0BB0B3),
+    "vergil":   (73, 1190444, 0x86D5FEB8),
+    "phoenix":  (74, 1432380, 0xF72D47DB),
+}
+
+
+# These seven files travel with this release. Never add them to the user's
+# imported R21 directory or silently replace an incomplete local conversion.
+EXTRA = {
+    "dante.art": "001c0f3d61f0465bf21db11f7db217187d89f30d77ac857c79ad27e325d02ec7",
+    "dante.dat": "d8a726cb6dcecba3512792b0368bebc0b34cf817e0c2644c361736a84fbdbcec",
+    "vergil.art": "74078571d3c21caef0e1fa5ba427a3b2edcc32ce54464b85a54e0b3671fba3bd",
+    "vergil.dat": "e9b52b7ebb27614843f8ccaea146ca50aac6b3d6746cabe17328ee2f98c1c193",
+    "phoenix.art": "4941ec4c8b47a7d67e76b4f2b6b1657e03e79be8ef88d866f61f2d2a89975f33",
+    "phoenix.dat": "1a3deb33728e255072810bdf9c2894bb4cd33c9e023268d76ff7534f957efb63",
+    "phoenix-dark.fac": "6d695df89d5196acdf9b88e984375fca5ff7b372eb4de51ebf1888269cccc6f7",
 }
 
 
 def folder(var, default):
     return Path(os.environ.get(var) or default).expanduser().resolve()
+
+
+def fac_ok(raw):
+    """Check the three native portrait streams without decoding their pixels."""
+    if not 12 <= len(raw) <= 65536 or len(raw) % 2:
+        return False
+    offsets = (*struct.unpack_from("<III", raw), len(raw))
+    if offsets[0] != 12:
+        return False
+    for start, end, limit in zip(offsets, offsets[1:], (4096, 9216, 3072)):
+        if not start < end <= len(raw) or end % 2:
+            return False
+        words = (value for value, in struct.iter_unpack("<H", raw[start:end]))
+        used = 0
+        try:
+            while True:
+                flags = next(words)
+                for bit in range(15, -1, -1):
+                    token = next(words)
+                    if flags & (1 << bit):
+                        distance = token & 0x7FF
+                        count = (token >> 11) or next(words)
+                        if not distance and not count:
+                            break
+                        if distance > used:
+                            return False
+                        used += count
+                    else:
+                        used += 1
+                    if used > limit:
+                        return False
+                else:
+                    continue
+                break
+        except StopIteration:
+            return False
+        if used != limit:
+            return False
+    return True
 
 
 def art_ok(path, ident):
@@ -46,23 +102,76 @@ def art_ok(path, ident):
         return False
     raw = path.read_bytes()
     magic, actor, size, checksum = struct.unpack_from("<8sIII", raw)
-    a, b, c = struct.unpack_from("<III", raw, start)
     return (magic == b"GUEST01\0" and actor == ident and size == len(raw) - start
-            and 12 == a < b < c < size and not ((b | c | size) & 1)
-            and zlib.adler32(raw[20:]) == checksum)
+            and zlib.adler32(raw[20:]) == checksum and fac_ok(raw[start:]))
 
 
-def check_guests(guests):
+def check_extra():
+    directory = ROOT / "extra"
+    for name, digest in EXTRA.items():
+        path = directory / name
+        if (not path.is_file() or path.stat().st_size > 0x180000
+                or hashlib.sha256(path.read_bytes()).hexdigest() != digest):
+            sys.exit(f"Missing or incompatible extra/{name}. Re-extract this release "
+                     "including extra/, or use --r21 for the original nine guests.")
+    return directory
+
+
+def check_guests(guests, args):
+    files = {}
     bad = []
+    extra = None
+    if not args.r21:
+        local = not args.trio and any(os.path.lexists(guests / name) for name in EXTRA)
+        extra = guests if local else check_extra()
+        print("Using the local trio in guests/." if local else
+              "OK  Bundled Dante, Vergil and Phoenix files")
     for key, (ident, size, crc) in GUESTS.items():
-        dat, art = guests / (key + ".dat"), guests / (key + ".art")
+        if (args.r21 and ident >= 72) or (args.trio and ident < 72):
+            continue
+        directory = extra if ident >= 72 else guests
+        dat, art = directory / (key + ".dat"), directory / (key + ".art")
         if not dat.is_file() or dat.stat().st_size != size or zlib.crc32(dat.read_bytes()) != crc:
             bad.append(dat.name)
         if not art.is_file() or not art_ok(art, ident):
             bad.append(art.name)
+        files[dat.name], files[art.name] = dat, art
     if bad:
-        sys.exit(f"Missing or incompatible R21 files in {guests}\n"
-                 + ", ".join(bad) + "\nUse ./play --base to play without these guests.")
+        sys.exit("Missing or incompatible guest files\n" + ", ".join(bad) + "\n"
+                 "Supply all nine R21 pairs. If your folder contains any trio files, "
+                 "supply all three pairs or move the trio files aside to use the bundled set.\n"
+                 "Use --trio for the three bundled guests, --r21 for the original nine, "
+                 "or --base for the base port.")
+    if extra:
+        dark = extra / "phoenix-dark.fac"
+        if dark.is_file() and dark.stat().st_size <= 65536 and fac_ok(dark.read_bytes()):
+            files[dark.name] = dark
+            print("OK  Dark Phoenix portraits")
+        else:
+            print("Optional phoenix-dark.fac missing or incompatible. "
+                  "Phoenix will keep her regular portraits.")
+    print(f"OK  All {len(files) // 2} guest data and art pairs", flush=True)
+    return files
+
+
+def guest_links(profile, files):
+    # The engine accepts one directory. Link only the selected, checked files
+    # inside the save profile. New source locations get a separate directory.
+    digest = hashlib.sha256(b"\0".join(os.fsencode(p) for p in files.values()))
+    target = profile / (".roster-" + digest.hexdigest()[:20])
+    if not os.path.lexists(target):
+        with tempfile.TemporaryDirectory(dir=profile) as temp:
+            staged = Path(temp) / "links"
+            staged.mkdir(mode=0o700)
+            for name, path in files.items():
+                (staged / name).symlink_to(path)
+            staged.rename(target)
+    if (target.is_symlink() or not target.is_dir()
+            or {item.name for item in target.iterdir()} != files.keys()
+            or any(not (target / name).is_symlink() or os.readlink(target / name) != str(path)
+                   for name, path in files.items())):
+        sys.exit(f"Unexpected files or links in {target.name}. Move that folder aside and retry.")
+    return target
 
 
 def data_links(target, data):
@@ -95,7 +204,10 @@ def prepare(env, directory, *args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("--base", action="store_true", help="play or check without the nine R21 guests")
+    roster = parser.add_mutually_exclusive_group()
+    roster.add_argument("--base", action="store_true", help="play or check without the 12 guests")
+    roster.add_argument("--r21", action="store_true", help="play or check the original nine R21 pairs only")
+    roster.add_argument("--trio", action="store_true", help="play or check only the three bundled guests")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true", help="check installed files without opening the game")
     mode.add_argument("--prepare", nargs=2, metavar=("MVC2", "CVS2"),
@@ -106,17 +218,20 @@ def main():
     if args.import_r21:
         if sys.version_info < (3, 11):
             sys.exit("Importing R21 requires Python 3.11 or newer.")
-        if args.base:
-            parser.error("--base cannot be combined with --import-r21")
+        if args.base or args.r21 or args.trio:
+            parser.error("Use --import-r21 without --base, --r21 or --trio")
         source = ROOT / "source"
         if not (source / "tools/r21_import/export_r21.py").is_file():
             sys.exit("Keep the source directory beside play when importing R21.")
         guests = folder("MVC2_EXPANSION_DIR", ROOT / "guests")
         track = args.import_r21.expanduser().resolve()
-        return subprocess.call([sys.executable, "-I", "-B", "-c",
+        result = subprocess.call([sys.executable, "-I", "-B", "-c",
             "import runpy, sys; sys.path.insert(0, sys.argv.pop(1)); "
             "runpy.run_module('tools.r21_import.export_r21', run_name='__main__')",
             str(source), str(track), "--out", str(guests)])
+        if result == 0:
+            check_guests(guests, args)
+        return result
     if not PROGRAM.is_file() or not (ROOT / "libSDL3.so.0").is_file():
         sys.exit("Extract umvc2 and libSDL3.so.0 beside play.")
     if not os.access(PROGRAM, os.X_OK):
@@ -143,13 +258,7 @@ def main():
             sys.exit(result.stdout + f"Check the imported data at {data}. "
                      "Run ./play --prepare MVC2_DISC CVS2_DISC with your two disc images.")
     print("OK  Native loader and both Dreamcast imports", flush=True)
-    if not args.base:
-        guests = folder("MVC2_EXPANSION_DIR", ROOT / "guests")
-        if len(os.fsencode(guests)) + 16 >= 1536:
-            sys.exit("Choose a shorter path for the guests folder.")
-        check_guests(guests)
-        env["MVC2_EXPANSION_DIR"] = str(guests)
-        print("OK  All nine R21 data and art pairs", flush=True)
+    files = {} if args.base else check_guests(folder("MVC2_EXPANSION_DIR", ROOT / "guests"), args)
     if args.check:
         return 0
 
@@ -164,6 +273,8 @@ def main():
             sys.exit("The game is already using this profile.")
         os.set_inheritable(lock.fileno(), True)
         data_links(profile, data)
+        if files:
+            env["MVC2_EXPANSION_DIR"] = str(guest_links(profile, files))
         try:
             with (profile / "umvc2.cfg").open("x") as cfg:
                 cfg.write(DEFAULTS)

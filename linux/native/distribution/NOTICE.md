@@ -2,8 +2,8 @@
 
 This community Linux release modifies [UMVC2](https://github.com/djultra64/UMVC2)
 by djultra64, based on the [decompilation and PC port](https://github.com/gibletto/mvc2-naomi-dc)
-by gibletto and contributors. It adds local support for nine R21 fighters.
-The [corresponding source and build files for linux-nine-1](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/tree/linux-nine-1/linux/native)
+by gibletto and contributors. It adds local support for nine R21 fighters plus Dante, Vergil and Phoenix.
+The [corresponding source and build files for linux-twelve-2](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/tree/linux-twelve-2/linux/native)
 are available under the [GNU AGPL version 3](LICENSE) for contributor-authored
 work, subject to the [original project notice](licenses/project.md).
 
@@ -19,4 +19,4 @@ work, subject to the [original project notice](licenses/project.md).
 
 Game assets, characters and trademarks belong to their respective owners.
 This unofficial project has no affiliation with Capcom, Marvel, SNK or Sega.
-The archive excludes disc images, extracted game data and R21 character packs.
+The archive includes the three Linux-specific mod packs. Disc images, extracted retail data and the nine R21 character packs are excluded.

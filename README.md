@@ -1,12 +1,19 @@
 # Marvel vs. Capcom 2 Character Expansion
 
-**[Download Linux Playtest 1](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-nine-1/umvc2-expansion-linux-i386.tar.gz)**　·　[Checksums and release notes](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/tag/linux-nine-1)　·　[Controls and setup](linux/native/distribution/README.md)　·　[All 22 super inputs](linux/native/PLAYTEST.md)
+**[Download Linux Playtest 2 · 12 fighters](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2/umvc2-expansion-linux-i386.tar.gz)**　·　[Checksums and release notes](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/tag/linux-twelve-2)　·　[Controls and setup](linux/native/distribution/README.md)　·　[Test results and R21 super inputs](linux/native/PLAYTEST.md)
 
-Play all nine guests in **Ultimate Training or Versus**. This is a native x86 Linux build of [djultra64’s Ultimate Marvel vs. Capcom 2](https://github.com/djultra64/UMVC2). You need a compatible UMVC2 data import or your own USA MVC2 and Japanese CvS2 Dreamcast discs. The guests require your existing **Dreamcast R21 expansion** or its nine Linux pack pairs. The retail discs supply the base game only.
+**Dante, Vergil and Phoenix join the same Ultimate roster as Terry, Kyo, Iori, Rock, Geese, Joe, Haohmaru, Ultra Rugal and Zero.** Build a team in Training or Versus on [djultra64’s native Linux port](https://github.com/djultra64/UMVC2).
+
+| What you have | What to run after setup |
+| --- | --- |
+| UMVC2 game data and the original nine R21 guest packs | `./play` for all 12 fighters |
+| UMVC2 game data only | `./play --trio` for Dante, Vergil and Phoenix |
+
+The archive includes the three new Linux fighters. Supply your own game data and, for the full roster, your **Dreamcast R21 expansion** or its nine native pack pairs. You can reuse both folders from Playtest 1.
 
 ### Quick start
 
-Extract the download and open a terminal beside `play`. On x86-64 enable 32-bit support. Use Python 3.11+ for the R21 import. Skip either import if you already placed `data/` or `guests/` beside the launcher.
+Extract the download and open a terminal beside `play`. On x86-64 enable 32-bit support. Use your USA MVC2 and Japanese CvS2 Dreamcast images for the first command and Python 3.11+ for the second. Skip each import if you already placed its corresponding `data/` or `guests/` folder beside the launcher.
 
 ```sh
 ./play --prepare "MVC2.chd" "CVS2.chd"
@@ -22,7 +29,7 @@ git clone --depth 1 https://github.com/kt2saint-sec/marvel-vs-capcom-2-character
 cd marvel-vs-capcom-2-character-expansion/linux
 ```
 
-Press **1** for Start, then **Left → Z → Down → Z** for Ultimate Training. From the initial selection, press **Up twice** and **Right four times** for Terry. If you only have the retail data, use `./play --base` to try the port without the nine guests.
+Press **1** for Start, then **Left → Z → Down → Z** for Ultimate Training. From the initial selection, press **Up twice** and **Right four times** for Terry. Look for Phoenix at the top of the rightmost column and Dante and Vergil in its bottom two slots.
 
 ## Dreamcast footage
 
@@ -36,9 +43,9 @@ Zero opens with a 29-hit Rekkoha. Watch nine guest fighters take turns on point,
 
 **[djultra64](https://github.com/djultra64) created [Ultimate Marvel vs. Capcom 2](https://github.com/djultra64/UMVC2)**, the native PC port that makes this Linux expansion possible. Thank you for bringing the game to Windows and Linux. The port builds on the Dreamcast and NAOMI work of [gibletto and contributors](https://github.com/gibletto/mvc2-naomi-dc).
 
-**[Native Linux source and build instructions](linux/native/README.md)** · The patch covers all nine guest fighters. The [R21 importer and regression tests](tools/r21_import/USAGE.md) use separately supplied game data.
+**[Native Linux source and build instructions](linux/native/README.md)** · The patch covers all 12 guest fighters. The [R21 importer and regression tests](tools/r21_import/USAGE.md) use separately supplied game data.
 
-Our independent fork brings the nine Dreamcast guests into Ultimate. You can [follow the bugs and retests](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues) or [report a playtest issue](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/new?template=playtest.yml).
+Our fork combines the nine Dreamcast guests with three Linux additions. You can [follow the bugs and retests](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues) or [report a playtest issue](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/new?template=playtest.yml).
 
 [![Linux playtest coverage for selection, entrances, taunts, wins, tag attacks, snapbacks, supers and character-specific assists](linux/progress.svg)](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/#progress)
 
@@ -46,7 +53,7 @@ Each bar counts a specific in-game test. In Linux testing, Zero landed a five-hi
 
 **[Entrances, taunts and wins](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/48#issuecomment-8141726254)** · All nine fighters passed all three checks in Linux Versus. Terry and Joe now use their own taunts, and Joe has his original win pose.
 
-**Linux Playtest 1** · All 22 solo supers spent the expected meter and returned to neutral. Eight follow-up sequences stayed connected against a late block. All 56 directional ground and air throw inputs passed from both player sides. [See the move list, test conditions and remaining limitations](linux/native/PLAYTEST.md).
+**Linux Playtest 1 · Original nine** · All 22 solo supers spent the expected meter and returned to neutral. Eight follow-up sequences stayed connected against a late block. All 56 directional ground and air throw inputs passed from both player sides. [See the move list, test conditions and remaining limitations](linux/native/PLAYTEST.md).
 
 **Tag-in update** · All nine guests now use their R21 entry attacks in the local Linux build. Each hit once from either slot on both player sides. Blocking cost no health. [Read the test results](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/27#issuecomment-8141540121) or [inspect the importer](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/tree/linux/fighter-importer/tools/r21_import). Each guest also landed a quarter-circle-forward special and super after tagging in. Assist and matchup checks are ongoing.
 

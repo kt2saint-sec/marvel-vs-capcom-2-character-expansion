@@ -1,6 +1,28 @@
-# Linux Playtest 1 · Inputs and results
+# Linux Playtest 2 · Twelve-fighter roster
 
-[Download](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-nine-1/umvc2-expansion-linux-i386.tar.gz) · [Setup and controls](distribution/README.md)
+[Download](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2/umvc2-expansion-linux-i386.tar.gz) · [Setup and controls](distribution/README.md)
+
+The release executable passed 80 engine tests and 20 in-game checks with scripted controller inputs. The checks covered three selection grids, two Training teams, three Arcade starts and twelve Ultimate Versus matches. Dante, Vergil and Phoenix loaded together on Player 1 in Training. The unlocked Ultimate grid had 72 selectable tiles on each side.
+
+| Versus lead | Heavy punch damage | Versus lead | Heavy punch damage |
+| --- | ---: | --- | ---: |
+| Terry | 10 | Haohmaru | 18 |
+| Kyo | 14 | Ultra Rugal | 20 |
+| Iori | 21 | Zero | 15 |
+| Rock | 11 | Dante | 12 |
+| Geese | 15 | Vergil | 12 |
+| Joe | 12 | Phoenix | 9 |
+
+Each opponent started at 144 health. The opposing team rotated with the lead, so these results measure contact in those matchups. Full super, throw, tag and assist coverage for the three newcomers is still in progress.
+
+```text
+Roster      cb3f117
+Executable  4110dc28242175350aa001aed115d7fde0e4afc3157839c78c3c9b3887811779
+```
+
+## Playtest 1 · Original nine fighters
+
+The following results are from the earlier build. Use them as a reference for the original nine fighters.
 
 The Linux i386 game ran scripted controller inputs in Ultimate Versus on stage 102. The first pass covered 86 matches. Follow-up runs checked Iori’s guard damage, Rock’s opener and Joe’s recovery against a second opponent. Captures and frame traces came from the packaged executable.
 

@@ -1,7 +1,7 @@
 """Synthetic failures for the numeric checks in the Linux match replay."""
 import unittest
 
-from .post_tag import CASES, DAMAGE, check, check_wind
+from .post_tag import CASES, DAMAGE, check, check_geese, check_sweep, check_wind
 
 
 class WindCheck(unittest.TestCase):
@@ -14,6 +14,45 @@ class WindCheck(unittest.TestCase):
             with self.subTest(layers=layers, small=small):
                 with self.assertRaisesRegex(AssertionError, "wind layer"):
                     check_wind(layers, small, 183)
+
+
+class GeeseCheck(unittest.TestCase):
+    def setUp(self):
+        self.rows = {t: dict(frozen=510 <= t <= 546, received=66, hp=122 - 11 * (t >= 548))
+                     for t in range(509, 561)}
+        self.rows[146] = dict(reaction=10)
+        self.rows[180] = dict(height=516)
+
+    def test_launch_and_storm(self):
+        check_geese(self.rows, 146)
+
+    def test_sweep_pickup(self):
+        hits = [105, 179, 194, 208, 222, 237]
+        rows = {t: dict(hp=144 - sum(loss for hit, loss in zip(hits, (14, 11, 11, 10, 10, 9))
+                                    if t >= hit), received=12 if t < 179 else 66,
+                        combo=sum(t >= h for h in hits), bars=3 if t < 142 else 2)
+                for t in [*range(99, 250), 354]}
+        rows[140]["animation"] = CASES["geese"][4]
+        rows[178].update(stance=3, height=0)
+        rows[179].update(reaction=0, height=0)
+        rows[354].update(action=0, enemy=0, active=True)
+        check_sweep(rows, 23, 140)
+        rows[179]["reaction"] = 24
+        with self.assertRaisesRegex(AssertionError, "ground pickup"):
+            check_sweep(rows, 23, 140)
+        rows[208]["combo"] = 1
+        with self.assertRaisesRegex(AssertionError, "broken sweep"):
+            check_sweep(rows, 23, 140)
+
+    def test_grounded_kick(self):
+        self.rows[146]["reaction"] = 0
+        with self.assertRaisesRegex(AssertionError, "did not launch"):
+            check_geese(self.rows, 146)
+
+    def test_extra_windup(self):
+        self.rows[548]["hp"] = 122
+        with self.assertRaisesRegex(AssertionError, "startup"):
+            check_geese(self.rows, 146)
 
 
 class MatchCheck(unittest.TestCase):

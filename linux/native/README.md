@@ -1,8 +1,8 @@
-# Nine-fighter Linux playtest
+# Twelve-fighter Linux playtest
 
-**[Download the Linux build](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-nine-1/umvc2-expansion-linux-i386.tar.gz)** · [Player guide](distribution/README.md) · [Inputs and test results](PLAYTEST.md) · [Source patch](umvc2.patch)
+**[Download the Linux build](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2/umvc2-expansion-linux-i386.tar.gz)** · [Player guide](distribution/README.md) · [Inputs and test results](PLAYTEST.md) · [Source patch](umvc2.patch)
 
-This build adds Terry Bogard, Kyo Kusanagi, Iori Yagami, Rock Howard, Geese Howard, Joe Higashi, Haohmaru, Ultra Rugal and Zero to Ultimate Training and Versus. Use the archive for a prebuilt i386 executable and SDL3. Supply the game data and compatible R21 packs separately.
+This build adds Terry Bogard, Kyo Kusanagi, Iori Yagami, Rock Howard, Geese Howard, Joe Higashi, Haohmaru, Ultra Rugal, Zero, Dante, Vergil and Phoenix to Ultimate Training and Versus. Use the archive for a prebuilt i386 executable, SDL3 and three Linux guest packs. Supply the game data and compatible R21 packs separately.
 
 ## Build from source
 
@@ -25,7 +25,7 @@ Use a Linux i386 environment with GCC, G++, Python 3.11+, Ninja, CMake and 32-bi
 
 ```sh
 cmake -S ports -B build-linux -G Ninja -DCMAKE_PREFIX_PATH="${SDL_PREFIX:?Set SDL_PREFIX}" \
-  -DMVC2_DECOMP="$PWD" -DMVC2_VERSION=expansion-1fcceb9 -DBUILD_TESTING=ON \
+  -DMVC2_DECOMP="$PWD" -DMVC2_VERSION=expansion-cb3f117 -DBUILD_TESTING=ON \
   -DCMAKE_SKIP_RPATH=OFF -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON \
   "-DCMAKE_C_FLAGS=-ffile-prefix-map=$PWD/=" "-DCMAKE_CXX_FLAGS=-ffile-prefix-map=$PWD/="
 cmake --build build-linux
@@ -35,8 +35,8 @@ chmod +x build-linux/play
 ctest --test-dir build-linux --output-on-failure
 ```
 
-Some integration tests require local game inputs. To use the built program, follow the [player guide](distribution/README.md) from `build-linux`. Developers with the original R21 project can also use the [importer and regression tests](../../tools/r21_import/USAGE.md).
+Some integration tests require local game inputs. The source patch targets gameplay and roster revision `cb3f117` and includes the two test fixture updates from `d7f709a`. For a source build, copy the release archive’s `extra/` and `source/` folders beside `build-linux/play` to enable the three guest packs and R21 import. A full existing twelve-pack `guests/` works with the built launcher on its own. To use the built program, follow the [player guide](distribution/README.md) from `build-linux`. Developers with the original R21 project can also use the [importer and regression tests](../../tools/r21_import/USAGE.md).
 
 ## Credits and license
 
-[djultra64](https://github.com/djultra64/UMVC2) created Ultimate Marvel vs. Capcom 2 using the work of [gibletto and contributors](https://github.com/gibletto/mvc2-naomi-dc). The expansion team modified these sources for the nine guest fighters on 2026-12-28. See the [AGPL-3.0 license](LICENSE), [upstream notice](NOTICE.md), [port notices](ports/NOTICE.md) and [runtime notices](distribution/NOTICE.md).
+[djultra64](https://github.com/djultra64/UMVC2) created Ultimate Marvel vs. Capcom 2 using the work of [gibletto and contributors](https://github.com/gibletto/mvc2-naomi-dc). The expansion team modified these sources for the twelve guest fighters on 2026-12-28. See the [AGPL-3.0 license](LICENSE), [upstream notice](NOTICE.md), [port notices](ports/NOTICE.md) and [runtime notices](distribution/NOTICE.md).

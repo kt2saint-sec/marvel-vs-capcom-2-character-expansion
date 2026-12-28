@@ -54,23 +54,24 @@
    <div class="portintro">
     <p class="kicker">Work in progress</p>
     <h2>Ultimate <br>Linux port</h2>
-    <p>The videos show the Dreamcast mod running in Flycast. We’re bringing all nine fighters to our Linux fork of <a class="textlink" href="https://github.com/djultra64/UMVC2">Ultimate Marvel vs. Capcom 2</a>, the native PC port created by <a class="textlink" href="https://github.com/djultra64">djultra64</a>.</p>
-    <p><a class="cta" href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-nine-1/umvc2-expansion-linux-i386.tar.gz">Download Linux Playtest 1 <span>↓</span></a></p>
-    <p>All nine fighters are selectable. All 22 solo supers have activated in Linux matches. Timing, spacing and assist tests are still in progress. A full bar means the specific test passed for every listed case. <a class="textlink" href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/blob/main/linux/zero.md">See Zero’s inputs and results ↗</a></p>
+    <p>The videos show the Dreamcast mod running in Flycast. Those nine fighters join Dante, Vergil and Phoenix in our Linux fork of <a class="textlink" href="https://github.com/djultra64/UMVC2">Ultimate Marvel vs. Capcom 2</a>, the native PC port created by <a class="textlink" href="https://github.com/djultra64">djultra64</a>.</p>
+    <p><a class="cta" href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2/umvc2-expansion-linux-i386.tar.gz">Download Linux Playtest 2 <span>↓</span></a></p>
+    <p>All 12 fighters landed a heavy punch in separate Linux Versus matches. The 22 super checks cover the original nine. Timing, spacing and assist tests are still in progress. A full bar means the specific test passed for every listed case. <a class="textlink" href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/blob/main/linux/zero.md">See Zero’s inputs and results ↗</a></p>
     <p><a class="textlink" href="linux/showcase/">Watch the Linux trailer and all nine fighter clips →</a></p>
     <a class="textlink" href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/tree/main/linux/evidence">Linux playtest log ↗</a> · <a class="textlink" href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues">Bugs and retests ↗</a>
    </div>
    <div class="portmeter">
     <!-- port-start -->
-<p class="kicker">Linux checks through 1fcceb9</p>
-<div class="milestone complete"><label for="port-0">Selectable fighters</label><strong>9 / 9</strong><progress id="port-0" value="9" max="9">9 of 9</progress><p>Each guest loaded into a Linux match.</p></div>
+<p class="kicker">Linux checks through Linux Playtest 2</p>
+<div class="milestone complete"><label for="port-0">Character select</label><strong>12 / 12</strong><progress id="port-0" value="12" max="12">12 of 12</progress><p>All 12 guests appeared on both sides of Ultimate select. Each landed a heavy punch in a separate Versus match. Dante, Vergil and Phoenix also loaded together in Training. The remaining checks cover the nine R21 guests.</p></div>
 <div class="milestone complete"><label for="port-1">Entrances, taunts, wins</label><strong>27 / 27</strong><progress id="port-1" value="27" max="27">27 of 27</progress><p>All nine guests played their entrance, taunt and victory animations in Versus. Each could attack after taunting.</p></div>
-<div class="milestone complete"><label for="port-2">Tag-in contact</label><strong>18 / 18</strong><progress id="port-2" value="18" max="18">18 of 18</progress><p>Each guest hit once from either slot on P1 and P2. Blocking took zero damage. Geese kept the opponent grounded and the other eight launched them.</p></div>
+<div class="milestone complete"><label for="port-2">Tag-in contact</label><strong>18 / 18</strong><progress id="port-2" value="18" max="18">18 of 18</progress><p>All nine guests hit once from either reserve slot on P1 and P2. Blocking took zero damage. Geese originally kept the opponent grounded. A later wall test on c8e14ea confirmed one spinning launch for 13 damage from either slot and zero damage on guard.</p></div>
 <div class="milestone complete"><label for="port-3">Snapbacks</label><strong>18 / 18</strong><progress id="port-3" value="18" max="18">18 of 18</progress><p>Both inputs brought in the intended opposing teammate.</p></div>
 <div class="milestone complete"><label for="port-4">Ground supers</label><strong>22 / 22</strong><progress id="port-4" value="22" max="22">22 of 22</progress><p>All 22 solo supers spent the expected meter and recovered. Eight sequences stayed connected against late guard. Rock now completes Deadly Rave automatically on hit. Geese still requires manual follow-ups.</p></div>
 <div class="milestone partial"><label for="port-5">Character-specific assists</label><strong>6 / 27</strong><progress id="port-5" value="6" max="27">6 of 27</progress><p>All three assists landed and withdrew for Zero and Haohmaru. Temporary attacks are excluded.</p></div>
 <div class="milestone complete"><label for="port-6">Post-tag commands</label><strong>18 / 18</strong><progress id="port-6" value="18" max="18">18 of 18</progress><p>All nine fighters executed their quarter-circle-forward special and super after tagging in. Damage, meter and recovery matched the test cases.</p></div>
 <div class="milestone complete"><label for="port-7">Ground and air throws</label><strong>56 / 56</strong><progress id="port-7" value="56" max="56">56 of 56</progress><p>All 36 ground and 20 air inputs dealt damage, released on the requested side and recovered for both players. Some motions combine existing poses from the fighter packs.</p></div>
+<div class="milestone complete"><label for="port-8">Terry in Versus</label><strong>4 / 4</strong><progress id="port-8" value="4" max="4">4 of 4</progress><p>Forward HK threw Ryu forward for 16. Terry could double jump and could no longer air dash. Air light Burn Knuckle recovered on all three attempts. Both air kicks hit twice.</p></div>
 <!-- port-end -->
    </div>
   </div>
@@ -88,13 +89,13 @@
   <div class="wrap instructions">
    <div>
     <p class="kicker">Native Linux · i386</p>
-    <h2>Playtest 1</h2>
-    <p>Try all nine guests in Ultimate Training or Versus. Includes a launcher, the game program, SDL3 and the R21 importer.</p>
-    <a class="cta" href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-nine-1/umvc2-expansion-linux-i386.tar.gz">Download for Linux <span>↓</span></a>
+    <h2>Playtest 2</h2>
+    <p>Play all 12 guests in Ultimate Training or Versus. The download includes Dante, Vergil and Phoenix alongside the game program, SDL3, launcher and R21 importer.</p>
+    <a class="cta" href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2/umvc2-expansion-linux-i386.tar.gz">Download for Linux <span>↓</span></a>
    </div>
    <div>
     <h3>Before you play</h3>
-    <p>Bring your own UMVC2 data or USA MVC2 and Japanese CvS2 Dreamcast discs. Adding the guests also requires the existing R21 mod or native fighter packs.</p>
+    <p>Bring your own UMVC2 data or USA MVC2 and Japanese CvS2 Dreamcast discs. Use <code>./play --trio</code> for the three new fighters. For all 12, also supply the R21 mod or its nine native pack pairs.</p>
     <p>On x86-64, enable 32-bit support. Import the mod with Python 3.11 or newer.</p>
     <a class="textlink" href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion#quick-start">Get started ↗</a> · <a class="textlink" href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/blob/main/linux/native/PLAYTEST.md">Super inputs ↗</a>
    </div>
