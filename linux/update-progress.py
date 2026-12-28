@@ -7,7 +7,8 @@ root = here.parent
 data = json.loads((here / 'progress.json').read_text())
 revision = html.escape(data['revision'])
 bars = []
-svg = ['<svg xmlns="http://www.w3.org/2000/svg" width="900" height="282" viewBox="0 0 900 282" role="img" aria-labelledby="title">',
+height = 27 + 51*len(data['milestones'])
+svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="900" height="{height}" viewBox="0 0 900 {height}" role="img" aria-labelledby="title">',
        '<title id="title">MVC2 Ultimate port progress</title>',
        '<rect width="900" height="282" rx="13" fill="#101835"/>',
        '<g font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="white">']
@@ -29,4 +30,4 @@ p=root / 'index.html'
 start, end = '<!-- port-start -->', '<!-- port-end -->'
 s=p.read_text()
 assert s.count(start)==s.count(end)==1
-p.write_text(s[:s.index(start)+len(start)]+f'\n<p class="kicker">Linux build · {revision}</p>\n'+'\n'.join(bars)+'\n'+s[s.index(end):])
+p.write_text(s[:s.index(start)+len(start)]+f'\n<p class="kicker">Linux checks through {revision}</p>\n'+'\n'.join(bars)+'\n'+s[s.index(end):])

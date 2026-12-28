@@ -1,5 +1,5 @@
 {
-  "revision": "b934381",
+  "revision": "bd1278f",
   "milestones": [
     [
       "Selectable fighters",
@@ -8,10 +8,16 @@
       "Each guest loaded into a Linux match."
     ],
     [
+      "Entrances, taunts, wins",
+      27,
+      27,
+      "All nine guests played their entrance, taunt and victory animations in Versus. Each could attack after taunting."
+    ],
+    [
       "Tag-in contact",
       18,
       18,
-      "Each fighter hit once from both reserve slots using its R21 entry. A separate guard test confirmed zero damage on block."
+      "Each guest hit once from either slot on P1 and P2. Blocking took zero damage. Geese kept the opponent grounded and the other eight launched them."
     ],
     [
       "Snapbacks",
