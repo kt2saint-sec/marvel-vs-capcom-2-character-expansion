@@ -1,0 +1,123 @@
+diff --git a/ports/CMakeLists.txt b/ports/CMakeLists.txt
+index 5ecfd5e..4494f0b 100644
+--- a/ports/CMakeLists.txt
++++ b/ports/CMakeLists.txt
+@@ -459,4 +459,11 @@ foreach(f ${DC_ONLY_SOURCES})
+ endforeach()
+ list(APPEND DC_SOURCES ${DC_ONLY_SOURCES})
++option(MVC2_DANTE_LAB "Compile Dante's offline input observer without a roster entry" OFF)
++if(MVC2_DANTE_LAB)
++    set(DANTE_CORE ${PORT}/game/dante_controls.c ${PORT}/game/dante_moves.c ${PORT}/game/dante_runtime.c)
++    set(DANTE_SOURCES ${DANTE_CORE} ${PORT}/game/dante_host.c)
++    list(APPEND DC_SOURCES ${DANTE_SOURCES})
++    set_source_files_properties(${DANTE_SOURCES} PROPERTIES COMPILE_OPTIONS "-std=gnu17")
++endif()
+ # Keep per-match state in the game's saved data span, outside the disc's work records.
+ set(ULTIMATE_SOURCES ${PORT}/game/ultimate_combat.c ${PORT}/game/ultimate_routes.c
+@@ -479,4 +486,7 @@ target_compile_options(mvc2_dc PRIVATE -O2 -std=gnu17 -fwrapv -fno-strict-aliasi
+ mvc2_program(dc PROGRAM dc SOURCES ${DC_SOURCES} DEFINITIONS TARGET_DC BUILD_DATE=20000529
+              HOST mvc2_port mvc2_lib mvc2_dc mvc2_menu_type)
++if(MVC2_DANTE_LAB)
++    target_compile_definitions(dc_game PRIVATE MVC2_DANTE_LAB)
++endif()
+ target_sources(mvc2_dc PRIVATE ${PORT}/dc/dc_image.c)
+ # libchdr (port/ext/libchdr), for a disc image in a CHD: its codecs, with dr_flac, and its own LZMA, miniz and zstd;
+diff --git a/ports/tests/CMakeLists.txt b/ports/tests/CMakeLists.txt
+index 1c7f8e6..171534c 100644
+--- a/ports/tests/CMakeLists.txt
++++ b/ports/tests/CMakeLists.txt
+@@ -411,2 +411,18 @@ if(LINUX_X86)
+         ${GAME}/src/s_pl37.c ${GAME}/src/shl15_00.c ${PORT}/game/shl23_00_host.c)
+ endif()
++
++if(MVC2_DANTE_LAB)
++    add_executable(test_dante_controls test_dante_controls.c ${PORT}/game/dante_controls.c)
++    add_executable(test_dante_runtime test_dante_runtime.c ${DANTE_CORE})
++    add_executable(test_dante_host test_dante_host.c ${DANTE_SOURCES}
++        dante_pad.c ${GAME}/src/hit.c ${PORT}/game/team_match.c)
++    foreach(test IN ITEMS test_dante_controls test_dante_runtime test_dante_host)
++        target_include_directories(${test} PRIVATE ${PORT}/include ${GAME}/include)
++        target_compile_options(${test} PRIVATE -UNDEBUG -std=c17)
++        add_test(NAME ${test} COMMAND ${test})
++    endforeach()
++    target_include_directories(test_dante_host PRIVATE ${GAME}/src)
++    target_compile_definitions(test_dante_host PRIVATE HOST_PORT TARGET_DC BUILD_DATE=20000529)
++    target_compile_options(test_dante_host PRIVATE -ffunction-sections -fdata-sections -include ${PORT}/include/port_prefix.h)
++    target_link_options(test_dante_host PRIVATE -Wl,--gc-sections)
++endif()
+diff --git a/src/pl_main.c b/src/pl_main.c
+index f8983ac..0850107 100644
+--- a/src/pl_main.c
++++ b/src/pl_main.c
+@@ -2,4 +2,7 @@
+    acts of the normal state (standing, walking, jumping, guarding), throws and being thrown. */
+ #include "player.h"
++#ifdef MVC2_DANTE_LAB
++#include "dante_host.h"
++#endif
+ #ifdef HOST_PORT
+ #include "ultimate_combat.h"
+@@ -190,4 +193,7 @@ static void pl_move_appear( PLAYER_WORK *pl_w )
+ 	} ;
+ 
++#ifdef MVC2_DANTE_LAB
++	dante_host_observe( pl_w ) ;
++#endif
+ 	appear_jmp[pl_w->routine_1]( pl_w ) ;
+ }
+@@ -261,4 +267,7 @@ static void pl_move_fight( PLAYER_WORK *pl_w )
+ 		if( !pl_w->hit_stop ) ultimate_routes_step( pl_w ) ;
+ 	}
++#endif
++#ifdef MVC2_DANTE_LAB
++	dante_host_observe( pl_w ) ;
+ #endif
+ 	pl_wait_com_ck( pl_w ) ;
+@@ -1553,4 +1562,7 @@ static void act_change_gattai_move( PLAYER_WORK *pl_w )
+ 	pl_w->stop_move_timer = 0 ;
+ 	pl_char_set( pl_w, Char_Stand, 0 ) ;
++#ifdef MVC2_DANTE_LAB
++	dante_host_arrive( pl_w, DANTE_TEAM_HYPER ) ;
++#endif
+ 	pl_w->pl_tbl[TBL_SP_GATTAI]( pl_w ) ;
+ 	pl_land_ef_set( pl_w ) ;
+@@ -1682,5 +1694,10 @@ static void act_change_assist_move( PLAYER_WORK *pl_w )
+ 	pl_land_ef_set( pl_w ) ;
+ 	if( vs_sys_w->team_w[pl_w->pl_no][0]->routine_1 >= PL_CAUGHT ) pl_act_set( pl_w, N_STAND ) ;
+-	else pl_w->pl_tbl[TBL_SP_ASSIST]( pl_w ) ;
++	else {
++#ifdef MVC2_DANTE_LAB
++		dante_host_arrive( pl_w, DANTE_ASSIST_1 ) ;
++#endif
++		pl_w->pl_tbl[TBL_SP_ASSIST]( pl_w ) ;
++	}
+ }
+ 
+diff --git a/src/pl_sub.c b/src/pl_sub.c
+index 040f6e4..1100135 100644
+--- a/src/pl_sub.c
++++ b/src/pl_sub.c
+@@ -4,4 +4,7 @@
+ #define PL_HYPER_START_NEW
+ #include "player.h"
++#ifdef MVC2_DANTE_LAB
++#include "dante_host.h"
++#endif
+ #include "pl_char.h"
+ #include "pl_color.h"
+@@ -198,4 +201,7 @@ void pl_init( void )
+ 			pl_char_set( pl_w, Char_Stand, 0 ) ;
+ 			pl_w->pl_tbl = ( void ( ** )( PLAYER_WORK *pl_w ) )&pl_tbl_buff[pl_w->work_no] ;
++#ifdef MVC2_DANTE_LAB
++			dante_host_reset( pl_w->work_no ) ;
++#endif
+ 			pl_work_set( pl_w ) ;
+ 			pl_w->target_w = vs_sys_w->team_w[i][0] ;
+@@ -219,4 +225,7 @@ void pl_restart( void )
+ static void pl_restart_set( PLAYER_WORK *pl_w )
+ {
++#ifdef MVC2_DANTE_LAB
++	dante_host_reset( pl_w->work_no ) ;
++#endif
+ #if defined(HOST_PORT) && defined(TARGET_DC)
+ 	if( !team_has_slot( pl_w->pl_no, pl_w->work_no / 2 ) ){
