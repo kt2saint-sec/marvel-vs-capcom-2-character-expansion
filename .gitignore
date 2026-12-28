@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.bin
+*.BIN
+*.gdi
+*.cue
+*.chd
+*.iso
+*.state
+*.log
+*.zip
+.env*
+.DS_Store

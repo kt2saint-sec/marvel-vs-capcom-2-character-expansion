@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d1f">
+<title>Marvel vs. Capcom 2 Character Expansion · Flycast R21</title>
+<meta name="description" content="Watch Zero and eight more guest fighters in three Dreamcast teams. Explore their supers and get the R21 mod tools for Flycast.">
+<meta property="og:image" content="https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/media/zero.jpg">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/lato-black-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="lineup.js" defer></script>
+<script src="player.js" defer></script>
+</head>
+<body>
+<header>
+  <nav class="wrap" aria-label="Main">
+    <a class="brand" href="#watch"><img src="mark.svg" width="43" height="31" alt="">MVC2 <span>R21</span></a>
+    <a href="#roster">Fighters</a>
+    <a href="#build">Get the mod</a>
+    <a class="repo" href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main>
+ <section id="watch" class="arena">
+  <div class="wrap grid">
+   <div class="intro">
+    <p class="kicker">Marvel vs. Capcom 2</p>
+    <h1>Character<br><em>Expansion</em></h1>
+    <p class="lead">Nine guest fighters in three teams. Watch Zero open with a 29-hit Rekkoha against Terry.</p>
+   </div>
+   <div class="pick">
+    <p class="eyebrow">Select a team</p>
+    <div id="teams"></div>
+   </div>
+   <div id="screen">
+    <div class="frame">
+     <video id="player" muted playsinline preload="none" controls poster="media/zero.jpg" aria-label="Flycast gameplay, no audio"></video>
+     <button id="start" hidden aria-label="Play Team Zero"><span></span></button>
+    </div>
+    <div class="now">
+     <div aria-live="polite"><span id="name">Zero</span><span id="move">Rekkoha</span></div>
+     <button id="prev" aria-label="Previous clip">←</button>
+     <button id="next" aria-label="Next clip">→</button>
+    </div>
+    <div class="meta"><span>Flycast · 60 fps</span><span id="counter">01 / 09</span></div>
+   </div>
+  </div>
+ </section>
+ <section class="wrap block" id="roster">
+  <p class="kicker">Fighter select</p>
+  <h2>Jump to a super</h2>
+  <p class="detail">Choose a clip to play it above. Inputs assume you’re facing right. The recordings are silent and contain flashing effects.</p>
+  <a class="textlink reel" href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/r21/Flycast-R21.mp4">Download the full reel · 90 seconds ↓</a>
+  <div id="fighters" class="cards"></div>
+  <div id="extras" hidden><h3>Team hyper combos</h3><div class="cards"></div></div>
+  <noscript>Use the <a href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/tree/main/media">video directory</a> to play individual clips.</noscript>
+ </section>
+ <section id="build">
+  <div class="wrap instructions">
+   <div>
+    <p class="kicker">Dreamcast · R21</p>
+    <h2>Build it locally</h2>
+    <p>Already have the R16 expansion? The offline Python upgrader creates a separate R21 folder and checks all five output files.</p>
+    <a class="cta" href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/tag/r21">Get the R21 tools <span>↗</span></a>
+   </div>
+   <div>
+    <h3>What you need</h3>
+    <p>Use Python 3.11 or newer and your existing R16 mod files. The full builder also supports the original Zero v10 project with its local donor files.</p>
+    <p>A retail disc alone is insufficient. Game images, character assets and the emulator are excluded. Start the new GDI in Flycast with a fresh boot.</p>
+    <a class="textlink" href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion#installation">Installation and checksums ↗</a>
+   </div>
+  </div>
+ </section>
+</main>
+<footer class="wrap"><span>Independent fan project · Work in progress</span><a href="#watch">Back to player ↑</a></footer>
+</body>
+</html>

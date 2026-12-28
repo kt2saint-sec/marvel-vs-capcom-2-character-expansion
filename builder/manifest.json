@@ -1,0 +1,128 @@
+{
+  "version": 21,
+  "inputs": {
+    "tools/terry_snapback.py": "c4190b4cb683a9465722659d1ddbc1d7ffece25a89ae45e027c4d40f533d2649",
+    "tools/terry_adapter.py": "219f8e9c36682210c7409b814061b3326cb9950f962f9eff5f45e6663fb5dc12",
+    "tools/rock_adapter.py": "f14cdb0c2a0e03f5f0b1a358d746649fc700f2aa12af68b1e0d1ec76b4c2fea5",
+    "tools/terry_render.py": "9867f7347045685040ddb089bc404ec67cf8827da0663c1b3c243313b7d62e63",
+    "tools/cvs2_character.py": "8d0c76a7c9e8d0faf06f6da0ab5da3f8d8ea8adfce7ff420464b7750c624bdcf",
+    "tools/haohmaru.py": "6a9a08a74ca474dfad11d463845a0c4f127535797b9e9100f7c6695babc1893d",
+    "tools/ultra_rugal.py": "fc28b57fd58f8967abfd5e7adf9683a72dd192de29a46cb14ff1b4f4a2a71130",
+    "tools/iso_relocate.py": "07acac7af3910e24659656c5e0867eaaa29642c5b7d8aa53c51c9aac17f3b4cf",
+    "tools/build_five_fighters.py": "d7faa4d469c40d78003337291a49dde5e0defac16a30f9e14b388e2936733cf4",
+    "third_party/mvc2-skin-studio/tools/gfx1_lzss.py": "b6d249716d6d75a50829a982d0e1b97593d512d1cebea34d1227d5280203372a",
+    "manifests/dreamcast-verification.json": "775483dc79b26b87d8231edf6429a62a78005bbf94a18204193813da5bdf45b1",
+    "local/characters/terry-cvs2/extracted-v1/source/PL12_TBL.BIN": "99f693cdf3592e19b4d1cda1f0d2318e44fb4ff4ec9152160aed6fce194c56f1",
+    "local/characters/kyo-cvs2/extracted-v1/source/PL10_TBL.BIN": "be9afd968f527983ccc9ec96695f48d71d7539b34752b776760f094cf42618a0",
+    "local/characters/iori-cvs2/extracted-v1/source/PL11_TBL.BIN": "f837909e2a044dfab48267b3b0051d32238a0ab55afe88e9c0499788162313f7",
+    "local/characters/rock-cvs2/extracted-v1/source/PL29_TBL.BIN": "29ea1f266db147432ad645ce87ef459a50fe97d4a98fee30bd468bccd9c31397",
+    "local/characters/geese-cvs2/extracted-v1/source/PL16_TBL.BIN": "38db0267575f7fdfa4eaa5137f2432f53cadfa57e1b54c4a7a94efd2f1ed2329",
+    "local/characters/joe-cvs2/extracted-v1/source/PL22_TBL.BIN": "42e5825030436f63ebeab307904750e93be3f4ddc1d116d98cbf4b9042da77ae",
+    "local/characters/haohmaru-cvs2/source-v1/PL2B_TBL.BIN": "2919b55362135df502536961c60cdfb19b8f4bf716957aff02340bbecb12fffc",
+    "local/characters/ultra-rugal-cvs2/source-v1/PL2E_TBL.BIN": "a7e265ba348d2d639843fe6001803592b71fb0533882e9a9667e2f77243a7a64"
+  },
+  "scripts": {
+    "rebuild_v10r6.py": "06a4ddd77908af4d7e2237ce23687d7c117b554339089e12343ddd6d2b0f80d2",
+    "repair_cosmetics.py": "1596294832cb766d999b6315663f629b4419ef0aa34f11b0a7e16dd4df6a9ae4",
+    "repair_genmu8.py": "9c23a37b51788186d33ccce576e4f1e271d1a89fca236c8ee8d49d0922c80ab3",
+    "repair_snap8.py": "5d61ec771ea8f5282a5975d0a064099eb2ee1c5d4242cd72f1126b601869516f",
+    "repair_snap10.py": "93edd1f11c5ea5693a3757538fcfd5d49e9ffefc690511b3e118bfad5ecd1d03",
+    "repair_gamma9.py": "e758becaa1f1f139647cd30c469148c46082e1cdf1ff7a285b1b9f85ed401a34",
+    "repair_link11.py": "3a9428218436c26a3202581235004401378276d13ad96ec1292bb29a7855907f",
+    "read_present.py": "0643ffd23aa0521c318377a0a1498eb99c119bf0ee94d1354c23470363332689",
+    "presentation_art.py": "bf0adba3a11460c2cf474209c64f32d69ddd3a0d02dd8ae34adc066d0aa38175",
+    "presentation.py": "3ac1ebcfa05cd281bb8fd0876641836640acc472d4db284723597e4e609fce9f",
+    "repair_taunts12.py": "40e16ce2f2908b14f676b480e8c85788ef918602324b09303458615ac3287724",
+    "repair_screw13.py": "5ad9ae397c0eca7d04733933ee4d7db18128d6844d546023ac53223780d2698f",
+    "repair_wave_cancel14.py": "0a91f1d79a394e6eae6aae0907ff160bd5f4a8d06d055288d012a9abfa6b9295",
+    "repair_rave15.py": "5a0af7edad032ecfaf513642cd6e68e3e6724a1e8d3461eee894ed5ae9f19981",
+    "repair_rekka16.py": "85f945a4056da77e97c072a923a0ae23f385f05a579280434f1bc36f50886246",
+    "repair_throw17.py": "33d54cf00e6a4bff4b817578f5424c340a15f493d2d6bfd3de932216448e8c76",
+    "repair_air17.py": "4a9e4aba92805a29bcb32dea54f634b6b661b0233e9adbf5d6676b702e8bdd39",
+    "repair_blue18.py": "d81dfd6ed93cfd274ab5b80cd758627dcfb72e0c815f87919f38837113ea6002",
+    "zero_controls18.py": "f97bc79573e661225d6a03e3eeb3abd114f9042b739e4373163b1f571a43d079",
+    "repair_jump19.py": "afb9e59ae1743d58053fe3bc7720828200d65100b11a5bc674d27b9f0ab1d401",
+    "repair_storm19.py": "97d81e41c4296d5a5e8333ade2950057e63557736e6bc57fa52d29d80bfc3534",
+    "alternate_palettes20.py": "20bbcbc078c9185436a6c2fc05d0641893ac8dde1dcff75f821395c5f3116af7",
+    "guest_colors21.py": "04e656682d2860b0029fd052b315e50b0494e70b74ebe90cbca0ae05292f9b28",
+    "repair_power.py": "60aaf39933b4dda1c42c9c4e87d2b0e1b4007a784b1e949924cae8591ea2e7fb",
+    "repair_ya.py": "6b19a8b601edd388ce2feb9aa2e7bcfa2fca3b6a93e96c38069937bc9ce224ec",
+    "repair_roster7.py": "20fc7c2e15704a724be5010917cb9123d4568268ac5d5ab1e8d074dc9957a887",
+    "repair_roster8.py": "a130faf4f28846e12d30229c6825748a24366dbe8e98d2e11c46e1d2206a3d38",
+    "repair_roster9.py": "f8a471d3a6882504837ccdb6b815c17b0ced098561032668d95727feacbd7c21",
+    "repair_roster10.py": "c87a97e9a76557d0ed1d65164a9c54a8d7980c9a6e0adf0d251f19a9e7d9b4eb",
+    "repair_roster11.py": "e9f0fffc73cccdef1d1f00a75163ab94c6f76463955fde049efe4065ea61a36f",
+    "repair_roster12.py": "db4f89ac5bd16599a112f5cceb187acbbe6b40b6a155bde3cb5d3dc39d1dd1d1",
+    "repair_roster13.py": "4291338cb69283ffa8bef5c59bffa37b9a9d412d0bbe4fba27ad273bd0d1abb8",
+    "repair_roster14.py": "b9e7f2bbe7332815c707c786ea89d032ab97a4e42d61c63c2742c74977eaa42c",
+    "repair_roster15.py": "cc2d99a543279929b203f35a898b59093e3e0d923bfe0ebf72342b19db2eeeb5",
+    "repair_roster16.py": "5e20c8bc1f0d6ccc7b115707fbc6e035610c70106cead095eeac38dab95b642f",
+    "repair_roster17.py": "94970a1692b5a23ef232a2e30b11a0f363b7e493c0f3eed1a961d813ce73ab9b",
+    "repair_roster18.py": "d55f0160972c5a6388eaab247658610829b55ca0121544118425d7565bbb222d",
+    "repair_roster19.py": "ff951e87229ccdba7d0661a1bf18b624b5ee5f754f7db4f3b08a2b6e120d3057",
+    "repair_roster20.py": "087802e30e2236f70d81de7169c6c1db8549cf37a9348e19f29ad2d1a7fd2c8c",
+    "repair_roster21.py": "1c0e4a91e26b8b49b7d9cd4d7dd6bb673deb7a18d3668bbc9059f77d97ec0303"
+  },
+  "versions": {
+    "6": {
+      "track": "d2b9c131e947035a5589e4004c95d3fcc2674a462826854aa8dec563e5e8119d",
+      "report": "a70726e7a4d61b5b7596127c301f4714f5a9fc4261b99072e2c2b56a8197395c"
+    },
+    "8": {
+      "track": "f69a959a06a267fd9fcc166254b866c51eafe8507a26633127b151f1d63adad0",
+      "report": "9f223efb9104c5ae45be659edc1fe758dcd8f7984dd8e0f2fb3de0b75f0a1d68"
+    },
+    "9": {
+      "track": "bcdbf64a382400745b1eda5a62d322e72c6138b8c2d00f0c741c7584001ae8a2",
+      "report": "02e65c8cf2c4655317eb3cdde67f07ec468147444b99c802375a1cbe93cce151"
+    },
+    "10": {
+      "track": "e7fedb8b92c3134dab7427bfe9772c584c250854f2a70852129d8f57432cd91e",
+      "report": "24955c115c77de86e9b0edfde2ac1c78e2629218ef968be82589daea568a4b7b"
+    },
+    "11": {
+      "track": "836b13096427c386b36d5b3e08183b3f83d6701c8d261d914920d1b64bbd0fef",
+      "report": "3613bcc0b334e436cf86ed8cd10c30e0d6d5b427d514abcdd3ca27aa23365691"
+    },
+    "12": {
+      "track": "84b079dd5e57526e8b110786179c6cf800dadffbdbf5b02ca9091673840b2003",
+      "report": "dbaca5461761c6e61c319fa49b1e47ce1be9f7636cc2867f44d2e0c50da7cca4"
+    },
+    "13": {
+      "track": "bfbaaa0d172616510dbf5989985ff268d5066aa6a672c440c5f7902bba1a7766",
+      "report": "ab29dec39ede39da18bbcd0c2920dc0d828d1df6b0c7ead66dfbd1dbb512060c"
+    },
+    "14": {
+      "track": "ac9f6f46671e5f041214a85c0adddfc0a80b3525aebedb0fbbad737ae137fd2f",
+      "report": "c7ddcff6c99455332c9e071a8a47af69e88c8dc03bb7fc83a70de02017a2f93a"
+    },
+    "15": {
+      "track": "db1d35fdfa65168ef1bdb7ecce1954b90cb3d868d9d5da5390329d7bab305c37",
+      "report": "84a194d4d2993c1a52fd0042aa0969f933c14abf045b9224d155685f6db1aade"
+    },
+    "16": {
+      "track": "2add077cedf954c163d0a6a08cfcbea3f46e433320f632c150e8bbce750905de",
+      "report": "d2e75c2f49d54175e5dab56b9c1e7c05fd97218a88eb2c43335b9475d6b068b5"
+    },
+    "17": {
+      "track": "7fa146c38d62855294c641f879602fde3f5a5281caadd0a707c8317d079ae65d",
+      "report": "5070156c853a576c6612f2d08c7d5377fdffe5b8f3f18885cd45251345f886af"
+    },
+    "18": {
+      "track": "dde258f3e81270d49d1ebf8700b524173b09885462945c8ee752283b685e5b86",
+      "report": "0331a40ada010c3d339d0a475cd89b483702cbe520a91c9a4617ff191f43cac6"
+    },
+    "19": {
+      "track": "6baff8e2cea787053d99cd3e7e1112364ec625f4687f9e238742ce099fc653da",
+      "report": "e393bfefa2fde8cfcf6f1f87ca3b4de8a2c4013ec7fe8a7a82ee9788714cd7c5"
+    },
+    "20": {
+      "track": "fa248ec20a35f0bda58723caf7f5ea9dd69c4236e2b2dc1b7b7dae6e61cdfff6",
+      "report": "e04b0d67309162ad3b5f0353cd057cd7f73f003d6642a94f74a2d37120e5f628"
+    },
+    "21": {
+      "track": "a42f9e6e9cc08345b4fa817de923ec872e997d6d378a13152ba3d74105126008",
+      "report": "a7cdebc1f2c4c22b19bbc2075e5b08ac8f34ccf2b9ab20967f669860f46e5647"
+    }
+  }
+}
