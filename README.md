@@ -10,6 +10,8 @@ Zero opens with a 29-hit Rekkoha. Watch nine guest fighters take turns on point,
 
 **[djultra64](https://github.com/djultra64) created [Ultimate Marvel vs. Capcom 2](https://github.com/djultra64/UMVC2)**, the native PC port that makes this Linux expansion possible. Thank you for bringing the game to Windows and Linux. The port builds on the Dreamcast and NAOMI work of [gibletto and contributors](https://github.com/gibletto/mvc2-naomi-dc).
 
+**[Native Linux source and build instructions](linux/native/README.md)** · The patch covers all nine guest fighters. The [R21 importer and regression tests](tools/r21_import/USAGE.md) use separately supplied game data.
+
 Our independent fork brings the nine Dreamcast guests into Ultimate. You can [follow the bugs and retests](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues) or [report a playtest issue](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/new?template=playtest.yml).
 
 [![Linux playtest coverage for selection, tag attacks, snapbacks, supers and character-specific assists](linux/progress.svg)](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/#progress)

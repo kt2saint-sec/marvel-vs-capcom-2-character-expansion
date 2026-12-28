@@ -11,7 +11,7 @@ import tempfile
 import zlib
 from pathlib import Path
 
-from .emit import generate
+from .emit import generate, generate_commands
 from .mechanics import ROOT, inspect_fighter
 from .pack import require, sha, u32
 from .source import GUESTS, TARGETS, TRACK, Source
@@ -114,6 +114,12 @@ def replay(src, keys, out):
             (out / f"{key}.inc").read_bytes() == generate(report),
             (key, "stale C routes"),
         )
+        if key == "terry":
+            require(
+                (ROOT / "src/dc/guest_terry_commands.h").read_bytes()
+                == generate_commands(report),
+                "Terry native commands differ from R21",
+            )
         saved = json.loads((out / f"{key}.json").read_bytes())
         for field in (
             "commands",
