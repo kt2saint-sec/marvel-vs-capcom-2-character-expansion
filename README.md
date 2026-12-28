@@ -14,7 +14,9 @@ Our independent fork brings the nine Dreamcast guests into Ultimate. You can [fo
 
 [![Linux playtest coverage for selection, tag attacks, snapbacks, supers and character-specific assists](linux/progress.svg)](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/#progress)
 
-These bars track individual tests against the Dreamcast moveset. All nine fighters load. Iori and Haohmaru have both ground supers verified, and Haohmaru has his three distinct assists. Zero’s throws, launcher and supers are under review. Temporary assist attacks don’t count toward the total.
+Each bar counts a specific in-game test. In the latest local Linux build, Zero landed a five-hit launcher combo and all three assists. He can use Rekkoha, Genmu Zero and Sougenmu. [See Zero’s inputs and results](linux/zero.md).
+
+**Still in progress** · All nine guests can hit on entry. [Tag animations and knockback](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/27) still differ from the Dreamcast mod. The remaining supers, assists and individual move checks are ongoing.
 
 [View the test criteria and counts](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/#progress) · [Linux playtest footage](linux/evidence/README.md) · [Progress data](linux/progress.json)
 

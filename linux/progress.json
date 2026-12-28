@@ -1,10 +1,35 @@
 {
-  "revision": "ba3ddab",
+  "revision": "423402f",
   "milestones": [
-    ["Selectable fighters",9,9,"Each guest loaded into a Linux match."],
-    ["Tag attacks",18,18,"Both reserve slots landed a close entry attack for all nine."],
-    ["Snapbacks",18,18,"Both inputs brought in the intended opposing teammate."],
-    ["Ground supers",4,22,"Iori and Haohmaru each landed both supers in Linux."],
-    ["Character-specific assists",3,27,"Haohmaru’s three assists landed and returned. Temporary attacks don’t count."]
+    [
+      "Selectable fighters",
+      9,
+      9,
+      "Each guest loaded into a Linux match."
+    ],
+    [
+      "Tag-in contact",
+      18,
+      18,
+      "Both reserve slots made contact at close range. The entry animations and knockback still need work."
+    ],
+    [
+      "Snapbacks",
+      18,
+      18,
+      "Both inputs brought in the intended opposing teammate."
+    ],
+    [
+      "Ground supers",
+      7,
+      22,
+      "Iori and Haohmaru each landed two supers. Zero landed Rekkoha and Genmu Zero and activated Sougenmu."
+    ],
+    [
+      "Character-specific assists",
+      6,
+      27,
+      "All three assists landed and withdrew for Zero and Haohmaru. Temporary attacks are excluded."
+    ]
   ]
 }
