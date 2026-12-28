@@ -1,0 +1,138 @@
+@font-face {
+  font-family: Fight;
+  src: url(../../fonts/lato-black-italic.woff2) format('woff2');
+  font-weight: 900;
+  font-style: italic;
+  font-display: swap;
+}
+:root {
+  color-scheme: dark;
+  --ink: #090d1f;
+  --line: #314269;
+  --cyan: #6be3ff;
+  --yellow: #ffe137;
+  --muted: #c5cfeb;
+  --display: italic 900 1em/1 Fight, Arial, sans-serif;
+}
+* { box-sizing: border-box }
+body { margin: 0; background: var(--ink); color: #fafaff; font: 16px/1.55 Arial, sans-serif }
+h1,h2,h3,p,figure { margin: 0 }
+a { color: inherit; text-decoration: none; font-weight: bold }
+a:hover { color: var(--yellow) }
+a:focus-visible, video:focus-visible { outline: 3px solid var(--cyan); outline-offset: 4px }
+.wrap { width: min(1200px,90%); margin: auto }
+header { background: #070a18; border-bottom: 1px solid #273252 }
+nav,.brand,.repo,.line,.actions,figcaption,.files,.credits,.play { display: flex; align-items: center }
+nav { min-height: 74px; gap: clamp(18px,3vw,46px); font-size: 15px }
+.brand,h1,h2,h3,.play { font: var(--display); text-transform: uppercase; letter-spacing: -.035em }
+.brand { margin-right: auto; font-size: 30px; gap: 10px }
+.brand span { font: bold 13px monospace; color: var(--cyan); border-left: 1px solid var(--line); padding: 4px 0 4px 13px; letter-spacing: 1.5px }
+.repo { gap: 9px; padding: 7px 17px; border: 1px solid #535e82; border-radius: 6px }
+.repo span { font-size: 19px }
+.hero {
+  position: relative;
+  isolation: isolate;
+  border-bottom: 1px solid #506af3;
+  background: linear-gradient(112deg,#0a1031 5%,#142872 60%,#1842c6);
+}
+.hero::before,.hero::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none }
+.hero::before {
+  background: radial-gradient(circle,#8db2ff55 1.3px,transparent 1.7px) 0 0 / 7px 7px;
+  mask-image: linear-gradient(120deg,#000,transparent 27%,transparent 50%,#000);
+}
+.hero::after { background: linear-gradient(119deg,transparent 43%,#3864fe38 43% 45%,transparent 45% 48%,#294dff3d 48% 65%,transparent 65%) }
+.stage { display: grid; grid-template-columns: minmax(0,4fr) minmax(0,6fr); gap: 5%; align-items: center; padding-block: clamp(48px,6vw,90px) }
+.kicker,figcaption,.length,.moves span {
+  font: bold 13px/1.4 'Courier New', monospace;
+  color: var(--cyan);
+  text-transform: uppercase;
+  letter-spacing: 1.35px;
+}
+.kicker { display: flex; align-items: center; gap: 12px }
+.kicker::before { content: ""; width: 32px; height: 4px; transform: skew(-24deg); background: var(--cyan) }
+h1 { font-size: clamp(48px,6vw,80px); line-height: .92; margin: 22px 0; text-shadow: 0 5px #030b24; letter-spacing: -.055em }
+em { color: var(--yellow) }
+.lead,.info { color: #ced7f6; font-size: clamp(16px,1.4vw,19px) }
+.lead { max-width: 42ch }
+.actions { gap: 22px; flex-wrap: wrap; margin-top: 26px }
+.play { color: var(--ink); background: var(--yellow); padding: 15px 20px; border-radius: 4px; font-size: 18px; gap: 11px }
+.play::before,.moves a::before { content: ""; display: inline-block; border-block: .33em solid transparent; border-left: .52em solid currentColor }
+.play:hover { color: var(--ink); background: white }
+.jump,.files a,.credits a { font-size: 15px }
+.warning { font-size: 14px; color: var(--muted); margin-top: 16px }
+figure { box-shadow: 9px 10px #03051c66; background: #080d23; border: 2px solid #080d23 }
+video { width: 100%; height: auto; aspect-ratio: 16/9; display: block; object-fit: contain; background: black }
+figcaption { padding: 15px 18px; gap: 12px; flex-wrap: wrap; letter-spacing: .6px }
+figcaption span:nth-child(2) { color: var(--muted) }
+figcaption a { margin-left: auto; color: var(--yellow) }
+figcaption a:hover { color: #fff }
+#fighters { padding: 67px 0 78px }
+h2 { font-size: clamp(38px,4.7vw,62px); margin: 10px 0 15px }
+.info { max-width: 73ch; font-size: 17px }
+.roster { margin-top: 32px; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 22px }
+article { border-radius: 6px; background: #121a32; border: 1px solid #293553; display: flex; flex-direction: column; scroll-margin-top: 15px }
+article:target,article:focus-within { border-color: var(--yellow) }
+article video { border-radius: 6px 6px 0 0 }
+.body { padding: 20px 20px 15px; display: flex; flex-direction: column; flex: 1 }
+.line,.files { justify-content: space-between; gap: 8px }
+.line { flex-wrap: wrap }
+h3 { font-size: clamp(22px,2.15vw,30px) }
+.length { color: var(--muted); white-space: nowrap; letter-spacing: 0 }
+.chapters { display: grid; gap: 7px; margin: 15px 0 18px }
+.moves { display: flex; align-items: baseline; gap: 10px }
+.moves div { display: flex; flex-wrap: wrap; gap: 4px 13px }
+.moves span { color: var(--yellow); letter-spacing: .6px; font-size: 12px }
+.moves a { line-height: 1.6; font-size: 15px; white-space: nowrap }
+.moves a::before { margin-right: 7px; color: var(--yellow) }
+.files { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); color: var(--cyan) }
+footer { background: #0e1632; border-top: 1px solid var(--line) }
+.credits { padding-block: 30px; font-size: 14px; color: var(--muted); gap: 24px; flex-wrap: wrap }
+.credits p { margin-right: auto }
+@media(max-width:1050px) {
+  .stage { gap: 4% }
+  .actions { gap: 14px }
+  .play { font-size: 16px; padding: 13px }
+  .roster { gap: 14px }
+  .body { padding: 16px 14px 12px }
+  figcaption { padding: 12px; font-size: 12px }
+}
+@media(max-width:900px) {
+  .roster { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .stage { grid-template-columns: 1fr; gap: 26px; padding-block: 38px 44px }
+  .wrap { max-width: 690px }
+  h1 { font-size: clamp(44px,10vw,68px); margin: 14px 0 18px }
+  h1 br { display: none }
+  h1 em::before { content: " " }
+  .lead { max-width: 65ch }
+  .actions { margin-top: 20px; gap: 20px }
+  .warning { margin-top: 12px }
+  #fighters { padding: 48px 0 }
+  .credits { gap: 12px }
+}
+@media(max-width:640px) {
+  nav { gap: 14px; min-height: 60px; font-size: 13px }
+  .brand { font-size: 22px; gap: 5px }
+  .brand img { width: 29px }
+  .brand span,.repo span { display: none }
+  .repo { padding: 6px 9px }
+  .roster { grid-template-columns: 1fr; gap: 22px }
+  .body { padding: 18px }
+  h3 { font-size: 26px }
+  .credits { flex-direction: column; align-items: flex-start }
+  .info { font-size: 16px }
+  .kicker { font-size: 12px; letter-spacing: 1px }
+}
+@media(max-width:470px) {
+  nav { gap: 10px; font-size: 12px }
+  .brand img { width: 20px }
+  figcaption { gap: 6px; padding: 10px; font-size: 11px; letter-spacing: .2px }
+  figcaption span:nth-child(2) { display: none }
+  .repo { padding: 5px 7px }
+  .stage { padding-top: 28px }
+  .kicker::before { width: 18px }
+}
+@media(max-width:365px) {
+  .brand img { display: none }
+  .actions { gap: 12px }
+  .jump { font-size: 14px }
+}
