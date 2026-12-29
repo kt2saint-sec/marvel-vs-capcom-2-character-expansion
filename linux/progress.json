@@ -1,5 +1,5 @@
 {
-  "revision": "Linux Playtest 2.8",
+  "revision": "Linux Playtest 2.9",
   "milestones": [
     [
       "Character select",
@@ -114,6 +114,18 @@
       6,
       6,
       "Four clean tags launched Ryu or Cable with all 12 spin poses. Two held guards prevented damage and launch."
+    ],
+    [
+      "Zero’s combo routes",
+      4,
+      4,
+      "LP → LK → HP into Rekkoha landed 35 hits on each side against late guard. A launcher into jump LP, LK, HP, HK reached seven hits against Ryu. P2 used the reverse spin."
+    ],
+    [
+      "Zero’s snapbacks and assists",
+      7,
+      7,
+      "Zero snapped both reserves in. Terry forced Zero in from both reserve slots. Each entry allowed a follow-up punch. All three of Zero’s assists hit Terry and withdrew."
     ]
   ]
 }

@@ -6,6 +6,18 @@ Close the game and extract the latest download into a new folder. Reuse your `da
 
 The download includes Dante, Vergil and Phoenix. With your own imported game data, use `./play --trio` to try those three. **Zero and the other eight original guests require the R21 expansion or its nine native fighter packs.**
 
+## Playtest 2.9 · Zero’s proportions and combos
+
+Zero’s in-match sprite is about 14% smaller. He still stands taller than Mega Man. His boots stay on the floor and his saber keeps its reach. The change also covers his shadow, dash trails, Sougenmu double and body hurtboxes.
+
+**Try the air combo**  LP → LK → ↓ + HP → jump forward → LP → LK → HP → HK. Zero stays beside the opponent through the spin. Against Ryu this landed seven hits for 64 damage.
+
+**Try the super cancel**  LP → LK → HP, then ↓ ↘ → + LP + HP on the third cut. Rekkoha kept all 35 hits for 63 damage and one bar against Ryu on both sides. Reverse the directions when facing left.
+
+The standing step requires Zero’s own hit. The air adjustment requires a rising super-jump chain against an airborne opponent. On a confirmed standing HP, Rekkoha begins winding up during its blue flash. Raw Rekkoha keeps its regular start. These changes leave the opponent’s hitstun and the other fighters’ inputs alone.
+
+[Check inputs and timing](native/PLAYTEST.md) · [Move list](zero.md)
+
 ## Playtest 2.8 · Shadow Lady and Zero
 
 - **Big Bang Laser** keeps its startup and recovery. The active hold drops from 96 to 72 source ticks. Overlapping sections pulse together every four ticks. In the same midrange test against Ryu, the standalone laser went from 64 hits for 91 damage to 11 hits for 35. The visible beam now covers the widescreen edge on the first damaging frame at long range.

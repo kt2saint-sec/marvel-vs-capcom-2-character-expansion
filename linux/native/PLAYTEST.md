@@ -1,6 +1,34 @@
-# Linux Playtest 2.8 · Shadow Lady and Zero
+# Linux Playtest 2.9 · Zero’s proportions and combos
 
-[Download](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2-8/umvc2-expansion-linux-i386.tar.gz) · [Setup and controls](distribution/README.md)
+[Download](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2-9/umvc2-expansion-linux-i386.tar.gz) · [Setup and controls](distribution/README.md)
+
+## Playtest 2.9 results
+
+Native Linux i386 · SHA-256 `80297c057ac231d3d2771e95ef16413bbea6728475bfa161c343ffdfd1ad7ade`
+
+In Ultimate Versus on stage 102, scripted controller inputs selected both teams. Matches began with five bars except for the noted meter checks. Timings below count from the first logged gameplay tick. Hit counts are the in-game combo counter. Damage excludes later attacks.
+
+| Route | Observed in this build |
+| --- | --- |
+| Standing LP → LK → HP → Rekkoha | 35 hits, 63 damage and one bar on both sides. Ryu held back from tick 76 after the first hit. The first pillar hit at 174 and the last at 221. |
+| Standing LP → LK → HP → Genmu Zero | Six hits, 75 damage and three bars. The crescent hit on tick 178 against late guard. |
+| Launch → forward super jump → LP → LK → HP → HK | Including the initial LP and LK, seven hits for 64 against Ryu. Down-forward + HP and the opposite air spin also worked on P2. |
+| Sougenmu → standing HP | One bar. The double contributed two contacts for a five-hit string worth 23. |
+| Ground Buster | Held LP for 40, 75 and 145 ticks. Releases did 8, 14 and 24 damage. |
+| Hadangeki and Ryuenjin | LP, LK and HP waves did 14, 14 and 22. The three rising attacks hit once, three times and five times for 14, 18 and 23. |
+| Team actions | Both snapbacks cost one bar each and replaced Ryu with the requested reserve. Terry snapped Zero in from either reserve slot. Zero’s LP then hit for 7. Alpha, Beta and Gamma did 23, 14 and 18 against Terry and withdrew. |
+
+**One continuous match.** Zero landed a seven-hit air string on Ryu for 64. A separate snapback at 437 did 10 and brought in Cyclops at 506. LP → LK → HP into Rekkoha against Cyclops ran from 624 to 775 for 35 hits and 63 damage. Both players ended in neutral. The snapback and Rekkoha used two bars in total.
+
+**Additional checks.** A raw Rekkoha landed 30 hits for 40. A guarded snapback did one chip without changing the defender. Forward and back ground HP, ground HK and air HK each produced one throw for 16. The camera still crops the highest Hienkyaku poses. These checks do not cover every matchup or every animation frame.
+
+**Reproduce the standing test.** Walk forward for 60 ticks. Press LP at 66, LK at 78 and HP at 90. Use down at 120, down-forward at 125 and forward with both punches at 130. To try Genmu Zero use both kicks instead. The same air chain also reached seven hits at the wall, seven hits for 64 against Terry and seven for 66 against Mega Man. The old build lost the last two HP contacts and the counter reset before Rekkoha.
+
+**Reproduce the air test.** Walk forward from tick 64 through 113. Press LP at 121, LK at 133 and down + HP at 145. Hold up-forward for ten ticks from 164. Press LP, LK, HP and HK at 174, 187, 200 and 213. Previously Zero rose out of range after hit five.
+
+**Repeat the test.** Run `python3 ports/tests/scenarios/linux_zero_links.py GAME DATA GUESTS` from the patched source with an unstripped game folder, managed game data and local expansion folder. All six trials passed. Both pads completed the air string and late-guard super cancel. Ryu blocked the full sequence from the start on both sides for zero damage.
+
+**Visual scale.** In the same idle pose at 854 × 480, the helmet-to-boot color span fell from approximately 206 to 176 pixels. Mega Man measured 148 in both frames. The ponytail is excluded. The camera can still clip high rises. See [the camera report](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/67).
 
 ## Playtest 2.8 results
 

@@ -13,7 +13,17 @@ The archive includes the three new Linux fighters. Supply your own game data and
 
 **Updating an existing install?** Close the game and extract the latest download into a new folder. Reuse your `data/` and the nine R21 pairs in `guests/`. Keep the new `extra/` folder for Dante, Vergil and Phoenix. Older copies of those three in `guests/` take priority. For a Git install, run `git pull --ff-only` on `main`, then `./play --check` inside `linux/`.
 
-### Linux Playtest 2.8 · Shadow Lady and Zero
+### Linux Playtest 2.9 · Zero’s proportions and combos
+
+Zero’s in-match sprite is about 14% smaller. He still stands taller than Mega Man. His boots stay on the floor and his saber keeps its reach. The change also covers his shadow, dash trails, Sougenmu double and body hurtboxes.
+
+**Try the air combo**  LP → LK → ↓ + HP → jump forward → LP → LK → HP → HK. Zero stays beside the opponent through the spin. Against Ryu this landed seven hits for 64 damage.
+
+**Try the super cancel**  LP → LK → HP, then ↓ ↘ → + LP + HP on the third cut. Rekkoha kept all 35 hits for 63 damage and one bar against Ryu on both sides. Reverse the directions when facing left.
+
+[Zero’s moves](linux/zero.md) · [Timing and test results](linux/native/PLAYTEST.md)
+
+### Also included from 2.8
 
 **Shadow Lady** can cancel light or heavy Miracle Drill into Big Bang Laser. The laser reaches the screen edge on the opening hit and finishes 19 frames sooner. Against Ryu, it deals 35 damage over 11 hits. Forward + HP keeps Shadow Lady’s own charge and release poses.
 

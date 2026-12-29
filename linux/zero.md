@@ -1,5 +1,17 @@
 # Zero in Ultimate on Linux
 
+## Playtest 2.9 · Zero’s proportions and combos
+
+Zero’s in-match sprite is about 14% smaller. He still stands taller than Mega Man. His boots stay on the floor and his saber keeps its reach. The change also covers his shadow, dash trails, Sougenmu double and body hurtboxes.
+
+**Try the air combo**  LP → LK → ↓ + HP → jump forward → LP → LK → HP → HK. Zero stays beside the opponent through the spin. Against Ryu this landed seven hits for 64 damage.
+
+**Try the super cancel**  LP → LK → HP, then ↓ ↘ → + LP + HP on the third cut. Rekkoha kept all 35 hits for 63 damage and one bar against Ryu on both sides. Reverse the directions when facing left.
+
+Down-forward + HP also launches. In a super jump, down + HP reverses the spin before HK. For the three-bar finish, replace both punches with both kicks in the standing combo. Genmu Zero gave six hits for 75 damage in this test.
+
+[Timing and match results](native/PLAYTEST.md) · [Download](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/latest)
+
 ## Playtest 2.3 · Dash trails and super wind-ups
 
 Read the inputs facing right. Mirror the arrows on the other side. Use one attack button for Hienkyaku. Both punches together activate Sougenmu when you have meter.
