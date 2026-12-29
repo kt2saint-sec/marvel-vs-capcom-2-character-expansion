@@ -1,6 +1,27 @@
-# Linux Playtest 2.7 · Shadow Lady
+# Linux Playtest 2.8 · Shadow Lady and Zero
 
-[Download](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2-7/umvc2-expansion-linux-i386.tar.gz) · [Setup and controls](distribution/README.md)
+[Download](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2-8/umvc2-expansion-linux-i386.tar.gz) · [Setup and controls](distribution/README.md)
+
+## Playtest 2.8 results
+
+Native Linux i386 · SHA-256 `026eadd7c0d12dff162d7103343ce9781f9b302255dec619f89b82b70dd6e7ee`
+
+These tests used scripted controller inputs in the running game. Training set positions, meter and guard behavior before each trial. Hit counts, health, reactions and recovery came from gameplay. Frame captures were reviewed separately.
+
+| Test | Observed result |
+| --- | --- |
+| Laser against Ryu on both sides | 11 hits, 35 damage, one bar and 181 frames to neutral at close, middle and long range. Held guard blocked both sides. |
+| Widescreen coverage | Checked both screen edges over 222 frames from first hit through last at middle and long range. The opening three-frame gap at long range is gone. |
+| Drill into laser | All 14 late-guard checks stayed in combo. Light Drill into laser at +25 produced 13 hits for 41 damage. Heavy at +43 gave 16 for 48. The totals include the drill. |
+| Other cancels | No cancel on whiff or empty meter. Early guard blocked the follow-up. The two kick supers can be blocked after the drill. |
+| Forward + HP | All eight charge poses and five release poses displayed on each side. Across six uses, 3,024 gameplay observations matched the previous build. |
+| Wall tags | Zero and Shadow Lady each hit once against Ryu and Cable, including mirrored second-reserve entries. Damage was 5 and 10 respectively, with all 12 spin poses. Held guard prevented damage and launch. |
+
+With Shadow Lady facing right, enter ↓ ↘ → + LP or HP, then ↓ ↘ → + LP + HP during contact. The laser costs one bar. A missed Drill cannot cancel. A blocked Drill can cancel, and the defender can keep blocking.
+
+The combined build passed 80 native tests and the 20-case roster check. The source patch includes the repeatable Training test in `ports/tests/scenarios/linux_shadow_drill.py`. Run it with Python 3 and the path to an unpacked game with the full local import.
+
+### Earlier Playtest 2.7 checks
 
 ## Shadow Lady in Ultimate Training
 
@@ -23,7 +44,7 @@ Miracle Drill’s extended hitbox begins 50 source pixels above the floor. Stand
 
 The roster sweep covered all 73 selectable opponents, both controller sides, and 13 move and strength combinations per side. It identified additional Final Mission impact animations when Storm and Magneto hovered above the floor. The local import includes those three four-frame programs.
 
-Tested executable SHA-256 `3fcc73f8361723e1d32953accaa5fee0d49b0c241e173e9048951b67a906006f`.
+Playtest 2.7 executable SHA-256 `3fcc73f8361723e1d32953accaa5fee0d49b0c241e173e9048951b67a906006f`.
 
 ## Two super combos in Ultimate Versus
 

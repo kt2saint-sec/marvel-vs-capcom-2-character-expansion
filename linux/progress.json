@@ -1,5 +1,5 @@
 {
-  "revision": "Linux Playtest 2.7",
+  "revision": "Linux Playtest 2.8",
   "milestones": [
     [
       "Character select",
@@ -102,6 +102,18 @@
       39,
       39,
       "Each audible fighter or shared command matched both mixer channels. A separate Linux audio capture confirmed stereo device output."
+    ],
+    [
+      "Drill into laser",
+      14,
+      14,
+      "Both punch strengths stayed in combo against Ryu trying to block after the first hit. Seven timings passed on each side."
+    ],
+    [
+      "Zero and Shadow Lady wall tags",
+      6,
+      6,
+      "Four clean tags launched Ryu or Cable with all 12 spin poses. Two held guards prevented damage and launch."
     ]
   ]
 }

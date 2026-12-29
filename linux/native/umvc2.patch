@@ -27266,10 +27266,10 @@ index 0000000000000000000000000000000000000000..234f91baf571fe7fea6315d476d45dac
 +}
 diff --git a/ports/port/game/arcade_world.c b/ports/port/game/arcade_world.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..ec9755d919b332bab0191da9090769a49ae380db
+index 0000000000000000000000000000000000000000..2abf7fcac1e5941c93eb8a0bda0f12aa166dfae0
 --- /dev/null
 +++ b/ports/port/game/arcade_world.c
-@@ -0,0 +1,426 @@
+@@ -0,0 +1,431 @@
 +#include "arcade_world.h"
 +#include "arcade_cpu.h"
 +#include <stdlib.h>
@@ -27509,6 +27509,11 @@ index 0000000000000000000000000000000000000000..ec9755d919b332bab0191da9090769a4
 +    if (contact)
 +        arcade_world_contact(w, ACTOR, contact);
 +    if (!w->owner_done) {
++        /* Big Bang Laser starts its beam loop with a 96-tick hold. Shorten
++           only that hold. The original code still creates every segment,
++           starts the fade and returns through the full recovery sequence. */
++        if (a[0xb0] == 0x2a && a[0xe6] == 0x20 && word(a + 8) == 6 && word(a + 0x4e) == 96)
++            store_word(a + 0x4e, 72);
 +        unsigned handler = a[0xb0] == 0x32 ? 0x6b9aa : 0x6a406;
 +        if (!run(w, handler, ACTOR))
 +            return 0;
@@ -29214,10 +29219,10 @@ index 736854d3ad05f9fe30876ddbb9d7bef2ae7fea31..40d92ce9911a87e97e7093077129b6bc
          if (r->by_slot[i] && !strcmp(r->by_slot[i]->key, def->key)) return 0;
 diff --git a/ports/port/game/native_fighter.c b/ports/port/game/native_fighter.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..19517a9f8c4e4507038a44f42db7e830a9ff93a0
+index 0000000000000000000000000000000000000000..eed860e6e7701ae9b58fd3d209ef895d0b5f9d1e
 --- /dev/null
 +++ b/ports/port/game/native_fighter.c
-@@ -0,0 +1,358 @@
+@@ -0,0 +1,389 @@
 +#include "native_banks.h"
 +#define memcpy __builtin_memcpy
 +#include <math.h>
@@ -29379,6 +29384,15 @@ index 0000000000000000000000000000000000000000..19517a9f8c4e4507038a44f42db7e830
 +        if (!s->contact || child->last_attack!=s->attack) w->hit_flag=0;
 +        child->last_attack=s->attack;
 +        w->cg_atck_flag=(child->row.atck_box || child->row.atck_box2>0) ? CG_ATCK_ON : 0;
++        /* The beam consists of overlapping tiles. Keep all tiles visible,
++           but let them attack together on a single four-tick pulse. */
++        if (m->move==0x20 && s->object_class==0x14c) {
++            /* Keep the muzzle's own box, but use the same damage and
++               recoil as the adjoining beam so it does not launch early. */
++            if (w->atck_no==0x2a) w->atck_no=0x2b;
++            w->hit_flag=0;
++            if (m->ticks & 3) w->cg_atck_flag=0;
++        }
 +        if (w->cg_atck_flag) hit_work_set(w);
 +    }
 +}
@@ -29560,6 +29574,7 @@ index 0000000000000000000000000000000000000000..19517a9f8c4e4507038a44f42db7e830
 +        MoveWorld *m=&worlds[i];
 +        if (!m->cpu || m->owner!=p) continue;
 +        float x=source_x(m,p), y=source_y(m,p);
++        unsigned last_strip=0;
 +        for (unsigned j=0;j<m->count;j++) {
 +            const ArcadeSubject *s=&m->subjects[j];
 +            if ((!m->body && !j) || !s->frame) continue;
@@ -29572,16 +29587,37 @@ index 0000000000000000000000000000000000000000..19517a9f8c4e4507038a44f42db7e830
 +            if (drawn<0 && s->layout)
 +                host_native_draw_miss(s->frame,s->layout,s->tile_bank,s->group,s->slot);
 +            if (!j) body=drawn;
++            if (drawn>0 && m->move==0x20 && s->object_class==0x14c &&
++                s->object_type==2 && (!last_strip ||
++                fabsf(s->x-x)>fabsf(m->subjects[last_strip].x-x))) last_strip=j;
++        }
++        /* The first pulse spawns six strips, then one more per tick.
++           At wide zoom the hit can precede the last few strips. Continue
++           the outermost submitted tile to the edge without extra hits. */
++        if (last_strip && p->disp_zm_x>0) {
++            const ArcadeSubject *s=&m->subjects[last_strip];
++            int dir=s->x>x ? 1 : -1;
++            float edge=(dir>0 ? RD_WIDTH : 0)-RD_X0;
++            float dx=s->x-x;
++            for (unsigned k=1;k<SUBJECT_LIMIT;k++) {
++                float offset=dx+dir*32.0f*k;
++                float at=origin_x+offset*p->disp_zm_x;
++                if ((at-edge)*dir>=32.0f*p->disp_zm_x) break;
++                native_clip_draw_banked(s->frame,(unsigned)Sys->game_timer0,s->tile_bank,
++                    (int)(6+i*SUBJECT_LIMIT+last_strip),at,origin_y+(s->y-y)*p->disp_zm_y,
++                    p->disp_z+0.01f,p->disp_zm_x,p->disp_zm_y,s->facing_right,p->alpha,
++                    arcade_world_palette(m->cpu));
++            }
 +        }
 +    }
 +    return body;
 +}
 diff --git a/ports/port/game/native_neutral.c b/ports/port/game/native_neutral.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..560c1f57a3cbc5072f76ebf12620b6913143caa3
+index 0000000000000000000000000000000000000000..07516f94b36751ab7000e4d2d5666cc76cb04ead
 --- /dev/null
 +++ b/ports/port/game/native_neutral.c
-@@ -0,0 +1,48 @@
+@@ -0,0 +1,51 @@
 +#include "player.h"
 +#include "native_clip.h"
 +#include "native_banks.h"
@@ -29592,6 +29628,9 @@ index 0000000000000000000000000000000000000000..560c1f57a3cbc5072f76ebf12620b691
 +static int native_selector(unsigned group, unsigned *slot) {
 +    static const unsigned neutral_size[] = {10, 16, 5, 3};
 +    if (group <= Char_Crouch && *slot < neutral_size[group]) return (int)group;
++    /* Forward HP uses the host charge loop and release. Both streams match
++     * the original holds and collision rows, one group later in MVC1. */
++    if (group == Char_Special && (*slot == 21 || *slot == 24)) return (int)group + 1;
 +    if (group < Char_Stand_P || group > Char_Jump_K) return -1;
 +    if (group == Char_Jump_K && *slot == 2) *slot = 5;
 +    else if (*slot > 2) return -1;
@@ -34419,10 +34458,10 @@ index 0000000000000000000000000000000000000000..8400a3ce5c7343f04de42fb14d723c93
 +}
 diff --git a/ports/port/sdl/guest_zero_data.h b/ports/port/sdl/guest_zero_data.h
 new file mode 100644
-index 0000000000000000000000000000000000000000..2b7c58315dbc2be0c61c2be60952e34fc318f665
+index 0000000000000000000000000000000000000000..1b9df2965cc9e7e53fed979a08f3f82aa90a1241
 --- /dev/null
 +++ b/ports/port/sdl/guest_zero_data.h
-@@ -0,0 +1,147 @@
+@@ -0,0 +1,168 @@
 +#ifndef GUEST_ZERO_DATA_H
 +#define GUEST_ZERO_DATA_H
 +
@@ -34454,6 +34493,27 @@ index 0000000000000000000000000000000000000000..2b7c58315dbc2be0c61c2be60952e34f
 +    uint8_t *s = anim + LAUNCH, *arc = anim + MEDIUM + 3 * FRAME;
 +    if (arc[4] != 9 || arc[18] != 12 || s[0] != ATTACK ||
 +        s[2 * FRAME + 4] != 56 || s[7 * FRAME + 3] != 0x80) return 0;
++
++    /* Zero's tag (22/0) reused the saber flip. Its last active pose
++       hit behind him just as he reached a cornered opponent. Use the
++       air kick (7/6) and its matching boxes, holding the extended boot
++       through contact. Preserve tag timing, damage and landing flags. */
++    enum { AIR_KICK = 0x2fec, TAG = 0x4a8c };
++    uint32_t kick, tag_table, tag;
++    if (sections[1] - sections[0] < TAG + 9 * FRAME) return 0;
++    memcpy(&kick, anim + TABLE + 6 * 4, 4);
++    memcpy(&tag_table, anim + 0x100 + 22 * 4, 4);
++    if (kick != AIR_KICK || tag_table != 0x4a84) return 0;
++    memcpy(&tag, anim + tag_table, 4);
++    if (tag != TAG || anim[TAG + 4 * FRAME + 18] != 61 ||
++        anim[AIR_KICK + 3 * FRAME + 18] != 47) return 0;
++    static const uint8_t kick_cell[] = {0, 1, 2, 3, 3, 5, 6, 6, 7};
++    for (size_t i = 0; i < sizeof kick_cell; ++i) {
++        uint8_t *dst = anim + TAG + i * FRAME;
++        const uint8_t *src = anim + AIR_KICK + kick_cell[i] * FRAME;
++        memcpy(dst + 4, src + 4, 4);
++        memcpy(dst + 18, src + 18, 2);
++    }
 +
 +    /* Alpha's first grounded hit (25/0, tick 5) uses a dedicated
 +       rectangle. Negative local X is forward on both sides. */
@@ -36661,6 +36721,106 @@ index 0000000000000000000000000000000000000000..8936d4777900b53a4f2abb9488fdb041
 +
 +if __name__ == '__main__':
 +    main()
+diff --git a/ports/tests/scenarios/linux_shadow_drill.py b/ports/tests/scenarios/linux_shadow_drill.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..144c40363dfe3d793543c35689fd3b06681cc653
+--- /dev/null
++++ b/ports/tests/scenarios/linux_shadow_drill.py
+@@ -0,0 +1,94 @@
++"""Check Miracle Drill cancels via both pads in native Training.
++
++Run with the unpacked native release as the sole argument. Training presets
++are limited to physical controller mode, starting positions and the meter.
++"""
++
++from argparse import ArgumentParser
++from pathlib import Path
++from tempfile import TemporaryDirectory
++
++from linux_shadow_lifecycle import MOVES, Trial, motion, pulse
++
++
++def test_drill(build, folder):
++    tr = Trial(build, folder, teams=([75, 27, 19], [0, 75, 23]))
++    checks = []
++    for direction in (1, -1):
++        forward = "right" if direction == 1 else "left"
++        for case, delay in (
++            ("light", 25),
++            ("heavy", 43),
++            ("late", 56),
++            ("guard", 25),
++            ("empty", 25),
++            ("whiff", 25),
++            ("volley", 31),
++            ("heavy-volley", 31),
++        ):
++            t = tr.first + 120 + len(checks) * 370
++            tr.write("training_work", 4, 1, 2, t - 94)
++            tr.write("training_work", 15, 1, 0, t - 94)
++            tr.write("vs_sys_work", 0x5A, 1, 5, t - 72)
++            if case == "empty":
++                tr.write("vs_sys_work", 0x5A, 1, 0, t - 67)
++            gap = 570 if case == "whiff" else 75
++            for actor, x in enumerate((-gap / 2, gap / 2)):
++                # Allow the Training camera to follow the pair between sides.
++                for prior in (90, 82, 74, 66, 61):
++                    tr.fighter(actor, 0x34, 4, f"f{direction * x}", t - prior)
++            if case == "whiff":
++                for offset in range(-10, 31, 5):
++                    pulse(tr.events, t + offset, "up " + forward, 1)
++            elif case != "heavy-volley":
++                # Back held after the first clean hit exposes even a one-tick gap.
++                for offset in range(-34 if case == "guard" else 15, 251, 5):
++                    pulse(tr.events, t + offset, forward, 1)
++            follow = "galaxy" if case.endswith("volley") else "laser"
++            for move, start in (("drill", t), (follow, t + delay)):
++                for offset, keys in motion(move, case.startswith("heavy")):
++                    pulse(tr.events, start + offset, keys.replace("right", forward))
++            tr.mark(t, (20, delay + 42, delay + 104, 260))
++            checks.append((direction, case, delay, t, follow))
++
++    states, _ = tr.run()
++    for direction, case, delay, t, follow in checks:
++        opening, flash, contact, end = (
++            states[t + off] for off in (20, delay + 42, delay + 104, 260)
++        )
++        label = (direction, case)
++        assert any(w[0] == MOVES["drill"] for w in opening["worlds"]), label
++        us, them = opening["team"][:2]
++        assert us["style"] == 1 and them["id"] == 0, label
++        assert (them["x"] - us["x"]) * direction > 0, label
++        assert end["team"][0]["act"] == 0, label
++        target = contact["team"][1]
++        if case in ("whiff", "empty"):
++            assert all(w[0] != MOVES[follow] for w in flash["worlds"]), label
++            assert flash["meter"][0] == (0 if case == "empty" else 5), label
++            if case == "whiff":
++                assert them["hp"] == target["hp"] == 144, label
++            else:
++                assert them["act"] == 32, label
++        else:
++            assert any(w[0] == MOVES[follow] for w in flash["worlds"]), label
++            assert flash["meter"][0] == end["meter"][0] == 4, label
++            if case == "guard":
++                assert them["act"] == target["act"] == 18, label
++            elif case == "volley":
++                # Missiles have a longer startup. Holding back after Drill works.
++                assert them["act"] == 32 and target["act"] == 18, label
++            elif case == "heavy-volley":
++                assert them["act"] == 32 and target["act"] == 32, label
++            elif follow == "laser":
++                assert them["act"] == target["act"] == 32, label
++                assert target["hp"] < flash["team"][1]["hp"], label
++        print(direction, case, "passed")
++
++
++if __name__ == "__main__":
++    parser = ArgumentParser()
++    parser.add_argument("build", type=Path)
++    args = parser.parse_args()
++    with TemporaryDirectory() as root:
++        test_drill(args.build.resolve(), Path(root) / "drill")
 diff --git a/ports/tests/scenarios/linux_shadow_install.py b/ports/tests/scenarios/linux_shadow_install.py
 new file mode 100644
 index 0000000000000000000000000000000000000000..2eeaf4893fe463eeccc0ec39737e3e748a20e9ad
@@ -38015,10 +38175,10 @@ index cf62d711d8f40213a8eaa8baad90cb31026fb1f0..c46e0b35e84f4aa504f71bf7446344e6
          for actor in actors(148):
 diff --git a/ports/tests/test_arcade_world.c b/ports/tests/test_arcade_world.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..e28b63754bb9b2ec2ccf645ddfaf682e127ac071
+index 0000000000000000000000000000000000000000..0da51733d2c10c7201f6b0908b0dd3494f6fa9fb
 --- /dev/null
 +++ b/ports/tests/test_arcade_world.c
-@@ -0,0 +1,180 @@
+@@ -0,0 +1,191 @@
 +#include "arcade_world.h"
 +#include <stdio.h>
 +#include <stdlib.h>
@@ -38151,6 +38311,17 @@ index 0000000000000000000000000000000000000000..e28b63754bb9b2ec2ccf645ddfaf682e
 +                if (displacement >= 159 && displacement < 159 + 32 * 16 && work[j].attack)
 +                    positions[right] |= 1u << ((displacement - 159) / 32);
 +            }
++        }
++        /* Startup and a 72-tick beam hold end before the fade. */
++        for (int tick = 87; state == 1 && tick < 112; ++tick)
++            state = arcade_world_tick(world, target_x, 0, 0);
++        if (!arcade_world_hyper_active(world) ||
++            arcade_world_tick(world, target_x, 0, 0) != 1 ||
++            arcade_world_hyper_active(world)) {
++            fprintf(stderr, "unexpected laser hold at camera half-width %d, facing %d\n",
++                    half_width, right);
++            arcade_world_destroy(world);
++            return 0;
 +        }
 +        arcade_world_destroy(world);
 +    }
@@ -55497,7 +55668,7 @@ index 040f6e4332a28a77a50cb1f4068692b6b4faa3ee..4eaba70a2b903d1aa29e57c8a4750485
  	pl_w->col_flag = -1 ;
  	pl_w->col_no = col_no_tbl[pl_w->work_no] ;
 diff --git a/src/s_pl1b.c b/src/s_pl1b.c
-index bee13c0f3c5354d8b2a8c57af165643eb56fe21b..18f92b205e918ddfd959b61e547812e5b4da2dc1 100644
+index bee13c0f3c5354d8b2a8c57af165643eb56fe21b..c7d4d83b00c5a9424b2712e46296f77ac185c545 100644
 --- a/src/s_pl1b.c
 +++ b/src/s_pl1b.c
 @@ -10,6 +10,9 @@
@@ -55510,7 +55681,7 @@ index bee13c0f3c5354d8b2a8c57af165643eb56fe21b..18f92b205e918ddfd959b61e547812e5
  
  /* speeds for a jump */
  typedef struct JUMP_SPD {
-@@ -115,6 +118,63 @@ void pl1b_tbl_set( PLAYER_WORK *pl_w )
+@@ -115,6 +118,85 @@ void pl1b_tbl_set( PLAYER_WORK *pl_w )
  /****************************************************************/
  /*			Commands											*/
  /****************************************************************/
@@ -55526,6 +55697,17 @@ index bee13c0f3c5354d8b2a8c57af165643eb56fe21b..18f92b205e918ddfd959b61e547812e5
 +static int alt_start( PLAYER_WORK *p, COM_WORK *command, int move, int cost )
 +{
 +	if( *p->gauge_level < cost ) return 0 ;
++#ifdef MVC2_NATIVE_FIGHTER
++	/* Keep the Drill victim in their existing grounded hit reaction through
++	   the beam's startup. A blocked Drill still leaves a gap. */
++	if( move == pl1b_sp_burst && p->act_st == N_SPECIAL &&
++	    p->pl_sp_type == pl1b_sp_rush && p->cancel_timer > 0 && native_fighter_available() ){
++		PLAYER_WORK *e = p->target_w ;
++		if( e && e->act_st == N_DAMAGE && !e->dm_no && e->dm_hit_w == p &&
++		    ( e->dm_atck_no == 40 || e->dm_atck_no == 41 ) &&
++		    e->vital_new > 0 && e->cg_ctr > 0 && e->cg_ctr < 22 ) e->cg_ctr = 22 ;
++	}
++#endif
 +	com_sw_set( p, command ) ;
 +	p->routine_1 = PL_NORM ;
 +	p->routine_2 = p->routine_3 = 0 ;
@@ -55561,6 +55743,17 @@ index bee13c0f3c5354d8b2a8c57af165643eb56fe21b..18f92b205e918ddfd959b61e547812e5
 +{
 +	PL1B_LOCAL_W *lw = ( PL1B_LOCAL_W * )p->tlocal ;
 +
++#ifdef MVC2_NATIVE_FIGHTER
++	/* The imported body otherwise marks every tick uncancellable. Open
++	   the existing hyper reader on Drill contact (including block), even
++	   when the motion finishes in hit stop. The host counts unfrozen ticks. */
++	if( p->act_st == N_SPECIAL && p->pl_sp_type == pl1b_sp_rush &&
++	    p->routine_2 && native_fighter_available() ){
++		if( ( p->hit_flag & ( HR_HIT | HR_KIND_MASK | HR_ARMOR ) ) == HR_HIT )
++			p->cancel_timer = 6 ;
++		if( p->cancel_timer > 0 ) p->cg_atck_flag &= ~CG_ATCK_NG ;
++	}
++#endif
 +	if( alt_charge_ck( p ) ) return 1 ;
 +	if( com_nml_ck( p, com_senretsu, &p->com_w4 ) && alt_start( p, &p->com_w4, pl1b_sp_volley, 1 ) ) return 1 ;
 +	if( com_nml_ck( p, com_kikoushou, &p->com_w3 ) && alt_start( p, &p->com_w3, pl1b_sp_burst, 1 ) ) return 1 ;
@@ -55574,7 +55767,7 @@ index bee13c0f3c5354d8b2a8c57af165643eb56fe21b..18f92b205e918ddfd959b61e547812e5
  void pl1b_com_ck( PLAYER_WORK *pl_w )
  {
  	if( pl_v_combi_ck( pl_w ) ) return ;
-@@ -122,11 +182,22 @@ void pl1b_com_ck( PLAYER_WORK *pl_w )
+@@ -122,11 +204,22 @@ void pl1b_com_ck( PLAYER_WORK *pl_w )
  	if( pl_change_ck( pl_w ) ) return ;
  	if( pl_vcounter_ck( pl_w ) ) return ;
  	if( hyakuretsu_ck( pl_w ) ) return ;
@@ -55602,7 +55795,7 @@ index bee13c0f3c5354d8b2a8c57af165643eb56fe21b..18f92b205e918ddfd959b61e547812e5
  	if( senen_ck( pl_w ) ) return ;
  	if( snapback_ck( pl_w ) ) return ;
  	if( chouhatsu_ck( pl_w ) ) return ;
-@@ -261,6 +332,13 @@ static int chouhatsu_ck( PLAYER_WORK *pl_w )
+@@ -261,6 +354,13 @@ static int chouhatsu_ck( PLAYER_WORK *pl_w )
  /****************************************************************/
  int pl1b_delay_ck( PLAYER_WORK *pl_w )
  {
@@ -55616,7 +55809,7 @@ index bee13c0f3c5354d8b2a8c57af165643eb56fe21b..18f92b205e918ddfd959b61e547812e5
  	if( hazan_delay_ck( pl_w ) || senretsu_delay_ck( pl_w ) || kikoushou_delay_ck( pl_w ) ) return 1 ;
  	return 0 ;
  }
-@@ -295,6 +373,9 @@ static int kikoushou_delay_ck( PLAYER_WORK *pl_w )
+@@ -295,6 +395,9 @@ static int kikoushou_delay_ck( PLAYER_WORK *pl_w )
  /****************************************************************/
  void pl1b_main( PLAYER_WORK *pl_w )
  {
@@ -55626,7 +55819,7 @@ index bee13c0f3c5354d8b2a8c57af165643eb56fe21b..18f92b205e918ddfd959b61e547812e5
  }
  
  static void nml_atck( PLAYER_WORK *pl_w );
-@@ -1178,6 +1259,27 @@ void	pl1b_sp_atck( PLAYER_WORK *pl_w )
+@@ -1178,6 +1281,27 @@ void	pl1b_sp_atck( PLAYER_WORK *pl_w )
  		sp_snapback,					/* 0f Snap Back */
  	} ;
  
@@ -55654,7 +55847,7 @@ index bee13c0f3c5354d8b2a8c57af165643eb56fe21b..18f92b205e918ddfd959b61e547812e5
  	pl_sp_tbl[ pl_w->pl_sp_type ]( pl_w ) ;
  }
  
-@@ -1225,6 +1327,15 @@ static void kikou_move( PLAYER_WORK *pl_w )
+@@ -1225,6 +1349,15 @@ static void kikou_move( PLAYER_WORK *pl_w )
  	}
  	if( HI_BYTE( pl_w->cg_rival ) & 1 ){
  		HI_BYTE( pl_w->cg_rival ) = 0 ;
@@ -55670,7 +55863,7 @@ index bee13c0f3c5354d8b2a8c57af165643eb56fe21b..18f92b205e918ddfd959b61e547812e5
  		shl1b_00_set( pl_w, 0, 0 ) ;
  	}
  }
-@@ -1492,6 +1603,12 @@ static void kikoushou_shot( PLAYER_WORK *pl_w, PL1B_LOCAL_W *lw )
+@@ -1492,6 +1625,12 @@ static void kikoushou_shot( PLAYER_WORK *pl_w, PL1B_LOCAL_W *lw )
  		pl_char_set( pl_w, Char_Super, 4 ) ;
  		return ;
  	}
@@ -55683,7 +55876,7 @@ index bee13c0f3c5354d8b2a8c57af165643eb56fe21b..18f92b205e918ddfd959b61e547812e5
  	lw->kikoushou_renda_cnt = 8 ;
  	pl_char_set( pl_w, Char_Super, 3 ) ;
  }
-@@ -1505,6 +1622,10 @@ static void kikoushou_hold( PLAYER_WORK *pl_w, PL1B_LOCAL_W *lw )
+@@ -1505,6 +1644,10 @@ static void kikoushou_hold( PLAYER_WORK *pl_w, PL1B_LOCAL_W *lw )
  	pl_w->delay_timer = 2 ;
  	pl_w->hyper_bg_tm = 5 ;
  	pl_char_move( pl_w ) ;
@@ -55694,7 +55887,7 @@ index bee13c0f3c5354d8b2a8c57af165643eb56fe21b..18f92b205e918ddfd959b61e547812e5
  	if( !lw->kikoushou_shot_flag ){
  		pl_w->routine_2 ++ ;
  		pl_w->delay_flag = 0 ;
-@@ -1564,6 +1685,9 @@ static void senretsu_init( PLAYER_WORK *pl_w, PL1B_LOCAL_W *lw )
+@@ -1564,6 +1707,9 @@ static void senretsu_init( PLAYER_WORK *pl_w, PL1B_LOCAL_W *lw )
  	if( pl_w->cpu_flag ) lw->senretsu_renda_cnt = 20 ;
  	else lw->senretsu_renda_cnt = 60 ;
  	pl_w->timer0 = 60 ;
@@ -55704,7 +55897,7 @@ index bee13c0f3c5354d8b2a8c57af165643eb56fe21b..18f92b205e918ddfd959b61e547812e5
  	pl_sp_ef_set( pl_w ) ;
  	pl_char_set( pl_w, Char_Super, 5 ) ;
  }
-@@ -1613,6 +1737,13 @@ static void senretsu_kick( PLAYER_WORK *pl_w, PL1B_LOCAL_W *lw )
+@@ -1613,6 +1759,13 @@ static void senretsu_kick( PLAYER_WORK *pl_w, PL1B_LOCAL_W *lw )
  		pl_w->atck_attr = ATR_DOWN_LIFT ;
  		pl_w->cg_flag1 = 0 ;
  	}
@@ -55718,7 +55911,7 @@ index bee13c0f3c5354d8b2a8c57af165643eb56fe21b..18f92b205e918ddfd959b61e547812e5
  	if( lw->senretsu_renda_cnt && sw_renda_ck( pl_w ) ){
  		lw->senretsu_renda_cnt -- ;
  		return ;
-@@ -1717,6 +1848,18 @@ static void hazan_start( PLAYER_WORK *pl_w )
+@@ -1717,6 +1870,18 @@ static void hazan_start( PLAYER_WORK *pl_w )
  		ofs.x = -DOT_X( 7.0f ) ;
  		ofs.y = DOT_Y( 50.0f ) ;
  		ofs.z = 0.0f ;
@@ -55737,7 +55930,7 @@ index bee13c0f3c5354d8b2a8c57af165643eb56fe21b..18f92b205e918ddfd959b61e547812e5
  		pl_hyper_start( pl_w, &ofs, 1 ) ;
  	}
  }
-@@ -1786,6 +1929,15 @@ static void hazan_hit( PLAYER_WORK *pl_w )
+@@ -1786,6 +1951,15 @@ static void hazan_hit( PLAYER_WORK *pl_w )
  	static Sint32 hazan_atck[7] = { 0x47, 0x48, 0x47, 0x48, 0x4b, 0x4c, 0x63 } ;
  	Sint8 hit ;
  
@@ -55753,7 +55946,7 @@ index bee13c0f3c5354d8b2a8c57af165643eb56fe21b..18f92b205e918ddfd959b61e547812e5
  	hit = pl_w->cg_type ;
  	hit &= ~1 ;
  	if( !hit ) return ;
-@@ -1871,6 +2023,14 @@ static void hyakuretsu_kick( PLAYER_WORK *pl_w, PL1B_LOCAL_W *lw )
+@@ -1871,6 +2045,14 @@ static void hyakuretsu_kick( PLAYER_WORK *pl_w, PL1B_LOCAL_W *lw )
  		pl_w->atck_no = atck ;
  		HIT_RESET( pl_w ) ;
  	}
@@ -55768,7 +55961,7 @@ index bee13c0f3c5354d8b2a8c57af165643eb56fe21b..18f92b205e918ddfd959b61e547812e5
  	if( pl_w->cpu_flag ){
  		if( pl_w->timer1 -- < 0 ) pl_w->routine_2 ++ ;
  	} else if( !( pl_w->pl_sw_now & KEY_KICK ) ){
-@@ -2479,6 +2639,14 @@ void	pl1b_hold( PLAYER_WORK *pl_w )
+@@ -2479,6 +2661,14 @@ void	pl1b_hold( PLAYER_WORK *pl_w )
  /****************************************************************/
  void	pl1b_sp_unison( PLAYER_WORK *pl_w )
  {
@@ -55783,7 +55976,7 @@ index bee13c0f3c5354d8b2a8c57af165643eb56fe21b..18f92b205e918ddfd959b61e547812e5
  	pl_w->routine_1 = PL_NORM ;
  	pl_w->routine_2 = pl_w->routine_3 = 0 ;
  	switch( pl_w->pl_personal ){
-@@ -2498,6 +2666,14 @@ void	pl1b_sp_unison( PLAYER_WORK *pl_w )
+@@ -2498,6 +2688,14 @@ void	pl1b_sp_unison( PLAYER_WORK *pl_w )
  /****************************************************************/
  void	pl1b_sp_gattai( PLAYER_WORK *pl_w )
  {
@@ -55798,7 +55991,7 @@ index bee13c0f3c5354d8b2a8c57af165643eb56fe21b..18f92b205e918ddfd959b61e547812e5
  	pl_w->routine_1 = PL_NORM ;
  	pl_w->routine_2 = pl_w->routine_3 = 0 ;
  	switch( pl_w->pl_personal ){
-@@ -2517,6 +2693,15 @@ void	pl1b_sp_gattai( PLAYER_WORK *pl_w )
+@@ -2517,6 +2715,15 @@ void	pl1b_sp_gattai( PLAYER_WORK *pl_w )
  /****************************************************************/
  void	pl1b_sp_assist( PLAYER_WORK *pl_w )
  {
@@ -55814,7 +56007,7 @@ index bee13c0f3c5354d8b2a8c57af165643eb56fe21b..18f92b205e918ddfd959b61e547812e5
  	pl_w->routine_2 = pl_w->routine_3 = pl_w->routine_1 = PL_NORM ;
  	switch( pl_w->pl_personal ){
  	case 0:
-@@ -2538,6 +2723,12 @@ void	pl1b_sp_assist( PLAYER_WORK *pl_w )
+@@ -2538,6 +2745,12 @@ void	pl1b_sp_assist( PLAYER_WORK *pl_w )
  /****************************************************************/
  void	pl1b_sp_zero( PLAYER_WORK *pl_w )
  {

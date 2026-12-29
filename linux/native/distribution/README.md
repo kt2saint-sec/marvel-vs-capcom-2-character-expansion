@@ -1,6 +1,10 @@
-# Linux Playtest 2.7 · Shadow Lady and the twelve expansion fighters
+# Linux Playtest 2.8 · Shadow Lady and the twelve expansion fighters
 
 Dante, Vergil and Phoenix ship in `extra/` beside the Linux game program, SDL3, launcher and notices. Keep that folder in place. Bring your own imported game data. For all twelve guests, add the original nine R21 fighters as described in step 3. Returning players can reuse their existing `data/` and `guests/` directories.
+
+**Playtest 2.8** · Shadow Lady and Zero
+
+With Shadow Lady facing right, enter ↓ ↘ → + LP or HP, then ↓ ↘ → + LP + HP during contact. The laser costs one bar. A missed Drill cannot cancel. A blocked Drill can cancel, and the defender can keep blocking. Zero now kicks forward through contact when you tag him in at the wall.
 
 **Playtest 2.6** · [Two new combo routes](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/blob/linux-twelve-2-6/linux/native/PLAYTEST.md)
 

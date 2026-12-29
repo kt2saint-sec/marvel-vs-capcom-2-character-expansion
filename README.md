@@ -13,7 +13,15 @@ The archive includes the three new Linux fighters. Supply your own game data and
 
 **Updating an existing install?** Close the game and extract the latest download into a new folder. Reuse your `data/` and the nine R21 pairs in `guests/`. Keep the new `extra/` folder for Dante, Vergil and Phoenix. Older copies of those three in `guests/` take priority. For a Git install, run `git pull --ff-only` on `main`, then `./play --check` inside `linux/`.
 
-### Linux Playtest 2.7 · Shadow Lady and Linux audio
+### Linux Playtest 2.8 · Shadow Lady and Zero
+
+**Shadow Lady** can cancel light or heavy Miracle Drill into Big Bang Laser. The laser reaches the screen edge on the opening hit and finishes 19 frames sooner. Against Ryu, it deals 35 damage over 11 hits. Forward + HP keeps Shadow Lady’s own charge and release poses.
+
+**Zero** kicks forward on tag-in, including against a cornered opponent. Both Zero and Shadow Lady launch Ryu and Cable into the full spin on a clean tag. Holding back still blocks the kick.
+
+With Shadow Lady facing right, enter ↓ ↘ → + LP or HP, then ↓ ↘ → + LP + HP during contact. The laser costs one bar. A missed Drill cannot cancel. A blocked Drill can cancel, and the defender can keep blocking.
+
+### Also included from 2.7
 
 Shadow Lady is selectable in Ultimate with a compatible local MVC1 import. All five specials and three supers use their original move handlers. Blocking works with a held direction or Training’s Always Guard. Big Bang Laser uses the full widescreen viewport. Final Mission shows the ground impact for Hulk, Strider and Venom. Linux audio retries through PulseAudio when the 32-bit ALSA default cannot open.
 

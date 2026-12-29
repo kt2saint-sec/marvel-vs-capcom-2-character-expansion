@@ -1,6 +1,6 @@
 # Twelve-fighter Linux playtest
 
-**[Download the Linux build](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2-7/umvc2-expansion-linux-i386.tar.gz)** · [Player guide](distribution/README.md) · [Inputs and test results](PLAYTEST.md) · [Source patch](umvc2.patch)
+**[Download the Linux build](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2-8/umvc2-expansion-linux-i386.tar.gz)** · [Player guide](distribution/README.md) · [Inputs and test results](PLAYTEST.md) · [Source patch](umvc2.patch)
 
 This build adds Terry Bogard, Kyo Kusanagi, Iori Yagami, Rock Howard, Geese Howard, Joe Higashi, Haohmaru, Ultra Rugal, Zero, Dante, Vergil and Phoenix to Ultimate Training and Versus. Use the archive for a prebuilt i386 executable, SDL3 and three Linux guest packs. Supply the game data and compatible R21 packs separately.
 
@@ -27,7 +27,7 @@ Use a Linux i386 environment with GCC, G++, Python 3.11+, Ninja, CMake and 32-bi
 
 ```sh
 cmake -S ports -B build-linux -G Ninja -DCMAKE_PREFIX_PATH="${SDL_PREFIX:?Set SDL_PREFIX}" \
-  -DMVC2_DECOMP="$PWD" -DMVC2_VERSION=expansion-combo-extensions -DBUILD_TESTING=ON \
+  -DMVC2_DECOMP="$PWD" -DMVC2_VERSION=expansion-beam-reactions -DBUILD_TESTING=ON \
   -DCMAKE_SKIP_RPATH=OFF -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON \
   "-DCMAKE_C_FLAGS=-ffile-prefix-map=$PWD/=" "-DCMAKE_CXX_FLAGS=-ffile-prefix-map=$PWD/="
 cmake --build build-linux
