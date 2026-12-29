@@ -1,91 +1,43 @@
-# Marvel vs. Capcom 2 Character Expansion
+# Ultimate Marvel vs. Capcom 2 · Character Expansion
 
-**[Download the latest Linux playtest · Dante Alpha](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/latest/download/umvc2-expansion-linux-i386.tar.gz)**　·　[Checksums and release notes](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/latest)　·　[Controls and setup](linux/native/distribution/README.md)　·　[Test results and R21 super inputs](linux/native/PLAYTEST.md)
+**[Playtest 2.12](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/)** · [Release notes](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/latest) · [All 12 videos](VIDEOS.md) · [Playtest results](linux/native/PLAYTEST.md) · [Report a bug](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/new?template=playtest.yml)
 
-**The nine R21 guests and Dante are playable. Vergil and Phoenix have high-resolution previews on both sides of the select screen.** Build a team in Training or Versus on [djultra64’s native Linux port](https://github.com/djultra64/UMVC2).
+| [![Download Windows ZIP](windows/download.svg)](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/latest/download/umvc2-expansion-windows-x86.zip) | [![Download Linux TAR.GZ](linux/download.svg)](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/latest/download/umvc2-expansion-linux-i386.tar.gz) |
+| :--- | :--- |
+| Extract All and run **Play.cmd**. Windows x86, tested under Wine. Native Windows 11 testing is pending. | Extract the archive and run **`./play --trio`**. Linux i386, tested on Linux. |
+| [Windows setup](windows/README.md) · [SHA-256](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/latest/download/SHA256SUMS-windows.txt) | [Linux setup](linux/native/distribution/README.md) · [SHA-256](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/latest/download/SHA256SUMS) |
 
-| What you have | What to run after setup |
+**Dante is playable in Alpha.** Select him in Ultimate Training or Versus. Vergil and Phoenix have new full-color portraits marked **Under Construction**. Both slots are locked. Both builds use the same guest code and artwork.
+
+Bring your own game data. Both downloads include Dante and the two previews. For **Terry, Kyo, Iori, Rock, Geese, Joe, Haohmaru, Ultra Rugal and Zero**, add your nine [R21 guest pairs](tools/r21_import/USAGE.md). The optional Shadow Lady import is available on Linux.
+
+## Latest videos
+
+| [Dante First Look · 1:13](https://www.youtube.com/watch?v=nGL6Dcj6tyY) | [Zero + Tron Bonne · 2:30](https://www.youtube.com/watch?v=FqO_N66_vOU) |
 | --- | --- |
-| UMVC2 game data and the original nine R21 guest packs | `./play` for the nine guests and Dante, plus two previews |
-| UMVC2 game data only | `./play --trio` to play Dante and preview Vergil and Phoenix |
+| [![Dante preview](https://i.ytimg.com/vi/nGL6Dcj6tyY/maxresdefault.jpg)](https://www.youtube.com/watch?v=nGL6Dcj6tyY) | [![Zero and Tron](https://i.ytimg.com/vi/FqO_N66_vOU/maxresdefault.jpg)](https://www.youtube.com/watch?v=FqO_N66_vOU) |
+| [Sky Dance changes at 1:03](https://www.youtube.com/watch?v=nGL6Dcj6tyY&t=63s) · 8 hits to 11 | [Uncut gameplay from 0:48](https://www.youtube.com/watch?v=FqO_N66_vOU&t=48s) · Tron traps and air routes |
 
-The archive includes Dante and both previews. Supply your own game data and, for the full roster, your **Dreamcast R21 expansion** or its nine native pack pairs.
+[Watch Nine Fighters & Assists](https://www.youtube.com/watch?v=Mt0GY8rIZ9o) · [All nine individual assist clips](VIDEOS.md) · [YouTube channel](https://www.youtube.com/@kt2saint-sec/videos). The videos contain flashing effects.
 
-**Updating an existing install?** Close the game and extract the latest download into a new folder. Reuse your `data/` and the nine R21 pairs in `guests/`. Keep the matching `extra/` folder beside `play`. The launcher uses the new packs even if you still have older copies of these three fighters in `guests/`. It leaves your files alone. For a Git install, run `git pull --ff-only` on `main`, then `./play --check` inside `linux/`.
+## What changed in 2.12
 
-### Linux Playtest 2.12 · Dante Alpha and two character previews
+- **Dante** uses new ground and air textures, a solo super portrait and new effects. Against Haohmaru, Million Dollars reached 31 hits for 54 damage. The launcher into Sky Dance reached 11 hits for 38. [Inputs and test results](linux/native/PLAYTEST.md#playtest-212-results)
+- **Vergil and Phoenix** can be highlighted on either side. Both controllers reject confirmation, and random selection and timeout skip these slots.
+- **Windows** now has a packaged offline build. [Windows test scope and installation](windows/README.md) · [Build from source](windows/BUILD.md)
+- **Linux** loads the included artwork from `extra/` even when older copies are present in `guests/`. [Linux changes](linux/PATCH_NOTES.md)
 
-**Dante is playable in Alpha.** Look for his cyan label on Ultimate select. The new artwork follows him from character select into battle. Try Million Dollars, launch into Sky Dance, or activate Devil Trigger and take the fight into the air.
+## Quick start
 
-**Vergil and Phoenix are under construction.** Hover over their tiles to see their new portraits. The yellow labels and padlocks mark preview slots. Neither fighter can join a team yet.
+Choose a fresh writable folder for either platform. Reuse the complete PC port `data` folder or import your own Dreamcast discs, Marvel vs. Capcom 2 (USA) and Capcom vs. SNK 2 (Japan).
 
-[See the combo inputs, damage and selection tests](linux/native/PLAYTEST.md#playtest-212-results).
+- **Windows** → run [Play.cmd](windows/README.md) after extraction. With no prepared data, follow Disc Setup. Keep the bundled `guests` folder intact when adding your nine R21 pairs.
+- **Linux** → use the [Linux setup guide](linux/native/distribution/README.md). With prepared data, launch `./play --trio` for Dante and the previews or `./play` with the nine R21 packs.
 
-### Linux Playtest 2.11 · Joe’s launch reactions and landings
+From the title screen, press **1** for Start, then **Left → Z → Down → Z** for Ultimate Training. On the full board, Dante is the second tile from the bottom in the rightmost column.
 
-Joe can now take follow-up hits on the way up. With the same inputs against Joe, Zero went from three hits to seven, Terry from three to six in the corner, and Ultra Rugal from four to nine with Haohmaru’s assist.
-
-After an early jumping attack, Joe now changes pose as he descends. A missed attack ends at the floor, and Joe lands normally after his own air combo. [See the before and after results](linux/native/PLAYTEST.md#playtest-211-results).
-
-### Linux Playtest 2.10 · Zero’s Rekkoha recovery
-
-Zero can move **17 frames sooner** after Rekkoha. In the same match against Ryu, Zero went from recovering 16 frames later to moving one frame earlier.
-
-**Try it** · Facing right, enter ↓ ↘ → + LP + HP. Hold forward as the pillars fade, then try tapping LP instead on the next attempt. Repeat after LP → LK → HP. Reverse the directions when facing left.
-
-### Also included from 2.9
-
-Zero’s in-match sprite is about 14% smaller. He still stands taller than Mega Man. His boots stay on the floor and his saber keeps its reach. The change also covers his shadow, dash trails, Sougenmu double and body hurtboxes.
-
-**Try the air combo**  LP → LK → ↓ + HP → jump forward → LP → LK → HP → HK. Zero stays beside the opponent through the spin. Against Ryu this landed seven hits for 64 damage.
-
-**Try the super cancel**  LP → LK → HP, then ↓ ↘ → + LP + HP on the third cut. Rekkoha kept all 35 hits for 63 damage and one bar against Ryu on both sides. Reverse the directions when facing left.
-
-[Zero’s moves](linux/zero.md) · [Timing and test results](linux/native/PLAYTEST.md)
-
-### Also included from 2.8
-
-**Shadow Lady** can cancel light or heavy Miracle Drill into Big Bang Laser. The laser reaches the screen edge on the opening hit and finishes 19 frames sooner. Against Ryu, it deals 35 damage over 11 hits. Forward + HP keeps Shadow Lady’s own charge and release poses.
-
-**Zero** kicks forward on tag-in, including against a cornered opponent. Both Zero and Shadow Lady launch Ryu and Cable into the full spin on a clean tag. Holding back still blocks the kick.
-
-With Shadow Lady facing right, enter ↓ ↘ → + LP or HP, then ↓ ↘ → + LP + HP during contact. The laser costs one bar. A missed Drill cannot cancel. A blocked Drill can cancel, and the defender can keep blocking.
-
-### Also included from 2.7
-
-Shadow Lady is selectable in Ultimate with a compatible local MVC1 import. All five specials and three supers use their original move handlers. Blocking works with a held direction or Training’s Always Guard. Big Bang Laser uses the full widescreen viewport. Final Mission shows the ground impact for Hulk, Strider and Venom. Linux audio retries through PulseAudio when the 32-bit ALSA default cannot open.
-
-[Installation and selection](linux/native/distribution/README.md#shadow-lady) · [Inputs and tests](linux/native/PLAYTEST.md)
-
-### Also included from 2.6
-
-**[Read the patch notes for the nine guests and Dante, plus two previews](linux/PATCH_NOTES.md)** · [Zero’s inputs and team damage](linux/zero.md) · [Report a playtest issue](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/new?template=playtest.yml)
-
-- **Joe** · Sweep with ↓ + HK, then enter ↓ ↘ → + LP + HK. Hurricane Tiger picks the opponent up into all twelve punches, both winds and the rising kick. With the sweep, that’s **16 hits for 45 damage** and one bar against Ryu.
-- **Ryu to Haohmaru** · Put Haohmaru in the first reserve slot. Use ↓ ↘ → + both punches with Ryu, then repeat the motion as the beam connects to switch supers. Two beam hits and all fifteen sword hits make **17 hits for 29 damage** and two bars against Ryu.
-
-[See the input timings and guard tests](linux/native/PLAYTEST.md)
-
-### Also included from 2.5
-
-- **Ultra Rugal** walks 12.5% faster in both directions. His close launcher now lets you follow the first hit into the air. Try down + HP or down-forward + HP, then up-forward.
-- **Haohmaru** keeps his walk speed. The long pauses between sword strikes are shorter. His quarter-circle forward + both punches now lands the last rising cut midscreen.
-- **Joe** has visible wind-up streaks, knee flames, a descending heel arc and punch trails. His smaller winds fade on impact and the moving wind stops after 17 blocks at the wall.
-- **Snapbacks** from these three fighters can be blocked on startup. A clean hit still brings in the selected reserve.
-
-[Try the three nine-hit assist combos](linux/native/PLAYTEST.md)
-
-### Also included from 2.4
-
-- **Geese** can combo into both hits of Double Reppuken from midscreen. Try LP → LK → HP → quarter-circle forward + HP. His four quarter-circle-back grabs now follow the lift through the slam or shoulder toss. [See the inputs and damage](linux/native/PLAYTEST.md).
-
-### Also included from 2.3
-
-- **Zero** leaves a blue-green trail on all six quarter-circle-back routes. His level three now shows the draw, charge and swing before the crescent. Rekkoha, Sougenmu and his specials have new effects.
-- **Terry** keeps the opponent close after a grounded HK throw. The opponent has to get up before moving again.
-- **Returning players** get the corrected Dante, Vergil and Phoenix menu poses and names, Terry’s double jump, Joe’s corner projectile alignment and Geese’s close grabs and counters.
-
-### Quick start
+<details>
+<summary>Linux import commands and Git launcher</summary>
 
 Extract the download and open a terminal beside `play`. On x86-64 enable 32-bit support. Use your USA MVC2 and Japanese CvS2 Dreamcast images for the first command and Python 3.11+ for the second. Skip each import if you already placed its corresponding `data/` or `guests/` folder beside the launcher.
 
@@ -103,23 +55,92 @@ git clone --depth 1 https://github.com/kt2saint-sec/marvel-vs-capcom-2-character
 cd marvel-vs-capcom-2-character-expansion/linux
 ```
 
-Press **1** for Start, then **Left → Z → Down → Z** for Ultimate Training. From the initial selection, press **Up twice** and **Right four times** for Terry. Look for Phoenix at the top of the rightmost column and Dante and Vergil in its bottom two slots.
+</details>
+
+<details>
+<summary>Earlier playtests · Joe, Zero, Geese, Terry and the rest of the roster</summary>
+
+### Linux Playtest 2.11 · Joe’s launch reactions and landings
+
+Joe can now take follow-up hits on the way up. With the same inputs against Joe, Zero went from three hits to seven, Terry from three to six in the corner, and Ultra Rugal from four to nine with Haohmaru’s assist.
+
+After an early jumping attack, Joe now changes pose as he descends. A missed attack ends at the floor, and Joe lands normally after his own air combo. [See the before and after results](linux/native/PLAYTEST.md#playtest-211-results).
+
+### Linux Playtest 2.10 · Zero’s Rekkoha recovery
+
+Zero can move **17 frames sooner** after Rekkoha. In the same match against Ryu, Zero went from recovering 16 frames later to moving one frame earlier.
+
+**Try it** · Facing right, enter ↓ ↘ → + LP + HP. Hold forward as the pillars fade, then try tapping LP instead on the next attempt. Repeat after LP → LK → HP. Reverse the directions when facing left.
+
+### Changes in 2.9
+
+Zero’s in-match sprite is about 14% smaller. He still stands taller than Mega Man. His boots stay on the floor and his saber keeps its reach. The change also covers his shadow, dash trails, Sougenmu double and body hurtboxes.
+
+**Try the air combo**  LP → LK → ↓ + HP → jump forward → LP → LK → HP → HK. Zero stays beside the opponent through the spin. Against Ryu this landed seven hits for 64 damage.
+
+**Try the super cancel**  LP → LK → HP, then ↓ ↘ → + LP + HP on the third cut. Rekkoha kept all 35 hits for 63 damage and one bar against Ryu on both sides. Reverse the directions when facing left.
+
+[Zero’s moves](linux/zero.md) · [Timing and test results](linux/native/PLAYTEST.md)
+
+### Changes in 2.8
+
+**Shadow Lady** can cancel light or heavy Miracle Drill into Big Bang Laser. The laser reaches the screen edge on the opening hit and finishes 19 frames sooner. Against Ryu, it deals 35 damage over 11 hits. Forward + HP keeps Shadow Lady’s own charge and release poses.
+
+**Zero** kicks forward on tag-in, including against a cornered opponent. Both Zero and Shadow Lady launch Ryu and Cable into the full spin on a clean tag. Holding back still blocks the kick.
+
+With Shadow Lady facing right, enter ↓ ↘ → + LP or HP, then ↓ ↘ → + LP + HP during contact. The laser costs one bar. A missed Drill cannot cancel. A blocked Drill can cancel, and the defender can keep blocking.
+
+### Changes in 2.7
+
+Shadow Lady is selectable in Ultimate with a compatible local MVC1 import. All five specials and three supers use their original move handlers. Blocking works with a held direction or Training’s Always Guard. Big Bang Laser uses the full widescreen viewport. Final Mission shows the ground impact for Hulk, Strider and Venom. Linux audio retries through PulseAudio when the 32-bit ALSA default cannot open.
+
+[Installation and selection](linux/native/distribution/README.md#shadow-lady) · [Inputs and tests](linux/native/PLAYTEST.md)
+
+### Changes in 2.6
+
+**[Read the patch notes for the nine guests and Dante, plus two previews](linux/PATCH_NOTES.md)** · [Zero’s inputs and team damage](linux/zero.md) · [Report a playtest issue](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/new?template=playtest.yml)
+
+- **Joe** · Sweep with ↓ + HK, then enter ↓ ↘ → + LP + HK. Hurricane Tiger picks the opponent up into all twelve punches, both winds and the rising kick. With the sweep, that’s **16 hits for 45 damage** and one bar against Ryu.
+- **Ryu to Haohmaru** · Put Haohmaru in the first reserve slot. Use ↓ ↘ → + both punches with Ryu, then repeat the motion as the beam connects to switch supers. Two beam hits and all fifteen sword hits make **17 hits for 29 damage** and two bars against Ryu.
+
+[See the input timings and guard tests](linux/native/PLAYTEST.md)
+
+### Changes in 2.5
+
+- **Ultra Rugal** walks 12.5% faster in both directions. His close launcher now lets you follow the first hit into the air. Try down + HP or down-forward + HP, then up-forward.
+- **Haohmaru** keeps his walk speed. The long pauses between sword strikes are shorter. His quarter-circle forward + both punches now lands the last rising cut midscreen.
+- **Joe** has visible wind-up streaks, knee flames, a descending heel arc and punch trails. His smaller winds fade on impact and the moving wind stops after 17 blocks at the wall.
+- **Snapbacks** from these three fighters can be blocked on startup. A clean hit still brings in the selected reserve.
+
+[Try the three nine-hit assist combos](linux/native/PLAYTEST.md)
+
+### Changes in 2.4
+
+- **Geese** can combo into both hits of Double Reppuken from midscreen. Try LP → LK → HP → quarter-circle forward + HP. His four quarter-circle-back grabs now follow the lift through the slam or shoulder toss. [See the inputs and damage](linux/native/PLAYTEST.md).
+
+### Changes in 2.3
+
+- **Zero** leaves a blue-green trail on all six quarter-circle-back routes. His level three now shows the draw, charge and swing before the crescent. Rekkoha, Sougenmu and his specials have new effects.
+- **Terry** keeps the opponent close after a grounded HK throw. The opponent has to get up before moving again.
+- **Returning players** get the corrected Dante, Vergil and Phoenix menu poses and names, Terry’s double jump, Joe’s corner projectile alignment and Geese’s close grabs and counters.
+
+</details>
 
 ## Dreamcast footage
 
-[![Nine guest fighters in action in the Dreamcast R21 mod. Open the Flycast video player.](preview/roster.gif)](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/)
+[![Nine guest fighters in action in the Dreamcast R21 mod. Open the Flycast video player.](preview/roster.gif)](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/#watch)
 
-**[▶ Watch the Flycast showcase](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/)**　·　[90-second reel](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/r21/Flycast-R21.mp4)　·　[Get the R21 tools](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/r21/R21-tools.zip)
+**[▶ Watch the Flycast showcase](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/#watch)**　·　[90-second reel](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/r21/Flycast-R21.mp4)　·　[Get the R21 tools](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/r21/R21-tools.zip)
 
 Zero opens with a 29-hit Rekkoha. Watch nine guest fighters take turns on point, then call all three members of each team into a Team Hyper Combo. The recordings are from **Dreamcast R21 running in Flycast**. They’re silent, run at 60 fps and contain flashing effects.
 
-## Ultimate Linux port · Work in progress
+## Native PC port and playtest coverage
 
-**[djultra64](https://github.com/djultra64) created [Ultimate Marvel vs. Capcom 2](https://github.com/djultra64/UMVC2)**, the native PC port that makes this Linux expansion possible. Thank you for bringing the game to Windows and Linux. The port builds on the Dreamcast and NAOMI work of [gibletto and contributors](https://github.com/gibletto/mvc2-naomi-dc).
+**[djultra64](https://github.com/djultra64) created [Ultimate Marvel vs. Capcom 2](https://github.com/djultra64/UMVC2)**, the native PC port that makes this expansion possible. Thank you for bringing the game to Windows and Linux. The port builds on the Dreamcast and NAOMI work of [gibletto and contributors](https://github.com/gibletto/mvc2-naomi-dc).
 
 **[Native Linux source and build instructions](linux/native/README.md)** · The patch covers all 12 guest fighters. The [R21 importer and regression tests](tools/r21_import/USAGE.md) use separately supplied game data.
 
-Our fork combines the nine Dreamcast guests with three Linux additions. You can [follow the bugs and retests](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues) or [report a playtest issue](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/new?template=playtest.yml).
+Our fork combines the nine Dreamcast guests with Dante and two preview slots. You can [follow the bugs and retests](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues) or [report a playtest issue](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/new?template=playtest.yml).
 
 [![Linux playtest coverage for selection, entrances, taunts, wins, tag attacks, snapbacks, supers and character-specific assists](linux/progress.svg)](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/#progress)
 
@@ -147,7 +168,7 @@ Select an image to open its video. Each row ends with the team in Training.
 
 ## Installation
 
-These instructions cover **Dreamcast R21 in Flycast**. For Linux, use the [quick start](#quick-start).
+These instructions cover **Dreamcast R21 in Flycast**. For Windows or Linux, use the [quick start](#quick-start).
 
 **You need an existing compatible expansion.** The tools upgrade the R16 five-file build or rebuild from the original combined Zero v10 development project. A retail game alone cannot supply the imported characters. The release contains Python source, no game images, extracted sprites, sound banks, emulator or saves. The tools preserve the underlying roster and update the nine guest slots shown here.
 

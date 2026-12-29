@@ -1,11 +1,11 @@
 {
-  "revision": "Linux Playtest 2.12",
+  "revision": "Playtest 2.12",
   "milestones": [
     [
       "Playable guests",
       10,
       10,
-      "The original nine and Dante each landed a heavy punch in Ultimate Versus. Vergil and Phoenix are preview-only slots."
+      "On Linux the nine R21 guests and Dante each landed a heavy punch in Versus. Vergil and Phoenix have locked previews."
     ],
     [
       "Zero’s dashes and supers",
@@ -17,7 +17,7 @@
       "Zero’s saber and Rekkoha",
       4,
       4,
-      "Checked forward HP, both airborne HP spins and Rekkoha on both sides. Ryu recovered 16 ticks before Zero after the 30-hit super. Team damage increased in three tested sequences."
+      "Checked three forward HP cuts and both airborne HP spins. The earlier 16-tick delay after Rekkoha was corrected in 2.10."
     ],
     [
       "New select portraits",
@@ -150,6 +150,12 @@
       3,
       3,
       "Million Dollars and Sky Dance landed for 31 and 11 hits in a single match. Separate tests checked guard and Devil Trigger."
+    ],
+    [
+      "Windows under Wine",
+      4,
+      4,
+      "Disc Setup imported both discs. All 831 files matched Linux. Dante hit Ryu with the bundled roster and Joe after adding the R21 packs. Native Windows 11 testing is pending."
     ]
   ]
 }

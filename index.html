@@ -4,69 +4,90 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090d1f">
-<title>Marvel vs. Capcom 2 Character Expansion · Flycast R21</title>
-<meta name="description" content="Watch Zero and eight more guest fighters in three Dreamcast teams. Explore their supers and get the R21 mod tools for Flycast.">
+<title>Ultimate Marvel vs. Capcom 2 · Windows &amp; Linux | Character Expansion</title>
+<meta name="description" content="Download Playtest 2.12 for Windows or Linux. Play Dante Alpha, see the new Vergil and Phoenix portraits and watch Zero’s Tron Bonne combos.">
 <meta property="og:image" content="https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/media/zero.jpg">
 <link rel="icon" href="mark.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/lato-black-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=212pc">
 <script src="lineup.js" defer></script>
-<script src="player.js" defer></script>
+<script src="player.js?v=212pc" defer></script>
 </head>
 <body>
 <header>
   <nav class="wrap" aria-label="Main">
-    <a class="brand" href="#watch"><img src="mark.svg" width="43" height="31" alt="">MVC2 <span>R21</span></a>
-    <a href="#roster">Fighters</a>
-    <a href="#progress">Port progress</a>
-    <a href="#build">Get the game</a>
+    <a class="brand" href="#top"><img src="mark.svg" width="43" height="31" alt="">MVC2 <span>PLAYTEST 2.12</span></a>
+    <a href="#build">Downloads</a>
+    <a href="#videos">Videos</a>
+    <a href="#progress">Progress</a>
     <a class="repo" href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion">GitHub <span aria-hidden="true">↗</span></a>
   </nav>
 </header>
-<main>
- <section id="watch" class="arena">
-  <div class="wrap grid">
+<main id="top">
+ <section class="arena">
+  <div class="wrap launchgrid">
    <div class="intro">
-    <p class="kicker">Marvel vs. Capcom 2</p>
+    <p class="kicker">Ultimate Marvel vs. Capcom 2</p>
     <h1>Character<br><em>Expansion</em></h1>
-    <p class="lead">Nine guest fighters in three teams. Watch Zero open with a 29-hit Rekkoha against Terry.</p>
-   </div>
-   <div class="pick">
-    <p class="eyebrow">Select a team</p>
-    <div id="teams"></div>
-   </div>
-   <div id="screen">
-    <div class="frame">
-     <video id="player" muted playsinline preload="none" controls poster="media/zero.jpg" aria-label="Flycast gameplay, no audio"></video>
-     <button id="start" hidden aria-label="Play Team Zero"><span></span></button>
+    <p class="lead"><strong>Dante Alpha is playable.</strong> Take Sky Dance to 11 hits and preview Vergil and Phoenix on character select.</p>
+    <div class="platforms">
+      <a href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/latest/download/umvc2-expansion-windows-x86.zip" class="platform win"><strong>Windows</strong><small>ZIP · x86</small><span aria-hidden="true">↓</span></a>
+      <a href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/latest/download/umvc2-expansion-linux-i386.tar.gz" class="platform linux"><strong>Linux</strong><small>TAR.GZ · i386</small><span aria-hidden="true">↓</span></a>
     </div>
-    <div class="now">
-     <div aria-live="polite"><span id="name">Zero</span><span id="move">Rekkoha</span></div>
-     <button id="prev" aria-label="Previous clip">←</button>
-     <button id="next" aria-label="Next clip">→</button>
-    </div>
-    <div class="meta"><span>Flycast · 60 fps</span><span id="counter">01 / 09</span></div>
+    <p class="setupnote">Requires your own game data. <a class="textlink" href="#build">Setup &amp; requirements ↓</a></p>
    </div>
+   <article class="film">
+    <a class="cover" href="https://www.youtube.com/watch?v=nGL6Dcj6tyY" data-film="nGL6Dcj6tyY" aria-label="Play Dante First Look"><img width="1280" height="720" fetchpriority="high" src="https://i.ytimg.com/vi/nGL6Dcj6tyY/maxresdefault.jpg" alt=""><span class="launch"></span><time>1:13</time></a>
+    <div class="caption"><a href="https://www.youtube.com/watch?v=nGL6Dcj6tyY">Dante First Look ↗</a><span>YouTube</span></div>
+    <p>Million Dollars, Sky Dance and Devil Trigger at 75% speed. At 1:03, see Sky Dance go from 8 hits to 11.</p></article>
+  </div>
+ </section>
+ <section id="videos" class="wrap picks">
+  <p class="kicker">Gameplay · Flashing effects</p>
+  <div class="sectionline"><h2>Combo reels</h2><a class="textlink" href="https://www.youtube.com/@kt2saint-sec/videos">All 12 videos ↗</a></div>
+  <div class="featuregrid"><article class="film">
+    <a class="cover" href="https://www.youtube.com/watch?v=FqO_N66_vOU" data-film="FqO_N66_vOU" aria-label="Play Zero + Tron Bonne"><img width="1280" height="720" loading="lazy" src="https://i.ytimg.com/vi/FqO_N66_vOU/maxresdefault.jpg" alt=""><span class="launch"></span><time>2:30</time></a>
+    <div class="caption"><a href="https://www.youtube.com/watch?v=FqO_N66_vOU">Zero + Tron Bonne ↗</a><span>YouTube</span></div>
+    <p>A 42-hit opener, the charged Buster and a 38-hit Tron trap. The uninterrupted run begins at 0:48.</p></article><article class="film">
+    <a class="cover" href="https://www.youtube.com/watch?v=Mt0GY8rIZ9o" data-film="Mt0GY8rIZ9o" aria-label="Play Nine Fighters & Assists"><img width="1280" height="720" loading="lazy" src="https://i.ytimg.com/vi/Mt0GY8rIZ9o/maxresdefault.jpg" alt=""><span class="launch"></span><time>0:58</time></a>
+    <div class="caption"><a href="https://www.youtube.com/watch?v=Mt0GY8rIZ9o">Nine Fighters & Assists ↗</a><span>YouTube</span></div>
+    <p>The original nine take turns on point and as assists. Iori and Haohmaru close with four supers.</p></article></div>
+  <div class="cliplinks"><a href="https://www.youtube.com/watch?v=nGL6Dcj6tyY&amp;t=63s">Dante comparison · 1:03 ↗</a><a href="https://www.youtube.com/watch?v=FqO_N66_vOU&amp;t=48s">Uncut Zero + Tron · 0:48 ↗</a><a href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/blob/main/VIDEOS.md">Nine assist clips ↗</a><a href="linux/showcase/">Linux archive →</a><a href="#watch">Flycast player ↓</a></div>
+ </section>
+ <section id="build">
+  <div class="wrap install">
+   <p class="kicker">PC playtest 2.12</p>
+   <h2>Get the game</h2>
+   <p>Use your existing PC port data or import your own Dreamcast copies of Marvel vs. Capcom 2 (USA) and Capcom vs. SNK 2 (Japan).</p>
+   <div class="featuregrid">
+    <div><a class="cta" href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/latest/download/umvc2-expansion-windows-x86.zip">Download Windows ZIP ↓</a>
+    <p>Extract All, then open <code>Play.cmd</code>. Follow Disc Setup or copy your prepared <code>data</code> folder beside the launcher. Tested under Wine. Native Windows 11 testing is pending.</p>
+    <a class="textlink" href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/blob/main/windows/README.md">Windows guide ↗</a></div>
+    <div><a class="cta cyan" href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/latest/download/umvc2-expansion-linux-i386.tar.gz">Download Linux TAR.GZ ↓</a>
+    <p>Keep <code>extra/</code> with the launcher. Enable 32-bit support. With imported game data, run <code>./play --trio</code> for Dante and both previews. Add the nine R21 pairs and use <code>./play</code> for the expanded roster.</p>
+    <a class="textlink" href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/blob/main/linux/native/distribution/README.md">Linux guide ↗</a></div>
+   </div>
+   <p>Both builds include Dante Alpha and the locked Vergil and Phoenix portraits. Terry, Kyo, Iori, Rock, Geese, Joe, Haohmaru, Ultra Rugal and Zero require your <a class="textlink" href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/blob/main/tools/r21_import/USAGE.md">R21 guest packs</a>. Shadow Lady requires a separate Linux import.</p>
+   <a class="textlink" href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/latest">Release notes and checksums ↗</a>
   </div>
  </section>
  <section id="progress">
   <div class="wrap port">
    <div class="portintro">
-    <p class="kicker">Work in progress</p>
-    <h2>Ultimate <br>Linux port</h2>
-    <p>The videos show the Dreamcast mod running in Flycast. Those nine fighters join Dante in our Linux fork of <a class="textlink" href="https://github.com/djultra64/UMVC2">Ultimate Marvel vs. Capcom 2</a>, the native PC port created by <a class="textlink" href="https://github.com/djultra64">djultra64</a>.</p>
-    <p><a class="cta" href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/latest/download/umvc2-expansion-linux-i386.tar.gz">Download the latest Linux playtest <span>↓</span></a></p>
-    <p><a class="textlink" href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/blob/main/linux/PATCH_NOTES.md">Read patch notes for all 12 fighters →</a></p>
-    <p>The nine R21 guests and Dante are playable. Vergil and Phoenix have high-resolution previews on both sides of the select screen. The 22 super checks cover the original nine. Timing, spacing and assist tests are still in progress. A full bar means the specific test passed for every listed case. <a class="textlink" href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/blob/main/linux/zero.md">See Zero’s inputs and results ↗</a></p>
-    <p><a class="textlink" href="linux/showcase/">Watch the Linux trailer and all nine fighter clips →</a></p>
-    <a class="textlink" href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/tree/main/linux/evidence">Linux playtest log ↗</a> · <a class="textlink" href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues">Bugs and retests ↗</a>
+    <p class="kicker">Test results</p>
+    <h2>Port progress</h2>
+    <p>Dante’s Million Dollars landed 31 hits for 54 damage against Haohmaru. The launcher into Sky Dance reached 11 hits for 38. Both players could highlight Vergil and Phoenix without locking them in.</p>
+    <p>Windows reached a match under Wine. The full move checks below were run on Linux. Each bar counts the specific cases tested.</p>
+    <p><a class="textlink" href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/blob/main/linux/native/PLAYTEST.md">Combo inputs and damage ↗</a> · <a class="textlink" href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/blob/main/linux/PATCH_NOTES.md">Patch notes ↗</a></p>
+    <p><a class="textlink" href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/new?template=playtest.yml">Report a bug ↗</a> · <a class="textlink" href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues">Issues and retests ↗</a></p>
+    <p>Built on <a class="textlink" href="https://github.com/djultra64/UMVC2">djultra64’s native PC port</a>. <a class="textlink" href="https://www.youtube.com/watch?v=U7-bvTuD6mc">Original trailer ↗</a></p>
    </div>
-   <div class="portmeter">
+   <div class="portmeter" tabindex="0" role="region" aria-label="Individual test results">
     <!-- port-start -->
-<p class="kicker">Linux checks through Linux Playtest 2.12</p>
-<div class="milestone complete"><label for="port-0">Playable guests</label><strong>10 / 10</strong><progress id="port-0" value="10" max="10">10 of 10</progress><p>The original nine and Dante each landed a heavy punch in Ultimate Versus. Vergil and Phoenix are preview-only slots.</p></div>
+<p class="kicker">Verified checks · Playtest 2.12</p>
+<div class="milestone complete"><label for="port-0">Playable guests</label><strong>10 / 10</strong><progress id="port-0" value="10" max="10">10 of 10</progress><p>On Linux the nine R21 guests and Dante each landed a heavy punch in Versus. Vergil and Phoenix have locked previews.</p></div>
 <div class="milestone complete"><label for="port-1">Zero’s dashes and supers</label><strong>9 / 9</strong><progress id="port-1" value="9" max="9">9 of 9</progress><p>Checked three ground and three air routes, Genmu Zero, Rekkoha and Sougenmu. The rising dash can take Zero above the top of the camera.</p></div>
-<div class="milestone complete"><label for="port-2">Zero’s saber and Rekkoha</label><strong>4 / 4</strong><progress id="port-2" value="4" max="4">4 of 4</progress><p>Checked forward HP, both airborne HP spins and Rekkoha on both sides. Ryu recovered 16 ticks before Zero after the 30-hit super. Team damage increased in three tested sequences.</p></div>
+<div class="milestone complete"><label for="port-2">Zero’s saber and Rekkoha</label><strong>4 / 4</strong><progress id="port-2" value="4" max="4">4 of 4</progress><p>Checked three forward HP cuts and both airborne HP spins. The earlier 16-tick delay after Rekkoha was corrected in 2.10.</p></div>
 <div class="milestone complete"><label for="port-3">New select portraits</label><strong>6 / 6</strong><progress id="port-3" value="6" max="6">6 of 6</progress><p>Dante showed Alpha on both sides and opened assist selection. Vergil and Phoenix showed Under Construction on both sides.</p></div>
 <div class="milestone complete"><label for="port-4">Entrances, taunts, wins</label><strong>27 / 27</strong><progress id="port-4" value="27" max="27">27 of 27</progress><p>All nine guests played their entrance, taunt and victory animations in Versus. Each could attack after taunting.</p></div>
 <div class="milestone complete"><label for="port-5">Tag-in contact</label><strong>18 / 18</strong><progress id="port-5" value="18" max="18">18 of 18</progress><p>All nine guests hit once from either reserve slot on P1 and P2. Blocking took zero damage. Geese originally kept the opponent grounded. A later wall test on c8e14ea confirmed one spinning launch for 13 damage from either slot and zero damage on guard.</p></div>
@@ -89,7 +110,33 @@
 <div class="milestone complete"><label for="port-22">Joe’s launch and landing</label><strong>6 / 6</strong><progress id="port-22" value="6" max="6">6 of 6</progress><p>On both sides, Zero landed seven hits on Joe. Joe recovered from a super jump heavy kick and landed after his six-hit combo against Ryu.</p></div>
 <div class="milestone complete"><label for="port-23">Selection locks</label><strong>56 / 56</strong><progress id="port-23" value="56" max="56">56 of 56</progress><p>Both sides rejected preview picks. The checks cover buttons, cursor wrap, legal picks, timeout, random selection and a missing Dante art bank.</p></div>
 <div class="milestone complete"><label for="port-24">Dante Alpha</label><strong>3 / 3</strong><progress id="port-24" value="3" max="3">3 of 3</progress><p>Million Dollars and Sky Dance landed for 31 and 11 hits in a single match. Separate tests checked guard and Devil Trigger.</p></div>
+<div class="milestone complete"><label for="port-25">Windows under Wine</label><strong>4 / 4</strong><progress id="port-25" value="4" max="4">4 of 4</progress><p>Disc Setup imported both discs. All 831 files matched Linux. Dante hit Ryu with the bundled roster and Joe after adding the R21 packs. Native Windows 11 testing is pending.</p></div>
 <!-- port-end -->
+   </div>
+  </div>
+ </section>
+ <section id="watch" class="arena">
+  <div class="wrap grid">
+   <div class="intro">
+    <p class="kicker">Flycast archive</p>
+    <h2>Dreamcast R21</h2>
+    <p class="lead">Nine guest fighters in three teams. Watch Zero open with a 29-hit Rekkoha against Terry.</p>
+   </div>
+   <div class="pick">
+    <p class="eyebrow">Select a team</p>
+    <div id="teams"></div>
+   </div>
+   <div id="screen">
+    <div class="frame">
+     <video id="player" muted playsinline preload="none" controls poster="media/zero.jpg" aria-label="Flycast gameplay, no audio"></video>
+     <button id="start" hidden aria-label="Play Team Zero"><span></span></button>
+    </div>
+    <div class="now">
+     <div aria-live="polite"><span id="name">Zero</span><span id="move">Rekkoha</span></div>
+     <button id="prev" aria-label="Previous clip">←</button>
+     <button id="next" aria-label="Next clip">→</button>
+    </div>
+    <div class="meta"><span>Flycast · 60 fps</span><span id="counter">01 / 14</span></div>
    </div>
   </div>
  </section>
@@ -102,29 +149,7 @@
   <div id="extras" hidden><h3>Team hyper combos</h3><div class="cards"></div></div>
   <noscript>Use the <a href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/tree/main/media">video directory</a> to play individual clips.</noscript>
  </section>
- <section id="build">
-  <div class="wrap instructions">
-   <div>
-    <p class="kicker">Native Linux · i386</p>
-    <h2>Playtest 2.12</h2>
-    <p><strong>Dante is playable in Alpha.</strong> Try his 31-hit Million Dollars combo or launch into an 11-hit Sky Dance. <a class="textlink" href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/blob/main/linux/native/PLAYTEST.md#playtest-212-results">Get the inputs and test results →</a></p>
-    <p>Hover over Vergil or Phoenix to see the new portraits. Both slots carry a yellow <strong>Under Construction</strong> label and stay locked.</p>
-    <p>Joe now reels upward when launched. Zero can chase him for seven hits, Terry can land six in the corner, and Ultra Rugal can reach nine with a Haohmaru assist. Watch Joe’s descent after a jumping heavy kick or a full air combo. <a class="textlink" href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/blob/main/linux/native/PLAYTEST.md#playtest-211-results">Joe’s playtest results</a></p>
-    <p>Zero can move 17 frames sooner after Rekkoha. Hold forward as the pillars fade or tap light punch to check the recovery. The one-bar super still lands 30 hits on its own and 35 after LP → LK → HP.</p>
-    <p>Zero stands closer to Mega Man’s size and keeps his saber reach. Chase a launch for seven hits, or cancel standing HP into a 35-hit Rekkoha. <a class="textlink" href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/blob/main/linux/zero.md">Try Zero’s combos ↗</a></p>
-    <p>Shadow Lady’s Drill now combos into an 11-hit laser that reaches the screen edge. Her charged attack keeps the correct poses. Zero kicks forward and spins the opponent up on tag-in, even at the wall. Shadow Lady requires a compatible local MVC1 import.</p>
-    <p>Joe’s sweep now connects through the last kick of Hurricane Tiger for 16 hits. Switch from Ryu’s beam to Haohmaru’s rising super for a 17-hit combo. <a class="textlink" href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/blob/main/linux/native/PLAYTEST.md">See inputs and timing ↗</a> The download includes Dante, both previews, SDL3, the launcher and the R21 importer.</p>
-    <a class="cta" href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/latest/download/umvc2-expansion-linux-i386.tar.gz">Download the latest Linux build <span>↓</span></a>
-   </div>
-   <div>
-    <h3>Before you play</h3>
-    <p>Bring your own UMVC2 data or USA MVC2 and Japanese CvS2 Dreamcast discs. Use <code>./play --trio</code> to play Dante and preview Vergil and Phoenix. For the nine R21 fighters, also supply the R21 mod or its nine native pack pairs.</p>
-    <p>Updating? Extract the latest build into a new folder. Reuse your game data and nine R21 pairs. Keep the new <code>extra/</code> folder for Dante, Vergil and Phoenix.</p>
-    <p>On x86-64, enable 32-bit support. Import the mod with Python 3.11 or newer.</p>
-    <p><a class="textlink" href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/blob/main/linux/PATCH_NOTES.md">Patch notes ↗</a> · <a class="textlink" href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/new?template=playtest.yml">Report a bug ↗</a></p>
-    <a class="textlink" href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion#quick-start">Get started ↗</a> · <a class="textlink" href="https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/blob/main/linux/native/PLAYTEST.md">Super inputs ↗</a>
-   </div>
-  </div>
+ <section id="dreamcast">
   <div class="wrap instructions">
    <div>
     <p class="kicker">Dreamcast · R21</p>
@@ -141,6 +166,6 @@
   </div>
  </section>
 </main>
-<footer class="wrap"><span>Independent fan project · Work in progress</span><a href="#watch">Back to player ↑</a></footer>
+<footer class="wrap"><span>Independent fan project · Work in progress</span><a href="#top">Back to downloads ↑</a></footer>
 </body>
 </html>

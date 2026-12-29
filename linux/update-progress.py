@@ -30,4 +30,4 @@ p=root / 'index.html'
 start, end = '<!-- port-start -->', '<!-- port-end -->'
 s=p.read_text()
 assert s.count(start)==s.count(end)==1
-p.write_text(s[:s.index(start)+len(start)]+f'\n<p class="kicker">Linux checks through {revision}</p>\n'+'\n'.join(bars)+'\n'+s[s.index(end):])
+p.write_text(s[:s.index(start)+len(start)]+f'\n<p class="kicker">Verified checks · {revision}</p>\n'+'\n'.join(bars)+'\n'+s[s.index(end):])

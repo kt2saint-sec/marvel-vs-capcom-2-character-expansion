@@ -1,6 +1,6 @@
 # Native Linux playtest log
 
-This page covers the experimental Linux build. The [Dreamcast R21 release](../../README.md) has a separate move set. The clips below show inputs replayed in Ultimate Versus through the native renderer. They run at half speed, without audio, and contain flashing effects.
+These clips document an earlier Linux build. See the [latest gameplay videos](https://kt2saint-sec.github.io/marvel-vs-capcom-2-character-expansion/#videos) and [current playtest notes](../PATCH_NOTES.md). The [Dreamcast R21 release](../../README.md#installation) has a separate move set. The clips below show inputs replayed in Ultimate Versus through the native renderer. They run at half speed, without audio, and contain flashing effects.
 
 ## Air attacks after Terry’s launcher
 

@@ -1,36 +1,37 @@
 name: Character playtest
-description: Report a move, input, animation or other gameplay problem in the expansion.
+description: Report a setup, input, animation or gameplay problem on Windows, Linux or Flycast.
 body:
   - type: markdown
     attributes:
-      value: Please search existing reports first. Add new evidence to a matching issue. Reports are public, so leave out personal details, local file paths and game files.
+      value: |
+        [Search open and closed reports](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues?q=is%3Aissue) first. Add new evidence to a matching issue. Reports are public. Leave out personal details, local file paths and game files.
   - type: dropdown
     id: platform
     attributes:
-      label: Which build did you play?
+      label: Which builds did you test?
+      multiple: true
       options:
+        - Ultimate Windows expansion
         - Ultimate Linux expansion
         - Dreamcast expansion on Flycast
-        - Both
     validations:
       required: true
   - type: input
     id: build
     attributes:
-      label: Build or version
-      placeholder: R21 or the Linux build ID, if known
+      label: Release and operating system
+      description: Include the Wine or Flycast version if you used one.
+      placeholder: Windows playtest 2.12 on Windows 11, Linux playtest 2.12 on Ubuntu, or R21 on Flycast
   - type: input
     id: matchup
     attributes:
-      label: Fighters and assists
+      label: Fighters and assists, if applicable
       placeholder: Zero vs. Terry, assist type A
-    validations:
-      required: true
   - type: textarea
     id: steps
     attributes:
       label: How can we reproduce it?
-      description: Include the mode, side, spacing, meter, exact inputs and how often it happens.
+      description: For setup, include the last step that worked. For gameplay, include the mode, player side, spacing, meter, exact inputs and how often it happens.
     validations:
       required: true
   - type: textarea

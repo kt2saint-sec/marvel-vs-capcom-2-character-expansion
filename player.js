@@ -85,3 +85,33 @@ player.onended = () => {
 // README previews link to a specific video, with playback under user control.
 const requested = new URLSearchParams(location.search).get('clip');
 loadClip(Math.max(0, clips.findIndex(c => c.id === requested)), false);
+
+// Load a single embedded video only when a visitor chooses to play it.
+// Plain links still work with scripts disabled or third-party frames blocked.
+let featured = null;
+let previousCover = null;
+function closeFeature() {
+  if (featured) featured.replaceWith(previousCover);
+  featured = previousCover = null;
+}
+document.querySelectorAll('[data-film]').forEach(cover => {
+  cover.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button) return;
+    event.preventDefault();
+    player.pause();
+    closeFeature();
+    const frame = document.createElement('iframe');
+    frame.src = 'https://www.youtube-nocookie.com/embed/' + cover.dataset.film + '?autoplay=1&rel=0';
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.title = cover.getAttribute('aria-label');
+    cover.replaceWith(frame);
+    previousCover = cover;
+    featured = frame;
+    frame.focus({ preventScroll:true });
+  });
+});
+player.addEventListener('play', closeFeature);
+if (requested && !location.hash && clips.some(c => c.id === requested)) {
+  byId('screen').scrollIntoView({ behavior:'instant', block:'center' });
+}

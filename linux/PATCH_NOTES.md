@@ -2,6 +2,8 @@
 
 **[Download the latest Linux playtest](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/latest/download/umvc2-expansion-linux-i386.tar.gz)** · [Checksums](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/latest) · [Setup and controls](native/distribution/README.md) · [Report a playtest issue](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/new?template=playtest.yml)
 
+On Windows, use the [Windows download and setup guide](../windows/README.md). The instructions below apply to Linux.
+
 Close the game and extract the latest download into a new folder. Reuse your `data/` and the nine R21 pairs in `guests/`. Keep the matching `extra/` folder beside `play`. The launcher uses the new packs even if you still have older copies of these three fighters in `guests/`. It leaves your files alone. For a Git install, run `git pull --ff-only` on `main`, then run `./play --check` and `./play` inside `linux/`.
 
 The download includes Dante, Vergil and Phoenix. With your own imported game data, use `./play --trio` to play Dante and preview Vergil and Phoenix. **Zero and the other eight original guests require the R21 expansion or its nine native fighter packs.**
@@ -124,9 +126,9 @@ Dante, Vergil and Phoenix now face the opposing team on both sides of character 
 
 ## Playtest 2 · All 12 fighters in one roster
 
-Pick Dante, Vergil and Phoenix together or mix them with the original nine in Ultimate Training and Versus. Find Phoenix at the top of the rightmost column and Dante and Vergil directly below Zero.
+This earlier build let players pick Dante, Vergil and Phoenix alongside the original nine in Ultimate Training and Versus. In 2.12, Dante is playable in Alpha and Vergil and Phoenix are preview-only.
 
-| Fighter | Changes to try |
+| Fighter | Changes in Playtest 2 |
 | --- | --- |
 | Dante | Launch with down or either downward diagonal + HP. Try weapon follow-ups, air finishers, Million Dollars and Devil Trigger. |
 | Vergil | Multihit attacks carry forward on clean hits. Try aerial Trick cancels, directional throws and throw escapes. |
@@ -156,6 +158,6 @@ The 2.3 executable passed 80 engine tests and 20 roster checks. Playtest 2.2 add
 
 [See inputs, damage and test conditions](native/PLAYTEST.md) · [Follow open issues](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues)
 
-When reporting a bug, include **Linux Playtest 2.3**, your team, assist type, opponent, player side, corner or midscreen position, meter and exact inputs. Keep personal information, local paths and game files out of public reports.
+When [reporting a bug](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/new?template=playtest.yml), include the playtest version you used, your Linux distribution, your team, assist type, opponent, player side, corner or midscreen position, meter and exact inputs. Keep personal information, local paths and game files out of public reports.
 
 Thanks to [djultra64](https://github.com/djultra64/UMVC2) for Ultimate Marvel vs. Capcom 2 and [gibletto and contributors](https://github.com/gibletto/mvc2-naomi-dc) for the underlying port.
