@@ -1,5 +1,5 @@
 {
-  "revision": "Linux Playtest 2.3",
+  "revision": "Linux Playtest 2.4",
   "milestones": [
     [
       "Character select",
@@ -72,6 +72,12 @@
       4,
       4,
       "Terry’s grounded HK throw dealt 16 to Ryu and forced a nearby knockdown with either direction on both sides. Earlier checks covered double jump, air Burn Knuckle and both air kicks."
+    ],
+    [
+      "Geese in Versus",
+      8,
+      8,
+      "Four midscreen strings into Double Reppuken held against Ryu guarding after the opening hit. Four command throws landed once each and recovered on both sides. Terry also tested the counters."
     ]
   ]
 }

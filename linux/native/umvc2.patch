@@ -6347,10 +6347,10 @@ index 0000000000000000000000000000000000000000..65c05f918177a9c4f458884c0fe9d8bd
 +#endif
 diff --git a/ports/port/sdl/guest_profiles.c b/ports/port/sdl/guest_profiles.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..c150d5f82ab5227d528df67715ec7ac8306c5192
+index 0000000000000000000000000000000000000000..258924a44d9703cb64d64551038565426a8d437a
 --- /dev/null
 +++ b/ports/port/sdl/guest_profiles.c
-@@ -0,0 +1,138 @@
+@@ -0,0 +1,145 @@
 +/* Private, versioned character data, never fetched or bundled with the host. */
 +#include "fighter_roster.h"
 +#include "guest_ids.h"
@@ -6414,6 +6414,13 @@ index 0000000000000000000000000000000000000000..c150d5f82ab5227d528df67715ec7ac8
 +    memcpy(wide, frame, 16);
 +    memcpy(wide, &index, sizeof index);
 +    memcpy(box, (int16_t[4]){0,128,-68,68}, 8);
++    /* Only the stationary crest of Double Reppuken (21/6). Cover the
++       trail back toward Geese's hand at point blank and in the corner. */
++    for (int i = 829; i <= 830; ++i) {
++        uint8_t *crest = data + section[7] + i * 8;
++        if (memcmp(crest, (int16_t[4]){0,24,-18,18}, 8)) return 0;
++        memcpy(crest, (int16_t[4]){12,44,-18,18}, 8);
++    }
 +    uint8_t *hits = data + section[8];
 +    uint8_t *tag = hits + 111 * 28;
 +    if (hits[84 * 28 + 1] != 0x4a || hits[20 * 28] != 13 ||
@@ -7722,6 +7729,139 @@ index 0000000000000000000000000000000000000000..dc7773f7ca2383a95ac4dd051edd8618
 +    puts("\n  ]\n}");
 +    return ferror(stdout)?1:0;
 +}
+diff --git a/ports/tests/scenarios/linux_geese.py b/ports/tests/scenarios/linux_geese.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..b571283653545cbf5895e378288c6f9bc3f224b9
+--- /dev/null
++++ b/ports/tests/scenarios/linux_geese.py
+@@ -0,0 +1,127 @@
++"""Geese in Linux Ultimate Versus. Uses two scripted pads and local packs only.
++
++python3 linux_geese.py <game directory> <data directory> <guest directory>
++"""
++from argparse import ArgumentParser
++from pathlib import Path
++from struct import unpack_from
++from tempfile import TemporaryDirectory
++
++from linux_guest_roster import GRID
++from linux_selection import VERSUS, game_symbols, run
++from linux_ultimate import controls, read_works
++
++GEESE, RYU = 67, 0
++STAND, DOWN, HELD, HIT = 0, 23, 31, 32
++# Opening presses, standing HP tick, first tick of held back, expected normals.
++STRINGS = {
++    "lp": ([(58, "b1")], 70, 62, [2, 6]),
++    "lk": ([(58, "b4")], 73, 62, [3, 6]),
++    "chain": ([(58, "b1"), (67, "b4")], 84, 62, [2, 56, 6]),
++    "jump": ([(58, "up"), (94, "b2")], 112, 100, [15, 6]),
++}
++
++
++def samples(args, side, team, presses, marks):
++    teams = (team, (RYU, 6, 22))
++    if side:
++        teams = teams[::-1]
++    script, last = controls(VERSUS, tuple(tuple((i, 0) for i in t) for t in teams), GRID)
++    start = last + 1460
++    events = [script] + [f"{start+t}:{k}" for t, k in sorted(presses)]
++    symbols = game_symbols(args.game / "umvc2")
++    with TemporaryDirectory() as tmp:
++        folder = Path(tmp) / "geese"
++        run(args.game.resolve(), folder, args.data.resolve(), None, events, start+marks[-1]+4,
++            [start+t for t in marks], 350, True,
++            dict(MVC2_STAGE="102", MVC2_RDTHREADS="1", MVC2_UNLOCK="1",
++                 MVC2_STATE_RAM="0c000000-0c000010", MVC2_EXPANSION_DIR=str(args.private.resolve())))
++        out = {}
++        for t in marks:
++            work = read_works(folder, start+t, symbols)
++            player = next(w for w in work[side::2] if w[0] and not w[0x411])
++            victim = work[1-side]
++            assert player[1] == GEESE and victim[1] == RYU
++            out[t] = player, victim
++        return out
++
++
++def contacts(frames):
++    hp = {t: unpack_from("<h", v, 0x420)[0] for t, (_, v) in frames.items()}
++    return [(t, v[0x1a2], hp[t-1]-hp[t]) for t, (_, v) in frames.items()
++            if t-1 in hp and hp[t] != hp[t-1]]
++
++
++def wave(args, side, name, delay=15):
++    lead, hp, guard, normals = STRINGS[name]
++    button = hp + delay
++    prefix, other, forward = ("p2", "", "left") if side else ("", "p2", "right")
++    keys = [(t, k) for t in range(0, 45, 5) for k in ("right", "p2left")]
++    motion = [(hp, "b2"), (button-10, "down"), (button-5, "down"),
++              (button-5, forward), (button, forward), (button, "b2")]
++    keys += [(t, prefix+k) for t, k in lead+motion]
++    keys += [(t, other+forward) for t in range(guard, button+63, 5)]
++    frames = samples(args, side, (GEESE, 62, 68), keys, range(50, button+98))
++    hits = contacts(frames)
++    rows = [row for _, row, _ in hits]
++    assert rows[:-2] == normals, hits
++    assert rows[-2] in (118, 119) and rows[-1] in (116, 117), hits
++    for i, (tick, _, damage) in enumerate(hits, 1):
++        p, v = frames[tick]
++        assert damage > 1 and v[0x1d0] == HIT
++        assert unpack_from("<h", p, 0x260)[0] == i, hits
++        if i > 1:
++            assert unpack_from("<H", v, 0x34a)[0] & 0x400, "Defender did not hold back"
++    assert all(frames[t][1][0x1d0] == HIT for t in range(hits[0][0], hits[-1][0]+1))
++    print(f"P{side+1} {name}, HP+{delay} to 236HP, {len(hits)} hits", hits)
++
++
++def throws(args, side):
++    prefix, fwd, back = ("p2", "left", "right") if side else ("", "right", "left")
++    keys = [(t, fwd) for t in range(0, 120, 5)] + [(120, "b1"), (120, "b4")]
++    windows = []
++    for i, key in enumerate(("b1", "b4", "b2", "b5")):
++        t = 300 + 200*i
++        if i == 3:  # The preceding low toss switched sides.
++            fwd, back = back, fwd
++        keys += [(k, fwd) for k in range(t-64, t-4, 5)]
++        keys += [(t, "down"), (t+5, "down"), (t+5, back), (t+10, back), (t+10, key)]
++        windows.append(range(t, t+130))
++    frames = samples(args, side, (71, GEESE, 70), [(t, prefix+k) for t, k in keys],
++                     [t for window in windows for t in window])
++    for window, row, damage in zip(windows, (50, 51, 25, 25), (19, 21, 20, 20)):
++        turn = {t: frames[t] for t in window}
++        hits = contacts(turn)
++        assert len(hits) == 1 and hits[0][1:] == (row, damage), hits
++        tick = hits[0][0]
++        held = [v for t, (_, v) in turn.items() if v[0x1d0] == HELD and t < tick]
++        assert held and all(unpack_from("<f", v, 0x38)[0] >= 0 for v in held)
++        for a, b in zip(held, held[1:]):
++            if a[0x158] == b[0x158]:
++                delta = (unpack_from("<i", b, 0x48)[0]-unpack_from("<i", a, 0x48)[0]) % 65536
++                assert min(delta, 65536-delta) <= 20*256, "Abrupt roll"
++        def gap(t):
++            p, v = turn[t]
++            return unpack_from("<f", v, 0x34)[0]-unpack_from("<f", p, 0x34)[0]
++        assert (gap(window[0])*gap(tick) < 0) == (row == 25)
++        down = [t for t, (_, v) in turn.items() if v[0x1d0] == DOWN]
++        assert down and (row == 25 or down[0] == tick), "Delayed slam"
++        assert all(w[0x1d0] == STAND for w in turn[window[-1]])
++        print(f"P{side+1} throw", hits, len(down), "samples down")
++
++
++if __name__ == "__main__":
++    parser = ArgumentParser(description=__doc__)
++    for arg in ("game", "data", "private"):
++        parser.add_argument(arg, type=Path)
++    parser.add_argument("--case", choices=(*STRINGS, "late", "throws"))
++    parser.add_argument("--side", type=int, choices=(1, 2))
++    args = parser.parse_args()
++    for side in ([args.side-1] if args.side else [0, 1]):
++        for name in ([args.case] if args.case else [*STRINGS, "late", "throws"]):
++            if name == "throws":
++                throws(args, side)
++            elif name == "late":
++                wave(args, side, "chain", 18)
++            else:
++                wave(args, side, name)
 diff --git a/ports/tests/scenarios/linux_guest_roster.py b/ports/tests/scenarios/linux_guest_roster.py
 new file mode 100644
 index 0000000000000000000000000000000000000000..e2ac0d14f503831640197b0c2132f41e9f59f463
@@ -15564,10 +15704,10 @@ index 0000000000000000000000000000000000000000..e102ce9124afc58bb091f096a643c558
 +#endif
 diff --git a/src/dc/guest_grj.c b/src/dc/guest_grj.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..d92b3df1af355ccb49b27b7ccea0b37f470d476a
+index 0000000000000000000000000000000000000000..7f57c2046a7174df7845db0ee664857c6983e826
 --- /dev/null
 +++ b/src/dc/guest_grj.c
-@@ -0,0 +1,1326 @@
+@@ -0,0 +1,1359 @@
 +/* Native adapters for R21 player commands. The pack owns the animation,
 + * frame boxes, palette and contact records. No emulated code runs here. */
 +#if defined(HOST_PORT) && defined(TARGET_DC)
@@ -16193,17 +16333,19 @@ index 0000000000000000000000000000000000000000..d92b3df1af355ccb49b27b7ccea0b37f
 +    if ((p->pl_type == G_RUGAL && (row == 116 || row == 119 ||
 +         row == 104 || row == 105 || row == 98 || row == 100)) ||
 +        (p->pl_type == G_GEESE && p->act_st == N_SPECIAL &&
-+         ((row >= 23 && row <= 25) || row == 50 || row == 51))) {
++         (row == 25 || row == 50 || row == 51))) {
 +        pos.x = (p->disp_dir ? 1 : -1) * (p->pos.x - e->pos.x);
 +        pos.y = e->pos.y - p->pos.y + DOT_Y(e->size_top) * .5f;
 +    }
++    /* The victim is horizontal at the two forward impacts. */
++    if (p->pl_type == G_GEESE && (row == 50 || row == 51)) pos.y = DOT_Y(18);
 +    e->dm_hit_w = p;
 +    e->atck_no = row;
 +    if (release) {
 +        e->pl_dir = p->pl_dir;
 +        e->pl_stance = STANCE_AIR;
-+        e->catch_type = 1;
 +        p->catch_flag = 0;
++        e->catch_type = p->pl_type == G_GEESE && (row == 50 || row == 51) ? 3 : 1;
 +    } else {
 +        combo_hit2(e, p, hd);
 +        catch_damage(p);
@@ -16250,7 +16392,11 @@ index 0000000000000000000000000000000000000000..d92b3df1af355ccb49b27b7ccea0b37f
 +{
 +    guest_bind_target(p, e);
 +    p->routine_2 = 2;
++    /* routine_3 is the paired animation clock, advanced only by the
++       thrower. Spread the old opening pause over the lift instead. */
++    p->routine_3 = 0;
 +    pl_char_set(p, 14, 3 + p->atck_level);
++    p->cg_ctr = p->atck_level == 2 ? 6 : 8;
 +}
 +
 +/* Ground 214 + one button can grab a passive opponent. Test once during
@@ -16315,16 +16461,43 @@ index 0000000000000000000000000000000000000000..d92b3df1af355ccb49b27b7ccea0b37f
 +            finish(p);
 +            return;
 +        }
-+        /* First cell marks the wait, not the release. Only consume a new
-+         * hit event after leaving it, preserving its entire 16-tick hold. */
++        ++p->routine_3;
 +        if (p->cg_ctr == 1) {
 +            pl_char_move(p);
-+            if (p->cg_type & 1) {
-+                guest_paired_hit(p, e, 23 + level, 1);
++            /* Keep the original damage ticks (46/69/22). On low, let
++               Geese lift with both arms before the backward release. */
++            int cell = current_cell(p);
++            if (level == 2) {
++                if (cell < 4) p->cg_ctr = cell == 3 ? 6 : 5;
++            } else if (cell <= 4) p->cg_ctr += 2;
++            if (level == 2 && cell == 4) {
++                guest_paired_hit(p, e, 25, 1);
 +                p->routine_2 = 3;
-+            } else if ((p->cg_type & 2) && level != 2) guest_paired_hit(p, e, 50 + level, 0);
++                p->cg_ctr += 2;
++            } else if (level != 2 && (p->cg_type & 2)) {
++                /* Drop on the actual slam. Waiting for zero-power rows
++                   23/24 played an extra impact and dust on release.
++                   Preserve the hold, ten ticks of stop and four ticks
++                   of floor recovery before the normal wake-up. */
++                e->down_timer = (level ? 28 : 39) + 10 + 4;
++                e->renda_cnt = 100;
++                guest_paired_hit(p, e, 50 + level, 1);
++                p->routine_2 = 3;
++            }
 +        } else pl_char_move(p);
-+    } else if ((p->cg_end_flag & CG_END) || pl_char_move(p) < 0) finish(p);
++    } else {
++        int next = p->routine_2 == 3 && p->cg_ctr == 1;
++        if ((p->cg_end_flag & CG_END) || pl_char_move(p) < 0) finish(p);
++        else if (next) {
++            int cell = current_cell(p);
++            /* Restore the six ticks moved into low's windup across
++               cells 4..6. On the slams take the ten ticks of new hit
++               stop out of five recovery poses. Keep every pose. */
++            if (level == 2 && cell <= 6) p->cg_ctr += 2;
++            if ((level == 0 && cell >= 9 && cell <= 13) ||
++                (level == 1 && cell >= 12 && cell <= 16)) p->cg_ctr -= 2;
++        }
++    }
 +}
 +
 +static int geese_commands(P *p)
@@ -19768,10 +19941,10 @@ index 0000000000000000000000000000000000000000..8a11f6e8a86ab50bdb3877e15b40b2c8
 +#endif
 diff --git a/src/dc/guest_player.c b/src/dc/guest_player.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..5ce2e1324e902f2ba92739b8ffd9e6e12a42c93f
+index 0000000000000000000000000000000000000000..bbe800b9e3559f9157358bd05aa944bd8a65cc00
 --- /dev/null
 +++ b/src/dc/guest_player.c
-@@ -0,0 +1,293 @@
+@@ -0,0 +1,312 @@
 +/* Playable local character profiles. The pack supplies 20-byte MVC2
 +   frames. The attack number is the first byte of the active frame. */
 +#if defined(HOST_PORT) && defined(TARGET_DC)
@@ -19847,6 +20020,17 @@ index 0000000000000000000000000000000000000000..5ce2e1324e902f2ba92739b8ffd9e6e1
 +}
 +static void strike(P *p) {
 + int next=(Uint8)p->cg_prm;
++ if(p->pl_type==G_GEESE && p->char_no.b.grp==10 && p->char_no.b.no==5 && p->tlocal[2]) {
++  /* Give the reaching punch its close-punch startup on a confirmed
++     chain. Keep all three windup poses and the original active cells. */
++  int pose=p->spr_no & SPR_NO_MASK;
++  int ticks=pose==379?2:1;
++  if(pose>=379 && pose<=381) {
++   if(p->cg_ctr>ticks)p->cg_ctr=ticks;
++   /* Step into the punch during windup only, leaving room for both bodies. */
++   if(p->em_len_x>100)p->pos.x+=(p->pl_dir?1:-1)*DOT_X(5);
++  }
++ }
 + /* Guard decisions use the preceding tick's attack list. Announce startup
 +    through active frames, but let go of guard pressure on recovery. */
 + if(next || !p->tlocal[1]) p->cg_atck_flag|=CG_ATCK_ON;
@@ -19885,6 +20069,14 @@ index 0000000000000000000000000000000000000000..5ce2e1324e902f2ba92739b8ffd9e6e1
 +  if(p->pl_type!=G_IORI && p->pl_type!=G_ROCK)s+=6;
 + } else s=low?12+3*k+n:6*k+2*n+far;
 + p->routine_2=0;p->atck_no=0;p->tlocal[1]=0;
++ if(p->pl_type==G_GEESE) {
++  /* The distance used to choose close/far is sampled before the last
++     normal finishes pushing. Reach out for a confirmed standing HP. */
++  P *e=p->target_w;
++  p->tlocal[2]=!air && !low && !k && n==2 && !p->team_no && p->combo_cnt &&
++               e && e->dm_hit_w==p && e->act_st==N_DAMAGE;
++  if(p->tlocal[2])s=5;
++ }
 + pl_char_set(p,g,s);strike(p);
 +}
 +static void move(P *p) {
@@ -20425,10 +20617,10 @@ index 0000000000000000000000000000000000000000..b8bb0931b654d40d727c05d4be82ec88
 +#endif
 diff --git a/src/dc/guest_reppuken.c b/src/dc/guest_reppuken.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..f7103b31f8c9c8b9fdb5700ae6bfa09b268df2f0
+index 0000000000000000000000000000000000000000..cefe4c585022e0baa6d111ead0d8ad4aa2957041
 --- /dev/null
 +++ b/src/dc/guest_reppuken.c
-@@ -0,0 +1,219 @@
+@@ -0,0 +1,229 @@
 +/* The two R21 ground waves share a command, but use different cast
 + * events, art, contact records and recovery effects. */
 +#if defined(HOST_PORT) && defined(TARGET_DC)
@@ -20535,7 +20727,11 @@ index 0000000000000000000000000000000000000000..f7103b31f8c9c8b9fdb5700ae6bfa09b
 +    int is_geese = p->pl_type == G_GEESE;
 +    int seq = is_geese ? (still ? 6 : 3 + p->atck_level) : p->atck_level;
 +    Float sign = p->pl_dir ? 1 : -1;
-+    Float offset = DOT_X((int)(p->scale.x * (is_geese ? 56 : 57)));
++    int heavy = is_geese && p->atck_level == 2;
++    /* Both heavy crests start out by the leading edge of the sweep.
++     * Use a fixed distance whether the opponent blocked, moved or got hit. */
++    int origin = is_geese ? (heavy ? 98 : 56) : 57;
++    Float offset = DOT_X((int)(p->scale.x * origin));
 +    P *s = work_get(0, CHAIN_SHL, LIST_TOP);
 +    if (!s) return;
 +    CHAR_PART_COPY(s, p);
@@ -20552,7 +20748,7 @@ index 0000000000000000000000000000000000000000..f7103b31f8c9c8b9fdb5700ae6bfa09b
 +    s->scale = p->scale;
 +    s->pos = p->pos;
 +    s->pos.x += sign * offset;
-+    s->spd.x = still ? 0 : sign * DOT_X(4.0f + p->atck_level);
++    s->spd.x = still ? 0 : sign * DOT_X(heavy ? 9.0f : 4.0f + p->atck_level);
 +    s->size_front = s->size_back = 48;
 +    s->size_top = 128;
 +    s->size_bottom = 8;
@@ -20642,6 +20838,12 @@ index 0000000000000000000000000000000000000000..f7103b31f8c9c8b9fdb5700ae6bfa09b
 +            }
 +            if (event & 2) spawn(p, 1);
 +        }
++    }
++    /* Keep both sweeps of Double Reppuken inside the cancel window.
++     * Do not skip the startup, wave events or the follow-through. */
++    if (g && p->atck_level == 2 && p->cg_ctr > 2) {
++        int pose = p->spr_no & SPR_NO_MASK;
++        if (pose >= 511 && pose < 525) p->cg_ctr = 2;
 +    }
 +    p->atck_no = 0;
 +    p->cg_atck_flag |= CG_ATCK_ON;
@@ -21788,10 +21990,10 @@ index 0000000000000000000000000000000000000000..64bff9339eecc23694a27a6c9e5890a4
 +};
 diff --git a/src/dc/guest_throw.c b/src/dc/guest_throw.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..23ba3777f5ce351da43da33208f86a70b4e0853c
+index 0000000000000000000000000000000000000000..a653744f972647656e636b3b366cf955401029c0
 --- /dev/null
 +++ b/src/dc/guest_throw.c
-@@ -0,0 +1,1018 @@
+@@ -0,0 +1,1017 @@
 +/* Local expansion. All group, hit and box numbers refer to each guest's own
 +   pack. No stock player's table is redirected. */
 +#if defined(HOST_PORT) && defined(TARGET_DC)
@@ -21862,7 +22064,7 @@ index 0000000000000000000000000000000000000000..23ba3777f5ce351da43da33208f86a70
 +static void hold_path( PLAYER_WORK *w, PLAYER_WORK *e, const HoldPoint *a,
 +                       int n, int t, int mirror, int pivot )
 +{
-+    int i = 0, x, y;
++    int i = 0, x, y, rot;
 +    const HoldPoint *b;
 +    CATCH_POS (*saved)[128] = w->catch_pos_tbl, path[128];
 +    Sint16 rival = w->cg_rival;
@@ -21870,6 +22072,7 @@ index 0000000000000000000000000000000000000000..23ba3777f5ce351da43da33208f86a70
 +    a += i;
 +    x = mirror && a->tick >= pivot ? -a->x : a->x;
 +    y = a->y;
++    rot = a->rot;
 +    if( i+1 < n ){
 +        int span, elapsed, target;
 +        b = a+1;
@@ -21878,10 +22081,12 @@ index 0000000000000000000000000000000000000000..23ba3777f5ce351da43da33208f86a70
 +        target = mirror && b->tick >= pivot ? -b->x : b->x;
 +        x += (target - x) * elapsed / span;
 +        y += (b->y - y) * elapsed / span;
++        if( w->pl_type == G_GEESE && w->act_st == N_SPECIAL && a->pose == b->pose )
++            rot += (Sint8)(b->rot - rot) * elapsed / span;
 +    }
 +    int turn = mirror && t >= pivot;
 +    if( w->routine_1 == PL_CATCH ) w->disp_dir = GRIP_ENTRY(w) ^ turn;
-+    path[i] = (CATCH_POS){turn ? x : -x, y, a->pose, a->face, 1, a->rot};
++    path[i] = (CATCH_POS){turn ? x : -x, y, a->pose, a->face, 1, (Uint8)rot};
 +    w->cg_rival = i;
 +    w->catch_pos_tbl = &path;
 +    catch_pos_set(w,e);
@@ -22239,47 +22444,43 @@ index 0000000000000000000000000000000000000000..23ba3777f5ce351da43da33208f86a70
 +    if( e->pos.y < e->ground_y ) e->pos.y = e->ground_y;
 +}
 +
-+/* The ordinary throw table overwrote Geese's counter offsets. Use
-+   the remaining time of each actual 14/3..5 cell, including hitstop.
-+   His high and standing counters slam in front. The low counter has a
-+   backward launch row, so roll the victim over the shoulder before it
-+   fires instead of letting an upright opponent fly through Geese. */
++/* Move the receiver on the thrower's clock. Roll from the
++   upright hold to the reclined pose before coming down on the back.
++   Angles use the engine's 256 units per turn. */
 +static void geese_counter_grip( PLAYER_WORK *w, PLAYER_WORK *e )
 +{
 +    static const HoldPoint high[] = {
-+        {0,44,13,13,1,0}, {16,44,13,5,1,0}, {22,43,22,13,1,0},
-+        {28,40,44,14,1,0}, {34,36,60,14,1,128}, {40,40,53,14,1,128},
-+        {43,50,30,14,1,128}, {46,60,0,12,0,0}, {51,61,5,12,0,0},
-+        {57,61,0,12,0,0}
++        {0,47,0,13,1,0}, {5,45,4,13,1,2}, {10,43,13,13,1,6},
++        {17,40,33,13,1,13}, {23,37,49,13,1,22}, {24,31,52,14,0,8},
++        {28,35,59,14,0,0}, {32,34,62,14,0,247}, {36,36,57,14,0,238},
++        {39,40,43,14,0,233}, {41,46,29,14,0,230}, {42,50,45,12,0,2},
++        {45,57,11,12,0,1}, {46,58,0,12,0,0}
 +    };
 +    static const HoldPoint standing[] = {
-+        {0,46,0,1,1,0}, {12,46,0,1,1,0}, {16,44,4,5,1,0},
-+        {20,39,10,5,1,0}, {25,42,16,3,1,0}, {31,44,26,13,1,0},
-+        {39,42,41,13,1,0}, {45,41,54,14,1,0}, {51,37,63,14,1,128},
-+        {57,44,50,14,1,128}, {63,55,18,12,0,0}, {66,60,9,12,0,0},
-+        {69,62,0,12,0,0}, {72,62,5,12,0,0}, {77,62,0,12,0,0}
++        {0,47,0,13,1,0}, {7,45,0,13,1,3}, {14,40,0,13,1,10},
++        {22,38,2,13,1,14}, {29,38,7,13,1,11}, {36,39,17,13,1,6},
++        {42,38,40,13,1,20}, {43,32,43,14,0,9}, {48,35,55,14,0,0},
++        {52,35,61,14,0,249}, {56,36,58,14,0,240}, {60,39,46,14,0,234},
++        {63,46,29,14,0,230}, {64,50,46,12,0,2}, {68,57,10,12,0,1},
++        {69,58,0,12,0,0}
 +    };
 +    static const HoldPoint low[] = {
-+        {0,46,0,5,1,0}, {7,45,2,5,1,0}, {11,42,15,13,1,0},
-+        {14,32,43,14,1,0}, {16,13,60,14,1,128}, {18,-13,62,14,0,128},
-+        {21,-49,37,14,0,128}
++        {0,47,0,13,1,0}, {4,44,5,13,1,3}, {8,39,21,13,1,12},
++        {11,31,42,13,1,25}, {12,20,49,14,0,5}, {14,16,58,14,0,248},
++        {16,0,62,14,0,231}, {18,-19,59,14,0,216}, {20,-40,46,14,0,204},
++        {22,-62,32,14,0,198}
 +    };
-+    static const Uint8 high_end[] = {22,28,34,40,43,46,51,57,64,71,78,85};
-+    static const Uint8 stand_end[] = {20,25,31,39,45,51,57,63,66,69,72,77,83,90,97};
-+    int grip = LO_BYTE(w->cg_rival);
-+    int end = 16;
++    int t = w->routine_3;
 +    Float before = e->pos.y;
 +    if( w->char_no.b.no == 3 ){
-+        if( grip >= 31 && grip <= 42 ) end = high_end[grip-31];
-+        hold_path(w,e,high,sizeof(high)/sizeof(*high),end-w->cg_ctr,0,0);
-+        if( !grip && w->cg_ctr > 1 && before > e->pos.y )
-+            e->pos.y = before + (e->pos.y - before) / w->cg_ctr;
++        hold_path(w,e,high,sizeof(high)/sizeof(*high),t,0,0);
++        /* Intercept an airborne attack at its actual height. */
++        if( t < 22 && before > e->pos.y )
++            e->pos.y = before + (e->pos.y - before) / (23 - t);
 +    } else if( w->char_no.b.no == 4 ){
-+        if( grip >= 16 && grip <= 30 ) end = stand_end[grip-16];
-+        hold_path(w,e,standing,sizeof(standing)/sizeof(*standing),end-w->cg_ctr,0,0);
++        hold_path(w,e,standing,sizeof(standing)/sizeof(*standing),t,0,0);
 +    } else {
-+        if( grip == 6 ) end = 22;
-+        hold_path(w,e,low,sizeof(low)/sizeof(*low),end-w->cg_ctr,0,0);
++        hold_path(w,e,low,sizeof(low)/sizeof(*low),t,0,0);
 +    }
 +}
 +

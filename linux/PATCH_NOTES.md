@@ -6,6 +6,23 @@ Close the game and extract the latest download into a new folder. Reuse your `da
 
 The download includes Dante, Vergil and Phoenix. With your own imported game data, use `./play --trio` to try those three. **Zero and the other eight original guests require the R21 expansion or its nine native fighter packs.**
 
+## Playtest 2.4 · Geese’s heavy fireball and command throws
+
+**Double Reppuken** starts farther forward. When the opening hit connects, Geese steps into his standing heavy punch so it can catch the opponent during pushback. Both waves now connect midscreen. Ryu held back after the opener in each test.
+
+| Into quarter-circle forward + HP | Hits | Damage against Ryu |
+| --- | ---: | ---: |
+| LP → LK → HP | 5 | 41 |
+| LP → HP | 4 | 33 |
+| LK → HP | 4 | 35 |
+| Jumping HP → standing HP | 4 | 38 |
+
+**Command throws** use quarter-circle back and one attack button at close range. LP and LK slam the opponent in front for 19 and 21 damage. HP and HK throw over the shoulder for 20 each. The lift and roll follow Geese’s arms, and the ground impact registers once. All four worked from both player sides against Ryu. Separate tests covered Terry’s jump-in, standing punch and low kick.
+
+The heavy wave still deals two points of chip if the opponent blocks from the start. The light wave retains its original reach.
+
+[Reproduce the checks](native/PLAYTEST.md)
+
 ## Playtest 2.3 · Zero’s effects and Terry’s throw
 
 - **Zero’s dashes** leave a blue-green trail. Try quarter-circle back with LK, HK or a single punch, then try each input in the air. The afterimages follow the direction of travel and fade as Zero stops.

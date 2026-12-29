@@ -1,6 +1,44 @@
-# Linux Playtest 2.3 · Twelve-fighter roster
+# Linux Playtest 2.4 · Twelve-fighter roster
 
-[Download](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2-3/umvc2-expansion-linux-i386.tar.gz) · [Setup and controls](distribution/README.md)
+[Download](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2-4/umvc2-expansion-linux-i386.tar.gz) · [Setup and controls](distribution/README.md)
+
+## Geese in Ultimate Versus
+
+**Double Reppuken** starts farther forward. When the opening hit connects, Geese steps into his standing heavy punch so it can catch the opponent during pushback. Both waves now connect midscreen. Ryu held back after the opener in each test.
+
+| Into quarter-circle forward + HP | Hits | Damage against Ryu |
+| --- | ---: | ---: |
+| LP → LK → HP | 5 | 41 |
+| LP → HP | 4 | 33 |
+| LK → HP | 4 | 35 |
+| Jumping HP → standing HP | 4 | 38 |
+
+**Command throws** use quarter-circle back and one attack button at close range. LP and LK slam the opponent in front for 19 and 21 damage. HP and HK throw over the shoulder for 20 each. The lift and roll follow Geese’s arms, and the ground impact registers once. All four worked from both player sides against Ryu. Separate tests covered Terry’s jump-in, standing punch and low kick.
+
+The heavy wave still deals two points of chip if the opponent blocks from the start. The light wave retains its original reach.
+
+### Reproduce the midscreen strings
+
+Use stage 102. Walk Geese and Ryu together for 45 ticks. For the five-hit route press LP at 58, LK at 67 and HP at 84. Press down at 89, down-forward at 94 and forward + HP at 99. Hold back with Ryu from 62. The combo counter should reach five without a guard gap. Delaying the whole fireball input by three ticks also worked. For the jump-in, jump at 58, press HP at 94 and standing HP at 112, then finish the motion at 127. Have Ryu hold back from 100.
+
+### Reproduce the command throws
+
+Tag Geese in from Zero and close the distance before each throw. Use the four buttons in LP, LK, HP, HK order. Reverse the last motion after the HP throw switches sides. On both pads the damage events occurred at samples 350, 569, 731 and 931. The first two put Ryu down immediately. The other two switched sides once and knocked him down on landing.
+
+The test uses two scripted pads. From the patched source tree run the following with the paths to the game executable’s directory, game data and twelve guest packs.
+
+```sh
+python3 -B ports/tests/scenarios/linux_geese.py "$GAME" "$DATA" "$GUESTS"
+```
+
+The release checks included 21 recorded replays with 4,276 samples and a separate Player 2 jump-in. Visual review covered 2,080 displayed throw frames. Matchup coverage focused on Ryu and Terry. Additional checks covered out-of-range and empty-jump misses.
+
+```text
+Roster      97a3ee8
+Executable  15db1e9e493af5a3ae75631c42687f76746e8e96d37f0494776f65b066fa3f57
+```
+
+## Results retained from Playtest 2.3
 
 [Zero effects · #66](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/66) · In Ultimate Versus against Ryu, Genmu Zero landed once for 55 with three bars. Rekkoha landed 30 times for 40 with one bar. After Sougenmu, a heavy punch with the double landed five hits for 23. The same tests passed on both player sides.
 
@@ -24,7 +62,7 @@ The defender also recovered first at both walls and in the jump test. Against an
 
 [Character select update · #64](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/64) · On both player sides, Dante, Vergil and Phoenix turn toward the opposing team. The standing poses are 28.6% wider and the team cards use closer portraits. Names use the roster lettering on character select and the life bars. The change leaves combat scale and collision boxes intact.
 
-The release executable passed 80 engine tests and 20 in-game checks with scripted controller inputs. The checks covered three selection grids, two Training teams, three Arcade starts and twelve Ultimate Versus matches. Dante, Vergil and Phoenix loaded together on Player 1 in Training. The unlocked Ultimate grid had 72 selectable tiles on each side.
+The Playtest 2.3 executable passed 80 engine tests and 20 in-game checks with scripted controller inputs. The checks covered three selection grids, two Training teams, three Arcade starts and twelve Ultimate Versus matches. Dante, Vergil and Phoenix loaded together on Player 1 in Training. The unlocked Ultimate grid had 72 selectable tiles on each side.
 
 | Versus lead | Heavy punch damage | Versus lead | Heavy punch damage |
 | --- | ---: | --- | ---: |

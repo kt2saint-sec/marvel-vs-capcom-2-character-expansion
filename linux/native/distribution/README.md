@@ -1,6 +1,8 @@
-# Linux Playtest 2.3 · Twelve guest fighters
+# Linux Playtest 2.4 · Twelve guest fighters
 
 Dante, Vergil and Phoenix ship in `extra/` beside the Linux game program, SDL3, launcher and notices. Keep that folder in place. Bring your own imported game data. For all twelve guests, add the original nine R21 fighters as described in step 3. Returning players can reuse their existing `data/` and `guests/` directories.
+
+**Geese in 2.4** · Use all twelve fighters or the R21 roster. With Geese at close range, press LP → LK → HP, then roll down, down-forward, forward and press HP. Both waves should connect. For a command throw, roll down, down-back, back and press one attack button.
 
 ## First launch
 
