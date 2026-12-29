@@ -9,8 +9,8 @@ import tarfile
 import tempfile
 import urllib.request
 
-TAG = "linux-twelve-2-10"
-SHA = "1b7dc83c3c2433d4dd00586cf48f4ae66ae2e6dd078a4905b979d20f76e7b188"
+TAG = "linux-twelve-2-11"
+SHA = "956a9a298d921ffc770518b72883f44d8bebfa2d0714d451f9082b19ef4b5264"
 URL = ("https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion"
        f"/releases/download/{TAG}/umvc2-expansion-linux-i386.tar.gz")
 HOME = Path(__file__).resolve().parent

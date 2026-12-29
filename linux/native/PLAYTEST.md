@@ -1,6 +1,30 @@
-# Linux Playtest 2.10 · Zero’s Rekkoha recovery
+# Linux Playtest 2.11 · Joe’s launch reactions and landings
 
-[Download](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2-10/umvc2-expansion-linux-i386.tar.gz) · [Setup and controls](distribution/README.md)
+[Download](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2-11/umvc2-expansion-linux-i386.tar.gz) · [Setup and controls](distribution/README.md)
+
+## Playtest 2.11 results
+
+Native Linux i386 · SHA-256 `f462e0fdd2adcd1e1cdd313aa3953449e7b8e43a478f82f5616fd71f07392a2b`
+
+Ultimate Versus, stage 102. These are counts and damage from the same controller sequences in both builds. The first three rows test Joe as the target. The last two test his landing as the attacker.
+
+| Match and route | 2.10 hits / damage | 2.11 hits / damage |
+| --- | --- | --- |
+| Zero vs Joe, LP → LK → ↘ HP → jump forward → LP → LK → HP → HK | 3 / 35 | 7 / 66 |
+| Terry vs Joe at the right wall, LP → LK → ↓ HP → jump forward → LP → LK → HP | 3 / 25 | 6 / 44 |
+| Ultra Rugal with Haohmaru vs Joe, two low kicks into launcher and five air hits | 4 / 36 | 9 / 65 |
+| Joe vs Ryu, ↓ HP → jump forward → LP → LK → LP → LK → HP | 6 / 47 | 6 / 47 |
+| Joe with Ultra Rugal vs Ryu, two standing punches into the same air combo | 9 / 57 | 9 / 57 |
+
+**Launch and guard** · Zero’s single launcher hit on frame 76. Joe reached the same peak of 416 on frame 102 and landed on 123. He had no body hurtboxes for 24 frames in the old launch. Both Zero and Ultra Rugal now finish their combos on either side against a defender who holds back after the opener. Guarding before the opener prevented the launch in all four controls. Ultra Rugal dealt one point of chip and Zero dealt none.
+
+**Jump and landing** · On both pads, Joe’s jumping LP, HP, LK and HK dealt 5, 12, 6 and 14 against Ryu. Ryu blocked all four for zero damage. Each of twelve normal and super jump paths matched the prior build. After an early super jump HK, Joe now goes through four recovery poses before landing. A very late missed HK shows the last descending pose for one frame before touchdown.
+
+After Joe’s solo and assisted air combos, the camera can still follow Ryu far enough to leave Joe briefly above the view. Joe previously dropped from height 623 to the floor in one frame. Now he passes through height 597 and lands on frames 218 and 242 respectively.
+
+**Replay** · The source patch includes `ports/tests/scenarios/linux_joe_air.py`. Run it with Python 3 and the unstripped game directory, imported data directory and guest pack directory as its three arguments. The six matches cover both sides. For the mirrored Zero route, hold down on the airborne HP. A separate set of 14 matches as Joe covered 6,320 simulation ticks and 1,742 captured frames. Eight more matches checked Joe’s defense.
+
+The combined executable passed all 80 native tests, 20 roster checks and eight Zero checks. All 12 guest slots and optional Shadow Lady registered. These results cover Joe’s part of [issue #1](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/1) and the landings in [issue #85](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/85).
 
 ## Playtest 2.10 results
 

@@ -6,6 +6,15 @@ Close the game and extract the latest download into a new folder. Reuse your `da
 
 The download includes Dante, Vergil and Phoenix. With your own imported game data, use `./play --trio` to try those three. **Zero and the other eight original guests require the R21 expansion or its nine native fighter packs.**
 
+## Playtest 2.11 · Joe’s launch reactions and landings
+
+- Joe’s airborne hurtboxes now cover his body and raised shoulder. The old launch used a floor collision pattern for 24 frames. Launch height, hit timing and normal jump trajectories stay the same.
+- Joe can now take follow-up hits on the way up. With the same inputs against Joe, Zero went from three hits to seven, Terry from three to six in the corner, and Ultra Rugal from four to nine with Haohmaru’s assist.
+- Joe uses his recoil, knockdown and get-up poses in sequence. The return from a jumping punch or kick follows his jump arc, even after an early attack in a super jump.
+- Missed jumping attacks stop at the floor. After a high air combo sends the opponent away, Joe finishes falling before the game can move him into a ground dash.
+
+[Match results, guard checks and controller inputs](native/PLAYTEST.md#playtest-211-results)
+
 ## Playtest 2.10 · Zero’s Rekkoha recovery
 
 Zero can move **17 frames sooner** after Rekkoha. In the same match against Ryu, Zero went from recovering 16 frames later to moving one frame earlier. The last ready pose now lasts five move ticks instead of 26. All four recovery poses remain visible in the animation sequence.

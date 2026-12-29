@@ -13,6 +13,12 @@ The archive includes the three new Linux fighters. Supply your own game data and
 
 **Updating an existing install?** Close the game and extract the latest download into a new folder. Reuse your `data/` and the nine R21 pairs in `guests/`. Keep the new `extra/` folder for Dante, Vergil and Phoenix. Older copies of those three in `guests/` take priority. For a Git install, run `git pull --ff-only` on `main`, then `./play --check` inside `linux/`.
 
+### Linux Playtest 2.11 · Joe’s launch reactions and landings
+
+Joe can now take follow-up hits on the way up. With the same inputs against Joe, Zero went from three hits to seven, Terry from three to six in the corner, and Ultra Rugal from four to nine with Haohmaru’s assist.
+
+After an early jumping attack, Joe now changes pose as he descends. A missed attack ends at the floor, and Joe lands normally after his own air combo. [See the before and after results](linux/native/PLAYTEST.md#playtest-211-results).
+
 ### Linux Playtest 2.10 · Zero’s Rekkoha recovery
 
 Zero can move **17 frames sooner** after Rekkoha. In the same match against Ryu, Zero went from recovering 16 frames later to moving one frame earlier.

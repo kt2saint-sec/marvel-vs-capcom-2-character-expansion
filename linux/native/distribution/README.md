@@ -1,6 +1,12 @@
-# Linux Playtest 2.10 · The twelve expansion fighters
+# Linux Playtest 2.11 · The twelve expansion fighters
 
 Dante, Vergil and Phoenix ship in `extra/` beside the Linux game program, SDL3, launcher and notices. Keep that folder in place. Bring your own imported game data. For all twelve guests, add the original nine R21 fighters as described in step 3. Returning players can reuse their existing `data/` and `guests/` directories.
+
+**Playtest 2.11 · Joe’s launch reactions and landings**
+
+Choose Zero against Joe. From close range, press LP → LK → down-forward + HP, jump forward and press LP → LK → HP → HK. The counter should reach seven. Reverse directions when facing left.
+
+Then play as Joe. Tap down, then up, and press HK early. Watch Joe change pose as he comes down. Try ↓ + HP into a forward jump and LP → LK → LP → LK → HP against Ryu. Joe should land after the sixth hit.
 
 **Playtest 2.10 · Zero’s Rekkoha recovery**
 

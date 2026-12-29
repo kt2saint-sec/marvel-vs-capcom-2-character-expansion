@@ -33579,10 +33579,10 @@ index 0000000000000000000000000000000000000000..613ea0c7445782c5636f035903786375
 +    [G_PHOENIX] = {1432380, 0xf72d47dbu},
 diff --git a/ports/port/sdl/guest_joe_data.h b/ports/port/sdl/guest_joe_data.h
 new file mode 100644
-index 0000000000000000000000000000000000000000..46497fe019166d1cf78bf19dbe6c4e8a20d6abab
+index 0000000000000000000000000000000000000000..1ac86cc6757b30a45e0ada53d9cc5511dbbddc06
 --- /dev/null
 +++ b/ports/port/sdl/guest_joe_data.h
-@@ -0,0 +1,64 @@
+@@ -0,0 +1,118 @@
 +#ifndef GUEST_JOE_DATA_H
 +#define GUEST_JOE_DATA_H
 +#include <stdint.h>
@@ -33621,10 +33621,64 @@ index 0000000000000000000000000000000000000000..46497fe019166d1cf78bf19dbe6c4e8a
 +    for (int i = 0; i < 7; ++i) anim[NORMAL + FRAME*(1+i) + 2] = normal[i];
 +    for (int i = 0; i < 8; ++i) anim[SUPER + FRAME*(1+i) + 2] = high[i];
 +
-+    /* Jump LP 10/18 and 10/24 ran 103,104,103,104 across the transition
-+       to group 1. Leave the extension to the existing fall animation. */
-+    anim[0x6000 + FRAME*6 + 4] = 103;
-+    anim[0x6338 + FRAME*6 + 4] = 103;
++    /* Joe's extended recoil (500) reaches -103. The stock
++       378 stops at -88, missing high jabs even when they cross the
++       shoulder. Use a spare row and box for the extended airborne
++       recoil. Keep the same width, bottom and push collision. */
++    uint8_t *spare = image + section[6] + 347 * 16;
++    uint8_t *shoulder = image + section[7] + 1083 * 8;
++    if (memcmp(spare, (uint8_t[16]){0}, 16) ||
++        memcmp(shoulder, (uint8_t[8]){0}, 8)) return 0;
++    memcpy(spare, (uint16_t[8]){0,0,1083,0,0,0,1187,0}, 16);
++    memcpy(shoulder, (int16_t[4]){-6,36,-62,40}, 8);
++
++    /* Only change the checked damage cells, not shared pattern 379.
++       Its floor collision has no body hurtboxes. Use Joe's own airborne
++       rows 378 (27/36 hit reel) and 381 (27/24 recovery). Preserve the
++       engine's reaction timers, facing, cell flags and knockdown states. */
++    static const struct {
++        uint16_t offset;
++        uint8_t count;
++        uint16_t pattern;
++        uint16_t sprite[7];
++    } airborne[] = {
++        /* dm_air_char_set: air LP, medium and heavy hitstun used guard art. */
++        {0xe79c, 3, 378, {499, 500, 500}},
++        {0xe7dc, 5, 378, {499, 500, 500, 501, 501}},
++        {0xe844, 7, 378, {499, 500, 500, 501, 501, 501, 501}},
++        /* 13/16 rises, 13/21 takes over at the apex. */
++        {0xe958, 2, 378, {499, 500}},
++        {0xe9e4, 6, 378, {500, 501, 501, 502, 503, 504}},
++        /* 13/30 turns back onto his feet before jump control resumes. */
++        {0xed00, 5, 381, {502, 510, 511, 512, 103}}
++    };
++    for (size_t i = 0; i < sizeof airborne / sizeof airborne[0]; ++i) {
++        for (int j = 0; j < airborne[i].count; ++j) {
++            uint8_t *cell = anim + airborne[i].offset + FRAME*j;
++            uint32_t sprite = airborne[i].sprite[j];
++            uint16_t box = airborne[i].pattern;
++            if (sprite == 500) box = 347;
++            else if (sprite == 499) box = 381;
++            memcpy(cell + 4, &sprite, sizeof sprite);
++            memcpy(cell + 18, &box, sizeof box);
++        }
++    }
++    /* Hold the second pose on ascent instead of repeatedly snapping
++       back to the initial recoil. Each loop still takes four ticks. */
++    const uint32_t rise_hold = 0xe958 + FRAME;
++    memcpy(anim + 0xe958 + 2*FRAME, &rise_hold, sizeof rise_hold);
++
++    /* On normal knockdown, Joe rolled forward and then stood idle
++       for the entire get-up. Put floor contact in 13/26 and his own
++       seated rise (27/25) in 17/0. Tech rolls retain their own timing. */
++    static const uint32_t floor_pose[] = {505, 506, 507, 508, 509};
++    static const uint32_t get_up[] = {509, 115, 116, 117, 118, 118};
++    for (size_t i = 0; i < sizeof floor_pose / sizeof floor_pose[0]; ++i) {
++        memcpy(anim + 0xeb38 + FRAME*i + 4, &floor_pose[i], sizeof floor_pose[i]);
++    }
++    for (size_t i = 0; i < sizeof get_up / sizeof get_up[0]; ++i) {
++        memcpy(anim + 0x1654 + FRAME*i + 4, &get_up[i], sizeof get_up[i]);
++    }
 +
 +    /* Hurricane Upper 15/0 and 15/2. The two alternating damage rows
 +       share a tapered base and a wider upper funnel. These four attack
@@ -36361,6 +36415,100 @@ index 0000000000000000000000000000000000000000..e2ac0d14f503831640197b0c2132f41e
 +
 +if __name__ == "__main__":
 +    main()
+diff --git a/ports/tests/scenarios/linux_joe_air.py b/ports/tests/scenarios/linux_joe_air.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..81d4c45c07c886ee90f41f841408c90f5f9533e6
+--- /dev/null
++++ b/ports/tests/scenarios/linux_joe_air.py
+@@ -0,0 +1,88 @@
++"""Replay Joe as the launcher target and the attacker on both Ultimate pads.
++
++Run with an unstripped Linux game directory, managed data and the guest packs.
++Checks the actual hit count, damage, poses, height and return to the floor.
++"""
++from argparse import ArgumentParser
++from pathlib import Path
++from struct import unpack_from
++from tempfile import TemporaryDirectory
++
++from linux_guest_roster import GRID
++from linux_selection import VERSUS, game_symbols, run
++from linux_ultimate import controls, read_works
++from linux_trio import JOE, TEAMS, hold, hp
++
++
++def replay(args, side, active, opponent, events, ticks):
++    teams = [tuple((i, 0) for i in team) for team in (active, opponent)]
++    if side:
++        teams.reverse()
++    keys, last = controls(VERSUS, teams, GRID)
++    start = last + 1460
++    presses = [keys]
++    reverse = {"right": "left", "left": "right"} if side else {}
++    for t, chord in events:
++        for key in chord.split("+"):
++            presses.append(f"{start+t}:{'p2' if side else ''}{reverse.get(key, key)}")
++    symbols = game_symbols(args.game / "umvc2")
++    options = dict(MVC2_STAGE="102", MVC2_UNLOCK="1", MVC2_RDTHREADS="1",
++                   MVC2_EXPANSION_DIR=str(args.guests.resolve()), MVC2_STATE_RAM="0c000000-0c000010")
++    with TemporaryDirectory() as tmp:
++        folder = Path(tmp) / "match"
++        run(args.game.resolve(), folder, args.data.resolve(), None, presses, start + max(ticks) + 4,
++            [start+t for t in ticks], 350, True, options)
++        result = {}
++        for t in ticks:
++            work = read_works(folder, start+t, symbols)
++            pair = work[side], work[1-side]
++            assert (pair[0][1], pair[1][1]) == (active[0], opponent[0])
++            result[t] = pair
++        return result
++
++
++def height(w):
++    return round(unpack_from("<f", w, 0x38)[0])
++
++
++def pose(w):
++    return unpack_from("<i", w, 0x144)[0]
++
++
++def check(args, side):
++    forward = hold(0, 60, "right")
++    starter = [(66, "b1"), (78, "b4"), (90, "down+right+b2")]
++    chase = [(120, "b1"), (133, "b4"), (146, "down+b2" if side else "b2"), (159, "b5")]
++    frames = replay(args, side, (71, 62, 60), (JOE, 22, 6),
++                    forward + starter + hold(110, 120, "up+right") + chase,
++                    [120, 124, 139, 156, 175, 240])
++    assert height(frames[120][1]) > 300
++    for count, tick in enumerate((124, 139, 156, 175), 4):
++        target = frames[tick][1]
++        assert unpack_from("<h", target, 0x26c)[0] == count, (side, tick, count)
++        assert height(target) > 0
++    assert hp(frames[240][1]) == 78 and frames[240][1][0x1d0] == 0
++
++    joe, ryu = TEAMS[JOE], (0, 22, 6)
++    ticks = [45, 56, 65, 78, 86]
++    frames = replay(args, side, joe, ryu, [(5, "down"), (10, "up"), (23, "b5")], ticks)
++    assert [pose(frames[t][0]) for t in ticks] == [101, 102, 103, 104, 105]
++    assert height(frames[86][0]) == 0
++
++    air = [(106 + 11*i, button) for i, button in enumerate(("b1", "b4", "b1", "b4", "b2"))]
++    frames = replay(args, side, joe, ryu, forward + [(85, "down+b2")] +
++                    hold(96, 106, "up+right") + air, [193, 194, 217, 218, 226])
++    assert hp(frames[193][1]) == 97
++    assert height(frames[193][0]) > height(frames[194][0]) > 500
++    assert 0 < height(frames[217][0]) < 70 and height(frames[218][0]) == 0
++    assert frames[226][0][0x1d0] == 0
++    print(f"P{side+1} Joe: launcher target, super jump HK and six-hit landing passed", flush=True)
++
++
++if __name__ == "__main__":
++    parser = ArgumentParser(description=__doc__)
++    for name in ("game", "data", "guests"):
++        parser.add_argument(name, type=Path)
++    args = parser.parse_args()
++    for side in (0, 1):
++        check(args, side)
 diff --git a/ports/tests/scenarios/linux_phoenix.py b/ports/tests/scenarios/linux_phoenix.py
 new file mode 100644
 index 0000000000000000000000000000000000000000..82129505b055479e262859acc1c6bbc1ed458f73
@@ -49811,10 +49959,10 @@ index 0000000000000000000000000000000000000000..8a11f6e8a86ab50bdb3877e15b40b2c8
 +#endif
 diff --git a/src/dc/guest_player.c b/src/dc/guest_player.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..0e8c757d6fb4e4d0095cf62bc0a755575c7ac09d
+index 0000000000000000000000000000000000000000..6b44232e87eb5a3bb5998f3d97bc446fd26b2800
 --- /dev/null
 +++ b/src/dc/guest_player.c
-@@ -0,0 +1,324 @@
+@@ -0,0 +1,325 @@
 +/* Playable local character profiles. The pack supplies 20-byte MVC2
 +   frames. The attack number is the first byte of the active frame. */
 +#if defined(HOST_PORT) && defined(TARGET_DC)
@@ -49954,10 +50102,11 @@ index 0000000000000000000000000000000000000000..0e8c757d6fb4e4d0095cf62bc0a75557
 + if(air) {
 +  if(p->sjump_flag) pl_sjump_ctrl(p);
 +  pl_jump_move(p);pl_sjump_top_ck(p);
-+  /* Vergil's jumping normals end at the floor. pl_land_ck otherwise
++  /* Joe and Vergil end jumping normals at the floor. pl_land_ck otherwise
 +     grants an unconfirmed normal 20 dots below ground to become active. */
-+  if(p->pl_type==G_VERGIL ? pl_land_y_ck(p,p->pos.y) : pl_land_ck(p)) {
-+   if(p->pl_type==G_VERGIL)p->atck_no=0;
++  int floor_landing = p->pl_type==G_VERGIL || p->pl_type==G_JOE;
++  if(floor_landing ? pl_land_y_ck(p,p->pos.y) : pl_land_ck(p)) {
++   if(floor_landing)p->atck_no=0;
 +   pl_land_set(p);return;
 +  }
 + } else {
@@ -55260,10 +55409,10 @@ index 18951a19026e80c842e73c870a7c138561c1d946..d8644f2cb168c5b6794e60bc8be58091
  	memset( &stage_work, 0, sizeof( stage_work ) ) ;
  	memset( &scr_work, 0, sizeof( scr_work ) ) ;
 diff --git a/src/pl_char.c b/src/pl_char.c
-index 71afe5c3f0e24a5bc1834772a6b2c9f05983fe65..7f94ee4ee206b271dec81bd9551e2ac412663b49 100644
+index 71afe5c3f0e24a5bc1834772a6b2c9f05983fe65..bda478f8365362456dbbf340e1ea4b882bddc155 100644
 --- a/src/pl_char.c
 +++ b/src/pl_char.c
-@@ -12,7 +12,111 @@
+@@ -12,7 +12,136 @@
  #include "fighter_mods.h"
  #include "fighter_audio.h"
  #include "vega_def.h"
@@ -55368,15 +55517,40 @@ index 71afe5c3f0e24a5bc1834772a6b2c9f05983fe65..7f94ee4ee206b271dec81bd9551e2ac4
 +	if( duration && duration < w->cg_ctr ) w->cg_ctr = duration ;
 +}
 +
++/* A normal can finish anywhere on Joe's jump arc. The jump return
++   repeats its last cell every four ticks. Pick the picture on each
++   cell load from vertical speed relative to the remaining drop, so
++   finishing an attack early cannot hold the landing pose at the apex.
++   Only the picture changes. Keep attack timing, boxes and cancel flags. */
++static void joe_air_return( PLAYER_WORK *w )
++{
++	unsigned group = w->char_no.b.grp, no = w->char_no.b.no ;
++	if( w->chain_no != CHAIN_PL ) return ;
++	if( !( group == Char_Jump && no >= 9 && no <= 11 ) &&
++	    !( group == 10 && no >= 18 && no <= 29 && w->act_st == N_NML_ATCK &&
++	       w->spr_no >= 102 && w->spr_no <= 104 ) ) return ;
++	Float y = w->pos.y - w->ground_y, v = w->spd.y ;
++	if( y <= 0.0f ) return ;
++	/* v^2 + 2gh is the squared speed at the floor. Match the tuck,
++	   opening and extension of the normal and super jump arcs. */
++	Float speed2 = v * v, floor2 = speed2 + 2.0f * DOT_Y( 0.375f ) * y ;
++	if( v > 0.0f ) w->spr_no = speed2 > 0.04f * floor2 ? 100 : 101 ;
++	else if( speed2 < 0.0225f * floor2 ) w->spr_no = 101 ;
++	else if( speed2 < 0.16f * floor2 ) w->spr_no = 102 ;
++	else if( speed2 < 0.49f * floor2 ) w->spr_no = 103 ;
++	else w->spr_no = 104 ;
++}
++
 +#define FIGHTER_LAYERS( w ) do { \
 +	if( ( w )->pl_type == PL_VEGA ) vega_frame( w ) ; \
++	else if( ( w )->pl_type == G_JOE ) joe_air_return( w ) ; \
 +	else if( ( w )->pl_type == G_TERRY ) terry_reaction_pose( w ) ; \
 +	else if( ( w )->pl_type == G_RUGAL || ( w )->pl_type == G_HAOHMARU ) guest_normal_timing( w ) ; \
 +} while( 0 )
  extern void host_fighter_frame_se_req( PLAYER_WORK *pl_w, Uint16 code ) ;	/* sound.c */
  extern void host_fighter_anim_voice( PLAYER_WORK *pl_w, Uint8 group, Uint8 no ) ;
  /* his voice for an animation MvC2's shared code starts without a frame's sound: entrance, win, taunt, a partner's change */
-@@ -144,7 +248,21 @@ Sint8 pl_char_move( PLAYER_WORK *pl_w )
+@@ -144,7 +273,21 @@ Sint8 pl_char_move( PLAYER_WORK *pl_w )
  /****************************************************************/
  void pl_char_set( PLAYER_WORK *pl_w, Uint8 group, Uint8 no )
  {
@@ -55399,7 +55573,7 @@ index 71afe5c3f0e24a5bc1834772a6b2c9f05983fe65..7f94ee4ee206b271dec81bd9551e2ac4
  
  	pl_w->char_no.b.grp = group ;
  	pl_w->char_no.b.no = no ;
-@@ -201,6 +319,9 @@ Uint16 *get_pl_col_adrs( PLAYER_WORK *pl_w )
+@@ -201,6 +344,9 @@ Uint16 *get_pl_col_adrs( PLAYER_WORK *pl_w )
  	Uint16 *adrs ;
  
  	adrs = ( Uint16 * )pl_w->col_adrs + pl_w->pl_color * 128 ;
@@ -55913,7 +56087,7 @@ index f49a788879fe04c655d191502df0fb3d4ca748a4..c38f50651bf0cc9bef7efda149bf74f4
  }
  
 diff --git a/src/pl_sub.c b/src/pl_sub.c
-index 040f6e4332a28a77a50cb1f4068692b6b4faa3ee..9392b02cfc6d4983427b6d9df02f9e52e927651f 100644
+index 040f6e4332a28a77a50cb1f4068692b6b4faa3ee..d1a8c898a2f2b96a5dea7c996ebdb15d7a69ba52 100644
 --- a/src/pl_sub.c
 +++ b/src/pl_sub.c
 @@ -3,6 +3,9 @@
@@ -55962,7 +56136,49 @@ index 040f6e4332a28a77a50cb1f4068692b6b4faa3ee..9392b02cfc6d4983427b6d9df02f9e52
  #endif
  	pl_w->col_flag = -1 ;
  	pl_w->col_no = col_no_tbl[pl_w->work_no] ;
-@@ -1459,6 +1472,9 @@ void pl_hyper_stop_ck( PLAYER_WORK *pl_w )
+@@ -1024,6 +1037,13 @@ void pl_stage_end_ck( PLAYER_WORK *pl_w )
+ 	SCR_WORK *sw ;
+ 	Float x ;
+ 
++#if defined(HOST_PORT) && defined(TARGET_DC)
++	/* Fly Screen brings a stranded attacker back with a ground dash.
++	   When Joe's air series ends high, the opponent can get up before
++	   he lands. Keep the camera limit, but finish his jump first. */
++	int landing = pl_w->pl_type == G_JOE && pl_w->pos.y > pl_w->ground_y &&
++		( pl_w->act_st == N_SJUMP_AIR || pl_w->act_st == N_JUMP_AIR ) ;
++#endif
+ 	if( !pl_w->vital_new ) return ;
+ 	if( pl_w->act_st == N_CHANGE ) return ;
+ 	if( pl_w->act_st == N_DOWN ) return ;
+@@ -1036,6 +1056,13 @@ void pl_stage_end_ck( PLAYER_WORK *pl_w )
+ 			return ;
+ 		}
+ 		lever_clear( pl_w ) ;
++#if defined(HOST_PORT) && defined(TARGET_DC)
++		if( landing ){
++			x = sw->eye[0].x - 445.0f ;
++			if( pl_w->pos.x < x ) pl_w->pos.x = x ;
++			return ;
++		}
++#endif
+ 		stage_end_l( pl_w, em, sw ) ;
+ 	} else {
+ 		x = sw->eye[0].x + 285.0f ;
+@@ -1045,6 +1072,13 @@ void pl_stage_end_ck( PLAYER_WORK *pl_w )
+ 				return ;
+ 			}
+ 			lever_clear( pl_w ) ;
++#if defined(HOST_PORT) && defined(TARGET_DC)
++			if( landing ){
++				x = sw->eye[0].x + 445.0f ;
++				if( pl_w->pos.x > x ) pl_w->pos.x = x ;
++				return ;
++			}
++#endif
+ 			stage_end_r( pl_w, em, sw ) ;
+ 		} else if( em->routine_1 == PL_NORM ) em->fly_screen_flag = 0 ;
+ 	}
+@@ -1459,6 +1493,9 @@ void pl_hyper_stop_ck( PLAYER_WORK *pl_w )
  {
  	int i ;
  

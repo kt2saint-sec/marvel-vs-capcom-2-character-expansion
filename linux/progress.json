@@ -1,5 +1,5 @@
 {
-  "revision": "Linux Playtest 2.10",
+  "revision": "Linux Playtest 2.11",
   "milestones": [
     [
       "Character select",
@@ -132,6 +132,12 @@
       4,
       4,
       "Zero walked and started LP after both standalone Rekkoha and the standing HP combo. Walking began 17 frames earlier in both tests. The original hit counts and damage held."
+    ],
+    [
+      "Joe’s launch and landing",
+      6,
+      6,
+      "On both sides, Zero landed seven hits on Joe. Joe recovered from a super jump heavy kick and landed after his six-hit combo against Ryu."
     ]
   ]
 }
