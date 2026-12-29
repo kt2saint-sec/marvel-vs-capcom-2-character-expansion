@@ -1,8 +1,41 @@
-# Linux Playtest 2.5 · Twelve-fighter roster
+# Linux Playtest 2.6 · Twelve-fighter roster
 
-[Download](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2-5/umvc2-expansion-linux-i386.tar.gz) · [Setup and controls](distribution/README.md)
+[Download](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2-6/umvc2-expansion-linux-i386.tar.gz) · [Setup and controls](distribution/README.md)
 
-## Assist into air combo
+## Two super combos in Ultimate Versus
+
+- **Joe** · Sweep with ↓ + HK, then enter ↓ ↘ → + LP + HK. Hurricane Tiger picks the opponent up into all twelve punches, both winds and the rising kick. With the sweep, that’s **16 hits for 45 damage** and one bar against Ryu.
+- **Ryu to Haohmaru** · Put Haohmaru in the first reserve slot. Use ↓ ↘ → + both punches with Ryu, then repeat the motion as the beam connects to switch supers. Two beam hits and all fifteen sword hits make **17 hits for 29 damage** and two bars against Ryu.
+
+These numbers include the starter. Inputs assume the player is facing right. Both routes stay connected when the defender holds back after the opener. Holding the correct guard before contact still blocks them.
+
+### Reproduce the checks
+
+Use stage 102, the first assist type and five starting bars. Test against Ryu. Time the inputs from the beginning of play. Complete each quarter circle in three directions spaced five ticks apart. Press the buttons on the last direction.
+
+| Fighter order | Approach | Opener | Follow-up | Late guard |
+| --- | --- | --- | --- | --- |
+| Joe, Ultra Rugal, Haohmaru | Walk forward for 185 ticks | Sweep at 230 | Finish Hurricane Tiger at 262 | Hold back from 240 |
+| Ryu, Haohmaru, Joe | Walk forward for 65 ticks | Finish the beam input at 85 | Finish Haohmaru’s input at 149 | Hold back from 145 |
+
+For the early guard control, hold down-back from tick 219 against Joe or back from tick 80 against Ryu. On this replay, switching at tick 147 canceled the beam after one hit. Switching at 149 or 151 gave two beam hits. All three timings connected through all 15 sword hits. Joe’s 45 damage includes continuous combo scaling. The dropped combo in 2.5 reset that scaling midway through.
+
+The native test reads the defender’s combo count and attack order through the finishing hit. It checks meter use, the active team slot and both players’ recovery. Run it with the unstripped game executable and its adjacent SDL library, managed game data and all twelve guest packs.
+
+```sh
+python3 -B ports/tests/scenarios/linux_extensions.py "$GAME" "$DATA" "$GUESTS"
+```
+
+The release passed the six idle, late-guard and early-guard cases, 80 engine tests and 20 roster checks. Separate replays confirmed both late-guard routes on the other player side.
+
+[Joe’s sweep · #74](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/74) · [Haohmaru’s super change · #75](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/75)
+
+```text
+Roster      42013f8
+Executable  d5fc0b9f6ecc513e3fc40f87b7dadaea25b23c2ee372a8109b4c655a326f91bf
+```
+
+## Results retained from Playtest 2.5 · Assist into air combo
 
 Set up Ultimate Versus on stage 102 with the first assist type for each teammate. Start close to Ryu. Tap Assist 1 just before the first low kick or standing punch. Repeat that light input for the medium, then launch with down + HP. Jump up-forward and press LP → LK → LP → LK → HP. Use the opponent’s combo counter to check the assist and all five airborne hits.
 
@@ -21,9 +54,7 @@ These are successful timings at the tested speed. Other timings and matchups can
 - **Joe** retained 12 hits for 47 damage or 18 chip at point-blank range in the post-tag corner test. From farther away, the stationary wind missed. The moving wind took 17 chip against continuous guard, down from 35. Hurricane Tiger hit 15 times for 35 from standing.
 - **Snapbacks** cost one bar and dealt 10 on hit. Standing guard took one chip and kept the original fighter in play. Ultra Rugal also passed crouching guard, the other assist button and a one-tick input shift.
 
-Two attempted extensions broke in the test matchup. Joe’s sweep into Hurricane Tiger dropped after five hits. When switching supers from Ryu’s beam into Haohmaru’s rising super, the airborne target escaped after the first two cuts. Try Double Cyclone after Joe’s sweep or Haohmaru’s three-bar super after the beam.
-
-The extended move checks ran across development builds. The shipped executable passed 80 engine tests, 20 roster checks and the eleven Versus cases below. These cover three assist combos, three unguarded and three guarded snapbacks, the rising finisher and cyclone guard. Use the unstripped native executable with its SDL library, managed data and all twelve guest packs.
+The extended move checks ran across development builds. The 2.5 executable passed 80 engine tests, 20 roster checks and the eleven Versus cases below. These cover three assist combos, three unguarded and three guarded snapbacks, the rising finisher and cyclone guard. Use the unstripped native executable with its SDL library, managed data and all twelve guest packs.
 
 ```sh
 python3 -B ports/tests/scenarios/linux_trio.py "$GAME" "$DATA" "$GUESTS"

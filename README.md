@@ -13,9 +13,16 @@ The archive includes the three new Linux fighters. Supply your own game data and
 
 **Updating an existing install?** Close the game and extract the latest download into a new folder. Reuse your `data/` and the nine R21 pairs in `guests/`. Keep the new `extra/` folder for Dante, Vergil and Phoenix. Older copies of those three in `guests/` take priority. For a Git install, run `git pull --ff-only` on `main`, then `./play --check` inside `linux/`.
 
-### What changed in Linux Playtest 2.5
+### What changed in Linux Playtest 2.6
 
 **[Read the patch notes for all 12 fighters](linux/PATCH_NOTES.md)** · [Zero’s inputs and team damage](linux/zero.md) · [Report a playtest issue](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/new?template=playtest.yml)
+
+- **Joe** · Sweep with ↓ + HK, then enter ↓ ↘ → + LP + HK. Hurricane Tiger picks the opponent up into all twelve punches, both winds and the rising kick. With the sweep, that’s **16 hits for 45 damage** and one bar against Ryu.
+- **Ryu to Haohmaru** · Put Haohmaru in the first reserve slot. Use ↓ ↘ → + both punches with Ryu, then repeat the motion as the beam connects to switch supers. Two beam hits and all fifteen sword hits make **17 hits for 29 damage** and two bars against Ryu.
+
+[See the input timings and guard tests](linux/native/PLAYTEST.md)
+
+### Also included from 2.5
 
 - **Ultra Rugal** walks 12.5% faster in both directions. His close launcher now lets you follow the first hit into the air. Try down + HP or down-forward + HP, then up-forward.
 - **Haohmaru** keeps his walk speed. The long pauses between sword strikes are shorter. His quarter-circle forward + both punches now lands the last rising cut midscreen.

@@ -6,6 +6,13 @@ Close the game and extract the latest download into a new folder. Reuse your `da
 
 The download includes Dante, Vergil and Phoenix. With your own imported game data, use `./play --trio` to try those three. **Zero and the other eight original guests require the R21 expansion or its nine native fighter packs.**
 
+## Playtest 2.6 · Joe and Haohmaru combo fixes
+
+- **Joe** · Sweep with ↓ + HK, then enter ↓ ↘ → + LP + HK. Hurricane Tiger picks the opponent up into all twelve punches, both winds and the rising kick. With the sweep, that’s **16 hits for 45 damage** and one bar against Ryu.
+- **Ryu to Haohmaru** · Put Haohmaru in the first reserve slot. Use ↓ ↘ → + both punches with Ryu, then repeat the motion as the beam connects to switch supers. Two beam hits and all fifteen sword hits make **17 hits for 29 damage** and two bars against Ryu.
+
+[Input timing, guard controls and test results](native/PLAYTEST.md)
+
 ## Playtest 2.5 · Ultra Rugal, Haohmaru and Joe
 
 - **Ultra Rugal** walks 12.5% faster in both directions. His close launcher now lets you follow the first hit into the air. Try down + HP or down-forward + HP, then up-forward.
@@ -13,7 +20,7 @@ The download includes Dante, Vergil and Phoenix. With your own imported game dat
 - **Joe** has visible wind-up streaks, knee flames, a descending heel arc and punch trails. His smaller winds fade on impact and the moving wind stops after 17 blocks at the wall.
 - **Snapbacks** from these three fighters can be blocked on startup. A clean hit still brings in the selected reserve.
 
-[Assist timings, damage and known gaps](native/PLAYTEST.md)
+[Assist timings and damage](native/PLAYTEST.md)
 
 ## Playtest 2.4 · Geese’s heavy fireball and command throws
 

@@ -1,5 +1,5 @@
 {
-  "revision": "Linux Playtest 2.5",
+  "revision": "Linux Playtest 2.6",
   "milestones": [
     [
       "Character select",
@@ -84,6 +84,12 @@
       3,
       3,
       "Ultra Rugal, Haohmaru and Joe each landed a nine-hit combo against Ryu. An assist connected between the second light input and the launcher. Each fighter connected five more hits in the air."
+    ],
+    [
+      "Super combo follow-ups",
+      2,
+      2,
+      "Joe’s sweep into Hurricane Tiger landed 16 hits. Ryu’s beam into Haohmaru’s rising super landed 17. Both stayed connected against late guard and could be blocked from the start."
     ]
   ]
 }
