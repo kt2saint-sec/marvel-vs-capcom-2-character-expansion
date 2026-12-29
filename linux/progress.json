@@ -1,5 +1,5 @@
 {
-  "revision": "Linux Playtest 2.6",
+  "revision": "Linux Playtest 2.7",
   "milestones": [
     [
       "Character select",
@@ -90,6 +90,18 @@
       2,
       2,
       "Joe’s sweep into Hurricane Tiger landed 16 hits. Ryu’s beam into Haohmaru’s rising super landed 17. Both stayed connected against late guard and could be blocked from the start."
+    ],
+    [
+      "Shadow Lady moves",
+      8,
+      8,
+      "All five specials and three supers entered from controller inputs. All eight registered guard contact against a held direction and Training’s Always Guard."
+    ],
+    [
+      "Shadow Lady sound",
+      39,
+      39,
+      "Each audible fighter or shared command matched both mixer channels. A separate Linux audio capture confirmed stereo device output."
     ]
   ]
 }

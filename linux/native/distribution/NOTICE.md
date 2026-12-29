@@ -3,11 +3,13 @@
 This community Linux release modifies [UMVC2](https://github.com/djultra64/UMVC2)
 by djultra64, based on the [decompilation and PC port](https://github.com/gibletto/mvc2-naomi-dc)
 by gibletto and contributors. It adds local support for nine R21 fighters plus Dante, Vergil and Phoenix.
-The [corresponding source and build files for linux-twelve-2-6](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/tree/linux-twelve-2-6/linux/native)
+The [corresponding source and build files for linux-twelve-2-7](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/tree/linux-twelve-2-7/linux/native)
 are available under the [GNU AGPL version 3](LICENSE) for contributor-authored
 work, subject to the [original project notice](licenses/project.md).
 
 ## Third-party components
+
+- The optional MVC1 action runtime uses [Musashi](licenses/Musashi.txt), including [SoftFloat](licenses/SoftFloat.txt).
 
 - [SDL3](licenses/SDL3.txt) supplies the bundled Linux runtime.
 - [libchdr](licenses/libchdr.txt) reads CHD images and includes

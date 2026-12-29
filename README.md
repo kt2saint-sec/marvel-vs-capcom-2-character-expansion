@@ -13,7 +13,13 @@ The archive includes the three new Linux fighters. Supply your own game data and
 
 **Updating an existing install?** Close the game and extract the latest download into a new folder. Reuse your `data/` and the nine R21 pairs in `guests/`. Keep the new `extra/` folder for Dante, Vergil and Phoenix. Older copies of those three in `guests/` take priority. For a Git install, run `git pull --ff-only` on `main`, then `./play --check` inside `linux/`.
 
-### What changed in Linux Playtest 2.6
+### Linux Playtest 2.7 · Shadow Lady and Linux audio
+
+Shadow Lady is selectable in Ultimate with a compatible local MVC1 import. All five specials and three supers use their original move handlers. Blocking works with a held direction or Training’s Always Guard. Big Bang Laser uses the full widescreen viewport. Final Mission shows the ground impact for Hulk, Strider and Venom. Linux audio retries through PulseAudio when the 32-bit ALSA default cannot open.
+
+[Installation and selection](linux/native/distribution/README.md#shadow-lady) · [Inputs and tests](linux/native/PLAYTEST.md)
+
+### Also included from 2.6
 
 **[Read the patch notes for all 12 fighters](linux/PATCH_NOTES.md)** · [Zero’s inputs and team damage](linux/zero.md) · [Report a playtest issue](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/new?template=playtest.yml)
 

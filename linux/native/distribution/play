@@ -51,6 +51,14 @@ EXTRA = {
     "phoenix-dark.fac": "6d695df89d5196acdf9b88e984375fca5ff7b372eb4de51ebf1888269cccc6f7",
 }
 
+SHADOW = {
+    "native-clips.bin": (1583440, "44395eb1569d23fe97641ec367fa6e3cbd896bb4a240ff17e9b6f5cedb9f10cf"),
+    "native-cpu.bin": (8388608, "0880ce0825c76ecbb7738284272593f5e49db743eea3a514d943a4d197b10071"),
+    "native-poses.bin": (1744, "3ade2fe7818b565a72165c44032bc8122f7e43c9c62723fa5f74efaa68fbf926"),
+    "native-sounds.bin": (353756, "d040f2fab0db57e2c4e76e8a53da0922ba6187c1c25fc41cd4832fe95cfa3008"),
+    "shadow-lady.art": (219814, "b1033ef3895dc6e4d60569ff2cdf62d29c8cb608e064ef6486c7cc6789b2774f"),
+}
+
 
 def folder(var, default):
     return Path(os.environ.get(var) or default).expanduser().resolve()
@@ -151,6 +159,18 @@ def check_guests(guests, args):
             print("Optional phoenix-dark.fac missing or incompatible. "
                   "Phoenix will keep her regular portraits.")
     print(f"OK  All {len(files) // 2} guest data and art pairs", flush=True)
+    if not args.trio and not args.r21 and any(os.path.lexists(guests / n) for n in SHADOW):
+        invalid = []
+        for name, (size, digest) in SHADOW.items():
+            path = guests / name
+            if (not path.is_file() or path.stat().st_size != size
+                    or hashlib.sha256(path.read_bytes()).hexdigest() != digest):
+                invalid.append(name)
+        if invalid:
+            print("Shadow Lady unavailable. Check your local import: " + ", ".join(invalid), file=sys.stderr)
+        else:
+            files.update({name: guests / name for name in SHADOW})
+            print("OK  Shadow Lady (five imported files)", flush=True)
     return files
 
 

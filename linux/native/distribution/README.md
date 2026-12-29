@@ -1,4 +1,4 @@
-# Linux Playtest 2.6 · Twelve guest fighters
+# Linux Playtest 2.7 · Shadow Lady and the twelve expansion fighters
 
 Dante, Vergil and Phoenix ship in `extra/` beside the Linux game program, SDL3, launcher and notices. Keep that folder in place. Bring your own imported game data. For all twelve guests, add the original nine R21 fighters as described in step 3. Returning players can reuse their existing `data/` and `guests/` directories.
 
@@ -55,6 +55,17 @@ Dante, Vergil and Phoenix ship in `extra/` beside the Linux game program, SDL3, 
    | Dante, Vergil and Phoenix | `./play --trio --check` | `./play --trio` |
    | Original nine R21 guests | `./play --r21 --check` | `./play --r21` |
    | Base port | `./play --check --base` | `./play --base` |
+
+## Shadow Lady
+
+With the full roster, place the five files from your compatible local US MVC1 fighter import in `guests/` beside the launcher. Run `./play --check` and look for **Shadow Lady (five imported files)**.
+
+```text
+native-cpu.bin    native-clips.bin    native-poses.bin
+native-sounds.bin    shadow-lady.art
+```
+
+Open Training, choose Ultimate and move **down five times from Ruby Heart**. Confirm Shadow Lady, then choose her assist. She has her own select card and health-bar portrait. Her moves use the original local action, animation and sound data.
 
 ## Find the guests
 

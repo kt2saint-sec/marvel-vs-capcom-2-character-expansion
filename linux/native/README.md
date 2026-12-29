@@ -1,8 +1,10 @@
 # Twelve-fighter Linux playtest
 
-**[Download the Linux build](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2-6/umvc2-expansion-linux-i386.tar.gz)** · [Player guide](distribution/README.md) · [Inputs and test results](PLAYTEST.md) · [Source patch](umvc2.patch)
+**[Download the Linux build](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2-7/umvc2-expansion-linux-i386.tar.gz)** · [Player guide](distribution/README.md) · [Inputs and test results](PLAYTEST.md) · [Source patch](umvc2.patch)
 
 This build adds Terry Bogard, Kyo Kusanagi, Iori Yagami, Rock Howard, Geese Howard, Joe Higashi, Haohmaru, Ultra Rugal, Zero, Dante, Vergil and Phoenix to Ultimate Training and Versus. Use the archive for a prebuilt i386 executable, SDL3 and three Linux guest packs. Supply the game data and compatible R21 packs separately.
+
+Shadow Lady uses a compatible five-file import alongside the full roster. [Install and select her](distribution/README.md#shadow-lady).
 
 ## Build from source
 

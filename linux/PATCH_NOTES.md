@@ -6,6 +6,12 @@ Close the game and extract the latest download into a new folder. Reuse your `da
 
 The download includes Dante, Vergil and Phoenix. With your own imported game data, use `./play --trio` to try those three. **Zero and the other eight original guests require the R21 expansion or its nine native fighter packs.**
 
+## Playtest 2.7 · Shadow Lady and Linux audio
+
+Shadow Lady is selectable in Ultimate with a compatible local MVC1 import. All five specials and three supers use their original move handlers. Blocking works with a held direction or Training’s Always Guard. Big Bang Laser uses the full widescreen viewport. Final Mission shows the ground impact for Hulk, Strider and Venom. Linux audio retries through PulseAudio when the 32-bit ALSA default cannot open.
+
+[Inputs and tests](native/PLAYTEST.md)
+
 ## Playtest 2.6 · Joe and Haohmaru combo fixes
 
 - **Joe** · Sweep with ↓ + HK, then enter ↓ ↘ → + LP + HK. Hurricane Tiger picks the opponent up into all twelve punches, both winds and the rising kick. With the sweep, that’s **16 hits for 45 damage** and one bar against Ryu.

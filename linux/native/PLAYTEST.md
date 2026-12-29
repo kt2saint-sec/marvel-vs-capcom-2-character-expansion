@@ -1,6 +1,29 @@
-# Linux Playtest 2.6 · Twelve-fighter roster
+# Linux Playtest 2.7 · Shadow Lady
 
-[Download](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2-6/umvc2-expansion-linux-i386.tar.gz) · [Setup and controls](distribution/README.md)
+[Download](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2-7/umvc2-expansion-linux-i386.tar.gz) · [Setup and controls](distribution/README.md)
+
+## Shadow Lady in Ultimate Training
+
+| Move | Input facing right | Meter |
+| --- | --- | ---: |
+| Miracle Drill | Quarter-circle forward + P | 0 |
+| Rainbow Missile | Quarter-circle forward + K | 0 |
+| Plasma Barrier | Forward, down, down-forward + P | 0 |
+| Sky Counter Crash | Half-circle back + K | 0 |
+| Infinity Leg | Tap K repeatedly | 0 |
+| Big Bang Laser | Quarter-circle forward + both punches | 1 |
+| Galaxy Missile | Quarter-circle forward + both kicks | 1 |
+| Final Mission | Hold back, then forward, back, forward + both kicks | 3 |
+
+All eight commands registered guard contact when the second controller held back and under Training’s Always Guard. The sound pack contains 39 audible command IDs and one silent slot. Full-length waveforms from all 39 matched the stereo mixer output. A separate capture verified both channels of the Linux output device. The device, Training and missing-pack checks use the combined executable.
+
+All eight moves also received an interruption after their own attack handler had entered. The team checks covered all six lineup positions, a delayed assist interrupting Final Mission, hyper combinations in both directions, a down-forward heavy-kick launcher, snapback, Training restart and a full-health rematch after KO. Both players regained control after the captured fighter was released.
+
+Miracle Drill’s extended hitbox begins 50 source pixels above the floor. Standing Servbot’s hurtbox ends at 50, so the drill passes over him. At the same spacing, either punch dealt five damage to jumping Servbot on both sides. Heavy Sky Counter Crash connected against standing Servbot from farther away.
+
+The roster sweep covered all 73 selectable opponents, both controller sides, and 13 move and strength combinations per side. It identified additional Final Mission impact animations when Storm and Magneto hovered above the floor. The local import includes those three four-frame programs.
+
+Tested executable SHA-256 `3fcc73f8361723e1d32953accaa5fee0d49b0c241e173e9048951b67a906006f`.
 
 ## Two super combos in Ultimate Versus
 
