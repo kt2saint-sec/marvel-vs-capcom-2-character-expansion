@@ -2,9 +2,17 @@
 
 **[Download the latest Linux playtest](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/latest/download/umvc2-expansion-linux-i386.tar.gz)** · [Checksums](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/latest) · [Setup and controls](native/distribution/README.md) · [Report a playtest issue](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/new?template=playtest.yml)
 
-Close the game and extract the latest download into a new folder. Reuse your `data/` and the nine R21 pairs in `guests/`. Keep the new `extra/` folder for Dante, Vergil and Phoenix. Local copies of those three in `guests/` take priority. For a Git install, run `git pull --ff-only` on `main`, then run `./play --check` and `./play` inside `linux/`.
+Close the game and extract the latest download into a new folder. Reuse your `data/` and the nine R21 pairs in `guests/`. Keep the matching `extra/` folder beside `play`. The launcher uses the new packs even if you still have older copies of these three fighters in `guests/`. It leaves your files alone. For a Git install, run `git pull --ff-only` on `main`, then run `./play --check` and `./play` inside `linux/`.
 
-The download includes Dante, Vergil and Phoenix. With your own imported game data, use `./play --trio` to try those three. **Zero and the other eight original guests require the R21 expansion or its nine native fighter packs.**
+The download includes Dante, Vergil and Phoenix. With your own imported game data, use `./play --trio` to play Dante and preview Vergil and Phoenix. **Zero and the other eight original guests require the R21 expansion or its nine native fighter packs.**
+
+## Playtest 2.12 · Dante Alpha and two character previews
+
+**Dante is playable in Alpha.** Look for his cyan label on Ultimate select. The new artwork follows him from character select into battle. Try Million Dollars, launch into Sky Dance, or activate Devil Trigger and take the fight into the air.
+
+**Vergil and Phoenix are under construction.** Hover over their tiles to see their new portraits. The yellow labels and padlocks mark preview slots. Neither fighter can join a team yet.
+
+[Check inputs, damage and selection results](native/PLAYTEST.md#playtest-212-results).
 
 ## Playtest 2.11 · Joe’s launch reactions and landings
 

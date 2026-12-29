@@ -1,6 +1,10 @@
-# Linux Playtest 2.11 · The twelve expansion fighters
+# Linux Playtest 2.12 · Dante Alpha and two character previews
 
-Dante, Vergil and Phoenix ship in `extra/` beside the Linux game program, SDL3, launcher and notices. Keep that folder in place. Bring your own imported game data. For all twelve guests, add the original nine R21 fighters as described in step 3. Returning players can reuse their existing `data/` and `guests/` directories.
+**Dante is playable in Alpha.** Look for his cyan label on Ultimate select. The new artwork follows him from character select into battle. Try Million Dollars, launch into Sky Dance, or activate Devil Trigger and take the fight into the air.
+
+**Vergil and Phoenix are under construction.** Hover over their tiles to see their new portraits. The yellow labels and padlocks mark preview slots. Neither fighter can join a team yet.
+
+Keep the matching `extra/` folder beside `play`. The launcher uses the new packs even if you still have older copies of these three fighters in `guests/`. It leaves your files alone. Supply your own game data. Add your R21 packs to play the original nine guests.
 
 **Playtest 2.11 · Joe’s launch reactions and landings**
 
@@ -48,7 +52,7 @@ With Shadow Lady facing right, enter ↓ ↘ → + LP or HP, then ↓ ↘ → + 
    ./play --prepare "MVC2.chd" "CVS2.chd"
    ```
 
-   To try the three bundled guests with just the game data, run `./play --trio`.
+   To play Dante and browse both previews with just the game data, run `./play --trio`.
 
 3. For the full roster, import the **Dreamcast R21 expansion** once with Python 3.11+
    and the original R21 folder or its Track 3 BIN. The importer reads your local
@@ -67,7 +71,7 @@ With Shadow Lady facing right, enter ↓ ↘ → + LP or HP, then ↓ ↘ → + 
    terry  kyo  iori  rock  geese  joe  haohmaru  rugal  zero
    ```
 
-   The launcher checks the nine pairs and combines them with the three bundled packs at launch. It leaves your files intact. If you supply a full twelve-pack folder, keep all three extra pairs together. An incomplete set will fail the check.
+   The launcher checks the nine pairs and combines them with the three bundled packs at launch. It leaves your files intact. The matching trio files in `extra/` always take priority.
 
    The retail discs supply the base game. The original nine require R21 or an existing set of native pairs. Owners of the matching R16 files can use the [R21 upgrade tools](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/tag/r21) first.
 
@@ -75,8 +79,8 @@ With Shadow Lady facing right, enter ↓ ↘ → + LP or HP, then ↓ ↘ → + 
 
    | Mode | Check without opening a window | Play |
    | --- | --- | --- |
-   | All 12 guests | `./play --check` | `./play` |
-   | Dante, Vergil and Phoenix | `./play --trio --check` | `./play --trio` |
+   | Nine R21 guests, Dante and two previews | `./play --check` | `./play` |
+   | Dante and two previews | `./play --trio --check` | `./play --trio` |
    | Original nine R21 guests | `./play --r21 --check` | `./play --r21` |
    | Base port | `./play --check --base` | `./play --base` |
 

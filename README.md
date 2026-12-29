@@ -1,17 +1,25 @@
 # Marvel vs. Capcom 2 Character Expansion
 
-**[Download the latest Linux playtest · 12 fighters](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/latest/download/umvc2-expansion-linux-i386.tar.gz)**　·　[Checksums and release notes](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/latest)　·　[Controls and setup](linux/native/distribution/README.md)　·　[Test results and R21 super inputs](linux/native/PLAYTEST.md)
+**[Download the latest Linux playtest · Dante Alpha](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/latest/download/umvc2-expansion-linux-i386.tar.gz)**　·　[Checksums and release notes](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/latest)　·　[Controls and setup](linux/native/distribution/README.md)　·　[Test results and R21 super inputs](linux/native/PLAYTEST.md)
 
-**Dante, Vergil and Phoenix join the same Ultimate roster as Terry, Kyo, Iori, Rock, Geese, Joe, Haohmaru, Ultra Rugal and Zero.** Build a team in Training or Versus on [djultra64’s native Linux port](https://github.com/djultra64/UMVC2).
+**The nine R21 guests and Dante are playable. Vergil and Phoenix have high-resolution previews on both sides of the select screen.** Build a team in Training or Versus on [djultra64’s native Linux port](https://github.com/djultra64/UMVC2).
 
 | What you have | What to run after setup |
 | --- | --- |
-| UMVC2 game data and the original nine R21 guest packs | `./play` for all 12 fighters |
-| UMVC2 game data only | `./play --trio` for Dante, Vergil and Phoenix |
+| UMVC2 game data and the original nine R21 guest packs | `./play` for the nine guests and Dante, plus two previews |
+| UMVC2 game data only | `./play --trio` to play Dante and preview Vergil and Phoenix |
 
-The archive includes the three new Linux fighters. Supply your own game data and, for the full roster, your **Dreamcast R21 expansion** or its nine native pack pairs.
+The archive includes Dante and both previews. Supply your own game data and, for the full roster, your **Dreamcast R21 expansion** or its nine native pack pairs.
 
-**Updating an existing install?** Close the game and extract the latest download into a new folder. Reuse your `data/` and the nine R21 pairs in `guests/`. Keep the new `extra/` folder for Dante, Vergil and Phoenix. Older copies of those three in `guests/` take priority. For a Git install, run `git pull --ff-only` on `main`, then `./play --check` inside `linux/`.
+**Updating an existing install?** Close the game and extract the latest download into a new folder. Reuse your `data/` and the nine R21 pairs in `guests/`. Keep the matching `extra/` folder beside `play`. The launcher uses the new packs even if you still have older copies of these three fighters in `guests/`. It leaves your files alone. For a Git install, run `git pull --ff-only` on `main`, then `./play --check` inside `linux/`.
+
+### Linux Playtest 2.12 · Dante Alpha and two character previews
+
+**Dante is playable in Alpha.** Look for his cyan label on Ultimate select. The new artwork follows him from character select into battle. Try Million Dollars, launch into Sky Dance, or activate Devil Trigger and take the fight into the air.
+
+**Vergil and Phoenix are under construction.** Hover over their tiles to see their new portraits. The yellow labels and padlocks mark preview slots. Neither fighter can join a team yet.
+
+[See the combo inputs, damage and selection tests](linux/native/PLAYTEST.md#playtest-212-results).
 
 ### Linux Playtest 2.11 · Joe’s launch reactions and landings
 
@@ -51,7 +59,7 @@ Shadow Lady is selectable in Ultimate with a compatible local MVC1 import. All f
 
 ### Also included from 2.6
 
-**[Read the patch notes for all 12 fighters](linux/PATCH_NOTES.md)** · [Zero’s inputs and team damage](linux/zero.md) · [Report a playtest issue](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/new?template=playtest.yml)
+**[Read the patch notes for the nine guests and Dante, plus two previews](linux/PATCH_NOTES.md)** · [Zero’s inputs and team damage](linux/zero.md) · [Report a playtest issue](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/new?template=playtest.yml)
 
 - **Joe** · Sweep with ↓ + HK, then enter ↓ ↘ → + LP + HK. Hurricane Tiger picks the opponent up into all twelve punches, both winds and the rising kick. With the sweep, that’s **16 hits for 45 damage** and one bar against Ryu.
 - **Ryu to Haohmaru** · Put Haohmaru in the first reserve slot. Use ↓ ↘ → + both punches with Ryu, then repeat the motion as the beam connects to switch supers. Two beam hits and all fifteen sword hits make **17 hits for 29 damage** and two bars against Ryu.

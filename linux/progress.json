@@ -1,11 +1,11 @@
 {
-  "revision": "Linux Playtest 2.11",
+  "revision": "Linux Playtest 2.12",
   "milestones": [
     [
-      "Character select",
-      12,
-      12,
-      "All 12 guests appeared on both sides of Ultimate select. Each landed a heavy punch in a separate Versus match. Dante, Vergil and Phoenix also loaded together in Training. The menu check below covers those three. Zero’s checks cover movement, specials and supers. The other checks cover the original R21 guests."
+      "Playable guests",
+      10,
+      10,
+      "The original nine and Dante each landed a heavy punch in Ultimate Versus. Vergil and Phoenix are preview-only slots."
     ],
     [
       "Zero’s dashes and supers",
@@ -20,10 +20,10 @@
       "Checked forward HP, both airborne HP spins and Rekkoha on both sides. Ryu recovered 16 ticks before Zero after the 30-hit super. Team damage increased in three tested sequences."
     ],
     [
-      "Menu poses and names",
+      "New select portraits",
       6,
       6,
-      "Dante, Vergil and Phoenix face inward on Player 1 and Player 2. Checked the wider poses, roster lettering and team cards through assist selection and confirmation."
+      "Dante showed Alpha on both sides and opened assist selection. Vergil and Phoenix showed Under Construction on both sides."
     ],
     [
       "Entrances, taunts, wins",
@@ -138,6 +138,18 @@
       6,
       6,
       "On both sides, Zero landed seven hits on Joe. Joe recovered from a super jump heavy kick and landed after his six-hit combo against Ryu."
+    ],
+    [
+      "Selection locks",
+      56,
+      56,
+      "Both sides rejected preview picks. The checks cover buttons, cursor wrap, legal picks, timeout, random selection and a missing Dante art bank."
+    ],
+    [
+      "Dante Alpha",
+      3,
+      3,
+      "Million Dollars and Sky Dance landed for 31 and 11 hits in a single match. Separate tests checked guard and Devil Trigger."
     ]
   ]
 }

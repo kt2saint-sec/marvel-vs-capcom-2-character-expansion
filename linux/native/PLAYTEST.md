@@ -1,6 +1,29 @@
-# Linux Playtest 2.11 · Joe’s launch reactions and landings
+# Linux Playtest 2.12 · Dante Alpha and two character previews
 
-[Download](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2-11/umvc2-expansion-linux-i386.tar.gz) · [Setup and controls](distribution/README.md)
+[Download](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2-12/umvc2-expansion-linux-i386.tar.gz) · [Setup and controls](distribution/README.md)
+
+## Playtest 2.12 results
+
+Native Linux i386 · SHA-256 `fbab4aa281fd5cbfb5f38a44291e7d23f0de8ff0e3f651c19441e22e3f52faeb`
+
+### Dante against Haohmaru
+
+Face right for these inputs. Reverse horizontal directions when facing left. PP means LP + HP. KK means LK + HK.
+
+| Route | Result |
+| --- | --- |
+| LP → LP → HP → ↓ ↘ → + PP, then alternate punches | Million Dollars reached 31 hits for 54 damage and spent one bar. |
+| ↓ + HP → jump → LP → LP → HP → ↓ ↘ → + HK | The full route through Sky Dance reached 11 hits for 38 damage. Both fighters recovered on the ground. |
+| Jump → ↓ ↘ → + HK against held back | Two blocked contacts for 2 chip. Dante could act again with LP. |
+| ↓ ↙ ← + KK → jump → ↓ ↘ → + HK | Devil Trigger spent one bar. The airborne follow-up hit twice for 6. Dante landed and recovered. |
+
+### Character select and regressions
+
+Both controllers hovered Vergil and Phoenix, then tried all six buttons. Neither player could confirm either fighter. Moving to an available fighter still worked. The 56 selection checkpoints include random movement, a forced timer expiry and missing HD art. Both sides could choose Dante when his art was present.
+
+The combined game passed 80 automated tests. All ten playable guests connected with HP in separate Ultimate Versus matches. The original nine need the R21 packs. The optional Shadow Lady import registered separately.
+
+Earlier results below describe their respective releases. Vergil and Phoenix remain locked in 2.12.
 
 ## Playtest 2.11 results
 

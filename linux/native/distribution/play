@@ -33,22 +33,29 @@ GUESTS = {
     "haohmaru": (69,  955256, 0x3B0732EA),
     "rugal":    (70, 1163664, 0x7AD313A2),
     "zero":     (71,  940596, 0x607DD077),
-    "dante":    (72, 1041988, 0x8D0BB0B3),
-    "vergil":   (73, 1190444, 0x86D5FEB8),
+    "dante":    (72, 1543908, 0x010FF9DB),
+    "vergil":   (73, 1355976, 0x59B1C855),
     "phoenix":  (74, 1432380, 0xF72D47DB),
 }
 
 
-# These seven files travel with this release. Never add them to the user's
-# imported R21 directory or silently replace an incomplete local conversion.
+# Version the two HD combat banks and the three portraits with the game.
+# Never let older files in the imported nine-fighter folder mask this release.
 EXTRA = {
-    "dante.art": "001c0f3d61f0465bf21db11f7db217187d89f30d77ac857c79ad27e325d02ec7",
-    "dante.dat": "d8a726cb6dcecba3512792b0368bebc0b34cf817e0c2644c361736a84fbdbcec",
-    "vergil.art": "74078571d3c21caef0e1fa5ba427a3b2edcc32ce54464b85a54e0b3671fba3bd",
-    "vergil.dat": "e9b52b7ebb27614843f8ccaea146ca50aac6b3d6746cabe17328ee2f98c1c193",
-    "phoenix.art": "4941ec4c8b47a7d67e76b4f2b6b1657e03e79be8ef88d866f61f2d2a89975f33",
-    "phoenix.dat": "1a3deb33728e255072810bdf9c2894bb4cd33c9e023268d76ff7534f957efb63",
-    "phoenix-dark.fac": "6d695df89d5196acdf9b88e984375fca5ff7b372eb4de51ebf1888269cccc6f7",
+    "dante-air.tex": (38791822, "a4ed80039025681f1ca1cf754967494062b60d0f5d1f8f55198f35ce67e4e96c"),
+    "dante-ink.tex": (134155686, "2e0b8e926f5c3d00f87d58cb7e354964ea6b9b3f6a83561b8350dab5dc0aca0a"),
+    "dante-portrait.565": (1048576, "08b10edbe3ff55f64fc65c06a4c5080be13053ca1ad5c194b716a3273a6ad43b"),
+    "dante.art": (227428, "b211b1086fb32aeb09a41af9fb4d03fb5b06cb09083fe0c8828487f3d4ae1d63"),
+    "dante.card": (1075200, "b5c731b2c9241801ec4f8e2112389b407b590345c1438a57c495f142cddf842c"),
+    "dante.dat": (1543908, "44c3ea620d001c36e8ac55a1ca72d969babdd991a65e216b52a409612148c498"),
+    "dante.foley": (1407752, "a20a5ea9947eb5df229e59bcc9d2d286a1b9344b81763ac00ed3278fda15ee85"),
+    "phoenix-dark.fac": (20162, "6d695df89d5196acdf9b88e984375fca5ff7b372eb4de51ebf1888269cccc6f7"),
+    "phoenix.art": (230638, "9b5681857a1eafc08d673f8734b2f2a5630de9d99588b1c749548904046d8231"),
+    "phoenix.card": (1075200, "4f5fb829cab9e16daa15e6f2a494e200908e67532eef439bfa9265be09faba04"),
+    "phoenix.dat": (1432380, "1a3deb33728e255072810bdf9c2894bb4cd33c9e023268d76ff7534f957efb63"),
+    "vergil.art": (228460, "2706a008a8d73a5e19f72b9bab653887e9153c9464ef37c89ede19bcba3cc9cd"),
+    "vergil.card": (1075200, "38439713e5ece79725778265ac09a59ddeb50c09b3a15aab6e7528f1ed5f2fd7"),
+    "vergil.dat": (1355976, "aa8b5de5bed06a7178f31bf15bb437d58deaa36f106e51042d79ab6130b41d41"),
 }
 
 SHADOW = {
@@ -116,10 +123,14 @@ def art_ok(path, ident):
 
 def check_extra():
     directory = ROOT / "extra"
-    for name, digest in EXTRA.items():
+    for name, (size, digest) in EXTRA.items():
         path = directory / name
-        if (not path.is_file() or path.stat().st_size > 0x180000
-                or hashlib.sha256(path.read_bytes()).hexdigest() != digest):
+        h = hashlib.sha256()
+        if path.is_file() and path.stat().st_size == size:
+            with path.open("rb") as stream:
+                for block in iter(lambda: stream.read(1024 * 1024), b""):
+                    h.update(block)
+        if h.hexdigest() != digest:
             sys.exit(f"Missing or incompatible extra/{name}. Re-extract this release "
                      "including extra/, or use --r21 for the original nine guests.")
     return directory
@@ -128,12 +139,11 @@ def check_extra():
 def check_guests(guests, args):
     files = {}
     bad = []
-    extra = None
-    if not args.r21:
-        local = not args.trio and any(os.path.lexists(guests / name) for name in EXTRA)
-        extra = guests if local else check_extra()
-        print("Using the local trio in guests/." if local else
-              "OK  Bundled Dante, Vergil and Phoenix files")
+    extra = None if args.r21 else check_extra()
+    if extra:
+        print("OK  Dante HD (Alpha), Vergil and Phoenix (Under Construction)")
+        if not args.trio and any(os.path.lexists(guests / name) for name in EXTRA):
+            print("Using the matching artwork from extra/. Local copies in guests/ are untouched.")
     for key, (ident, size, crc) in GUESTS.items():
         if (args.r21 and ident >= 72) or (args.trio and ident < 72):
             continue
@@ -146,19 +156,11 @@ def check_guests(guests, args):
         files[dat.name], files[art.name] = dat, art
     if bad:
         sys.exit("Missing or incompatible guest files\n" + ", ".join(bad) + "\n"
-                 "Supply all nine R21 pairs. If your folder contains any trio files, "
-                 "supply all three pairs or move the trio files aside to use the bundled set.\n"
-                 "Use --trio for the three bundled guests, --r21 for the original nine, "
-                 "or --base for the base port.")
-    if extra:
-        dark = extra / "phoenix-dark.fac"
-        if dark.is_file() and dark.stat().st_size <= 65536 and fac_ok(dark.read_bytes()):
-            files[dark.name] = dark
-            print("OK  Dark Phoenix portraits")
-        else:
-            print("Optional phoenix-dark.fac missing or incompatible. "
-                  "Phoenix will keep her regular portraits.")
+                 "Supply all nine R21 pairs and keep extra/ with this release.\n"
+                 "Use --trio for Dante and both previews, --r21 for the nine, or --base.")
     print(f"OK  All {len(files) // 2} guest data and art pairs", flush=True)
+    if extra:
+        files.update({name: extra / name for name in EXTRA})
     if not args.trio and not args.r21 and any(os.path.lexists(guests / n) for n in SHADOW):
         invalid = []
         for name, (size, digest) in SHADOW.items():
@@ -227,7 +229,7 @@ def main():
     roster = parser.add_mutually_exclusive_group()
     roster.add_argument("--base", action="store_true", help="play or check without the 12 guests")
     roster.add_argument("--r21", action="store_true", help="play or check the original nine R21 pairs only")
-    roster.add_argument("--trio", action="store_true", help="play or check only the three bundled guests")
+    roster.add_argument("--trio", action="store_true", help="play Dante Alpha and preview Vergil and Phoenix")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true", help="check installed files without opening the game")
     mode.add_argument("--prepare", nargs=2, metavar=("MVC2", "CVS2"),
