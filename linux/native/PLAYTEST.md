@@ -1,6 +1,12 @@
-# Linux Playtest 2.2 · Twelve-fighter roster
+# Linux Playtest 2.3 · Twelve-fighter roster
 
-[Download](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2-2/umvc2-expansion-linux-i386.tar.gz) · [Setup and controls](distribution/README.md)
+[Download](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2-3/umvc2-expansion-linux-i386.tar.gz) · [Setup and controls](distribution/README.md)
+
+[Zero effects · #66](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/66) · In Ultimate Versus against Ryu, Genmu Zero landed once for 55 with three bars. Rekkoha landed 30 times for 40 with one bar. After Sougenmu, a heavy punch with the double landed five hits for 23. The same tests passed on both player sides.
+
+For the super checks, use stage 102 with five bars. Walk toward Ryu for 55 ticks. Start the quarter-circle at 65, press the diagonal at 70 and finish with the button pair at 75. For Sougenmu, press HP at 160. Mirror directions on the opposite side. Try the six [dash routes](../zero.md) near both walls and after switching sides. At the top of a rising dash the camera can still crop Zero. The trail follows the existing movement and adds no attack boxes.
+
+**Terry** · Use forward or back + HK at close range. In four runs, Ryu lost 16 health, hit the floor, got up and returned to neutral. Run `ports/tests/scenarios/linux_terry_throw.py` with the game, data and guest directories to check all four directions and sides.
 
 [Zero update · #65](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/65) · Forward HP outside throw range landed three hits for 6 each. Jump HP landed twice for 10 and jumping down + HP landed three times for 15 in mirrored air-to-air tests. The active side of each spin lights up. Close forward HP still threw for 16. Sougenmu followed the recorded spin.
 
@@ -32,8 +38,8 @@ The release executable passed 80 engine tests and 20 in-game checks with scripte
 Each opponent started at 144 health. The opposing team rotated with the lead, so these results measure contact in those matchups. Full super, throw, tag and assist coverage for the three newcomers is still in progress.
 
 ```text
-Roster      3cf351a
-Executable  38e4171c5240407aa47a03b14ac7065f9838e9e6bdab12580840a5e432939606
+Roster      80cf8f8
+Executable  c08c10468ca442861ae66c6276ed1e924d3fa447af6cf198875e216f99f26ba0
 ```
 
 ## Playtest 1 · Original nine fighters

@@ -4567,10 +4567,10 @@ index 0000000000000000000000000000000000000000..f8bdb46e59b0886bb019725d6067e096
 +#endif
 diff --git a/ports/port/include/zero_fx.h b/ports/port/include/zero_fx.h
 new file mode 100644
-index 0000000000000000000000000000000000000000..9c97b17700b20ada7ce58b1e852e209c41f73a01
+index 0000000000000000000000000000000000000000..bbbc9fdedaea41c5ebee473909fced00065af2b0
 --- /dev/null
 +++ b/ports/port/include/zero_fx.h
-@@ -0,0 +1,13 @@
+@@ -0,0 +1,23 @@
 +#ifndef ZERO_FX_H
 +#define ZERO_FX_H
 +
@@ -4583,17 +4583,28 @@ index 0000000000000000000000000000000000000000..9c97b17700b20ada7ce58b1e852e209c
 +void host_zero_rain(ZeroFx fx, int tick, int fade);
 +void host_zero_chop(ZeroFx fx, int pose, int remaining, int stop, int striking);
 +void host_zero_wheel(ZeroFx fx, int turn, int reverse, int x, int y, int stop);
++/* Sprite-local displacement between successive afterimages. */
++typedef struct {
++    float dx, dy, opacity;
++    unsigned int tint;
++    int count;
++} ZeroTrail;
++
++ZeroTrail host_zero_motion(ZeroFx fx, int group, int seq, int tick, int pose, int level);
++void host_zero_super(ZeroFx fx, int seq, int tick, int flash, int pose);
++void host_zero_shot(ZeroFx fx, int group, int seq, int tick, int pose);
 +#endif
 diff --git a/ports/port/nl/nl_sprite.c b/ports/port/nl/nl_sprite.c
-index 727658ffe3a066925b6ef8e98690487ec28bf8ef..f74d0b693ab68b0e66abdf6117163014dfe57b46 100644
+index 727658ffe3a066925b6ef8e98690487ec28bf8ef..b2bc50a91d43933aef9542a355629109accb7fc1 100644
 --- a/ports/port/nl/nl_sprite.c
 +++ b/ports/port/nl/nl_sprite.c
-@@ -231,3 +231,5 @@ static int spr_put(const NLsprarg* a) {
+@@ -231,3 +231,6 @@ static int spr_put(const NLsprarg* a) {
      }
      return 0;
  }
 +
 +#include "zero_fx.inc"
++#include "zero_tech.inc"
 diff --git a/ports/port/nl/zero_fx.inc b/ports/port/nl/zero_fx.inc
 new file mode 100644
 index 0000000000000000000000000000000000000000..9b0cc1fde546adbb09f595d1dc48a6e01a609439
@@ -4842,6 +4853,337 @@ index 0000000000000000000000000000000000000000..9b0cc1fde546adbb09f595d1dc48a6e0
 +    ZCanvas c=z_canvas(fx);
 +    float power=fade<0 ? 1.f : fminf(1,fade*.25f);
 +    for (int lane=-1;lane<=1;++lane) z_pillar(c,lane,tick,power);
++}
+diff --git a/ports/port/nl/zero_tech.inc b/ports/port/nl/zero_tech.inc
+new file mode 100644
+index 0000000000000000000000000000000000000000..47e25f8fc5803ef236b34515e8ddf836764b67f0
+--- /dev/null
++++ b/ports/port/nl/zero_tech.inc
+@@ -0,0 +1,325 @@
++/* Zero's movement, specials and hypers. All clocks come from the move
++   being drawn. Stopping the action also stops its wake, except for the
++   owner's hyper flash which runs on its own clock. */
++static float z_unit(float t)
++{
++    return fminf(1.f, fmaxf(0.f,t));
++}
++
++/* A soft core with a hot centre. Avoid hard-edged white disks. */
++static void z_light(const ZCanvas *c, ZPoint p, float radius, uint32_t color)
++{
++    for (int i=0; i<12; ++i) {
++        ZPoint a=z_polar(p, i*.523599f, radius);
++        ZPoint b=z_polar(p, (i+1)*.523599f, radius);
++        z_band(c,p,p,b,a,z_color(.86f,color),z_color(0,color));
++    }
++}
++
++/* A ring in the plane perpendicular to the direction of travel. */
++static void z_ring(ZCanvas c, ZPoint p, float r, float h, float start, uint32_t color)
++{
++    for (int i=0;i<24;++i) {
++        float a=start+i*.2617994f, b=a+.268f;
++        float l=(i%12)/12.f;
++        ZPoint x=z_pt(p.x+r*cosf(a),p.y+h*sinf(a));
++        ZPoint y=z_pt(p.x+r*cosf(b),p.y+h*sinf(b));
++        z_line(&c,x,y,.3f+2.3f*l,.6f+2.3f*l,z_color(l,color),z_color(l+.09f,0xeaffff));
++    }
++}
++
++/* Separated, tapered bands along a local vector. Draw the head at the
++   propelling foot or blade, and the thin end behind it. */
++static void z_burst(ZCanvas c, ZPoint head, float dx, float dy, float spread, int age,
++                    uint32_t color, uint32_t edge)
++{
++    float len=sqrtf(dx*dx+dy*dy);
++    if (len<1) return;
++    float ux=dx/len, uy=dy/len;
++    for (int i=-4; i<=4; ++i) {
++        float phase=((age*7+(i+5)*17)%43)/43.f;
++        float width=spread*i*.25f;
++        float d=len*(.48f+.32f*phase+.20f*(1-fabsf(i*.25f)));
++        float offset=(i ? phase*16 : 0);
++        ZPoint a=z_pt(head.x-ux*offset-uy*width,head.y-uy*offset+ux*width);
++        ZPoint b=z_pt(a.x-ux*d-uy*width*.4f,a.y-uy*d+ux*width*.4f);
++        z_line(&c,a,b,i ? 3.f:9.f,0,z_color(.75f,color),z_color(0,color));
++        z_line(&c,a,b,i ? .9f:2.5f,0,z_color(.95f,edge),z_color(.03f,color));
++        if (i&1) z_spark(&c,z_pt(b.x+ux*7,b.y+uy*7),2+3*phase,edge);
++    }
++    z_light(&c,head,17,color);
++    z_spark(&c,head,10,edge);
++}
++
++static ZeroTrail z_trail(ZeroFx f, float dx, float dy, float opacity, uint32_t tint, int n)
++{
++    return (ZeroTrail){dx*f.sx,dy*f.sy,z_unit(opacity),tint,n};
++}
++
++/* 10/0..5 are the three grounded and three airborne Hienkyaku paths.
++   The last frame of each fast leg is part of its movement. After
++   braking, shrink the jet before dropping the duplicate poses. */
++static ZeroTrail z_hien(ZCanvas c, int seq, int age)
++{
++    static const int begin[]={4,4,4,7,5,5}, brake[]={14,24,24,200,20,24};
++    int t=age-begin[seq], end=brake[seq]-age;
++    if (t<0 || end < -2) return (ZeroTrail){0};
++    int up=seq==2 || seq==5, down=seq==3;
++    float dx=down ? 0 : up ? 7 : seq==1 ? 20+.5f*t : 25;
++    float dy=down ? -33 : up ? (seq==2 ? 25 : 20) : 0;
++    float fade=z_unit((end+3)/4.f);
++    float span=fminf(5,t+1)*fade;
++    float step=span/3.f;
++    ZPoint p=up ? z_pt(-12,19) : down ? z_pt(-4,78) : z_pt(-32,18);
++    c.f.alpha *= fade;
++    z_burst(c,p,span*dx,span*dy,15,age,0x01aade,0xd5fff5);
++    return z_trail(c.f,dx*step,dy*step,fade,0x008cba,3);
++}
++
++static void z_arc_bolt(ZCanvas c, ZPoint start, ZPoint end, int t)
++{
++    ZPoint a=start;
++    for (int i=1;i<=10;++i) {
++        float k=i*.1f;
++        float d=i==10 ? 0 : sinf(i*4.18f+1.41f*t)*5.5f;
++        ZPoint b=z_pt(start.x+k*(end.x-start.x)+d*.35f,start.y+k*(end.y-start.y)+d);
++        z_line(&c,a,b,4,2,0x8c7543fc,0xa57477ff);
++        z_line(&c,a,b,1.3f,.8f,0xfffff86a,0xffffffff);
++        a=b;
++    }
++}
++
++static ZeroTrail z_raid(ZCanvas c,int seq,int t)
++{
++    /* The gold hit follows this violet movement cue after the dash. */
++    float dx=seq==9 ? 25 : seq==10 ? 35 : 30;
++    float dy=seq==9 ? -27 : seq==10 ? 0 : 20;
++    ZPoint core=z_pt(10,49);
++    if (t>=5 && t<17) {
++        float k=(t-4)/12.f;
++        z_light(&c,core,12+22*k,0x7bdfff);
++        z_ring(c,core,40-23*k,31-17*k,t*.47f,0x857dff);
++        z_arc_bolt(c,z_pt(-27,24),core,t);
++    } else if (t>=17 && t<30) {
++        float span=fminf(3.6f,t-16);
++        z_burst(c,core,dx*span,dy*span,12,t,0x7854ff,0xafffff);
++        z_arc_bolt(c,core,z_pt(core.x-dx*span,core.y-dy*span),t);
++        return z_trail(c.f,dx*span*.44f,dy*span*.44f,.89f,0x6956cd,2);
++    }
++    return (ZeroTrail){0};
++}
++
++static void z_fire(ZCanvas c,int t,int pose)
++{
++    /* Continue the flaming edge past the first two Ryuenjin cells. */
++    float fade=z_unit((30-t)/5.f);
++    ZPoint h=z_pt(6,102);
++    c.f.alpha *=fade;
++    if (pose==333) z_wake(c,h,65, .68f,-1.7f,22,17,.78f);
++    if (pose==334) z_wake(c,h,62,1.01f,-1.15f,19,16,.72f);
++    for (int i=0;i<8;++i) {
++        float k=i/8.f;
++        float q=.5f+.5f*sinf(1.34f*t+4*i);
++        float x=h.x+41*k, y=h.y+35*k;
++        ZPoint a=z_pt(x,y),b=z_pt(x-8-12*q,y-18-29*q);
++        z_line(&c,a,b,8,0,0xffffd033,0x02ff2509);
++        z_line(&c,a,b,3,0,0xffffffb0,0x0cff8000);
++        if (i&1) z_spark(&c,b,2+q*3,0xffb943);
++    }
++}
++
++static void z_cast(ZCanvas c,int seq,int tick,int level)
++{
++    if (seq<3) {
++        static const int start[]={16,7,12};
++        int dt=tick-start[seq];
++        if (dt < -5 || dt>9) return;
++        float t=z_unit((dt+5)/6.f);
++        float a=2.13f-2.6f*t;
++        z_wake(c,z_pt(13,53),73,a,1.78f*t,22,19,z_unit((10-dt)*.125f));
++        if (dt>=0 && dt<5) z_spark(&c,z_pt(58,62),12-dt,0x80ff61);
++    } else if (tick<13) {
++        static const uint32_t colors[]={0x4fa8ff,0x60ff67,0xff9122};
++        uint32_t color=colors[level%3];
++        int air=seq==4;
++        ZPoint gun=air ? z_pt(34,39) : z_pt(52,64);
++        float f=tick<4 ? (tick+1)*.25f : (13-tick)/9.f;
++        c.f.alpha *= f;
++        z_light(&c,gun,21+10*f,color);
++        z_ring(c,gun,9+tick,8+tick*.7f,tick*.46f,color);
++        z_spark(&c,gun,6+13*f,color);
++        if (tick>=4) z_burst(c,gun,air ? -12 : -19,air ? 10 : 0,6,tick,color,0xffffff);
++    }
++}
++
++ZeroTrail host_zero_motion(ZeroFx fx, int group, int seq, int tick, int pose, int level)
++{
++    ZeroTrail none={0};
++    if (rd_discard || fx.alpha<=0 || fx.z<=0) return none;
++    ZCanvas c=z_canvas(fx);
++    if (group==2 && tick>0 && tick<15) {
++        float step=(seq ? -5 : 6)*fminf(3,tick*.5f);
++        float fade=z_unit((15-tick)*.25f);
++        c.f.alpha*=.73f*fade;
++        z_burst(c,z_pt(seq ? 17 : -25,15),step*3,0,7,tick,0x158cd4,0x86fff4);
++        return z_trail(fx,step,0,.6f*fade,0x086caa,2);
++    }
++    if (group==10) {
++        if ((unsigned)seq<6) return z_hien(c,seq,tick);
++        if (seq>=9 && seq<=11) return z_raid(c,seq,tick);
++        if (seq==6 && tick<12) {
++            /* The feint has no attacking edge. */
++            c.f.alpha *= (12-tick)*.05f;
++            z_ring(c,z_pt(0,36),32,11,.42f*tick,0x70ffd3);
++        } else if (seq==7 || seq==8) {
++            int t=tick-(seq==7 ? 12 : 17);
++            if (t<0) z_light(&c,z_pt(-12,84),fmaxf(0,18+t*2),0x6aff87);
++            else {
++                float dx=seq==7 ? 3 : 15;
++                float n=fminf(3.5f,t+1);
++                z_burst(c,z_pt(-12,54),dx*n,(-13-.9f*t)*n,10,t,0x00b87c,0xddffad);
++                z_wake(c,z_pt(5,59),76,-.94f,1.72f,19,18,.86f);
++                return z_trail(fx,dx*n*.46f,-7*n,.7f,0x12995d,2);
++            }
++        }
++    }
++    if ((group==23 || (group==25 && seq==0)) && pose>=333 && pose<=335 && tick<=29)
++        z_fire(c,tick,pose);
++    if (group==15 || (group==25 && seq==1)) z_cast(c,seq,tick,level);
++    if (group==25 && seq==2) host_zero_chop(fx,pose,6,0,tick<20);
++    return none;
++}
++
++/* Particles converge on a hand or blade tip during the cut-in. The
++   character is frozen, but the native hyper flash lasts 45 updates. */
++static void z_charge(ZCanvas c,ZPoint p,int age,float power,uint32_t color)
++{
++    float size=(18+5*sinf(.5f*age))*power;
++    c.f.alpha *= power;
++    z_light(&c,p,2.25f*size,color);
++    z_light(&c,p,size,0xe1ffff);
++    z_spark(&c,p,size*1.22f,color);
++    for (int i=0;i<12;++i) {
++        float a=i*2.4f+age*.049f;
++        float f=((age+i*11)%17)/17.f;
++        float r=8+70*(1-f)*(1-f);
++        ZPoint q=z_polar(p,a,r);
++        ZPoint b=z_polar(p,a-.14f,r+14+6*f);
++        z_line(&c,q,b,1.8f,0,z_color(.9f*f,0xf0ffff),z_color(.05f,color));
++        if (i%3==1) z_spark(&c,q,2+4*f,color);
++    }
++}
++
++static void z_genmu(ZCanvas c,int tick,int flash,int pose)
++{
++    if (tick<6) {
++        ZPoint h=pose==331 ? z_pt(49,9) : z_pt(-37,12);
++        z_light(&c,h,15+2*tick,0x78ff65);
++        z_spark(&c,h,9+tick,0x64ecff);
++    } else if (tick<=10) {
++        /* Charge travels along the raised edge, from gauntlet to tip. */
++        int lifted=pose==381;
++        ZPoint h=lifted ? z_pt(-7,110) : z_pt(0,96);
++        ZPoint tip=lifted ? z_pt(-55,126) : z_pt(-51,123);
++        float k=z_unit((tick-5)*.12f+.54f*flash/45.f);
++        if (tick==10) k=1;
++        z_line(&c,h,tip,8,4,z_color(.4f,0x47ff80),z_color(.92f,0x6fffa4));
++        z_charge(c,tip,tick+flash,k,0x3aff9e);
++        z_ring(c,tip,31-14*k,23-10*k,.23f*flash,0x82f9ff);
++        z_wake(c,z_pt(-7,57),95,2.12f,1.29f,16,20,.43f);
++    } else if (tick<26) {
++        /* Draw the missing interval from overhead to full extension.
++           The projectile takes over the leading edge at tick fifteen. */
++        float lead=tick<13 ? .98f : tick<15 ? .67f : -.36f;
++        float fade=z_unit((26-tick)/8.f);
++        float radius=tick<15 ? 115 : 108;
++        ZPoint pivot=z_pt(-5,49);
++        z_wake(c,pivot,radius,lead,2.5f-lead,41,32,fade);
++        z_wake(c,pivot,radius-16,lead+.1f,2.1f-lead,30,26,.82f*fade);
++        c.f.alpha*=fade;
++        ZPoint tip=z_polar(pivot,lead,radius);
++        z_spark(&c,tip,18,0xbaff6e);
++        if (tick>=15) {
++            z_burst(c,z_pt(91,37),72,24,18,tick,0x1ace62,0xeaff99);
++            z_ring(c,z_pt(86,44),12,52,.2f*tick,0xc6ff85);
++        }
++    }
++}
++
++static void z_rekkoha(ZCanvas c,int tick,int flash)
++{
++    if (tick>=10 && tick<24) {
++        float k=z_unit((tick-10)/9.f);
++        ZPoint hand=z_pt(-6-20*k,75+49*k);
++        z_charge(c,hand,tick+flash,.3f+.7f*k,0x2cdaff);
++        z_ring(c,hand,26,13,flash*.32f,0x79ffec);
++    } else if (tick>=24 && tick<30) {
++        float f=(tick-23)*.166667f;
++        ZPoint hand=z_pt(-26+26*f,124-118*f);
++        z_burst(c,hand,12*f,-88*f,10,tick,0x5afaff,0xffffcd);
++    } else if (tick>=30 && tick<46) {
++        float k=(tick-30)/16.f;
++        ZPoint ground=z_pt(0,6);
++        c.f.alpha *= 1-k;
++        z_ring(c,ground,23+110*k,6+11*k,tick*.38f,0x5beaff);
++        z_light(&c,ground,24,0x98ffde);
++    }
++}
++
++static void z_sougenmu(ZCanvas c,int tick,int flash)
++{
++    ZPoint core=z_pt(0,55);
++    if (tick<=12) {
++        int age=tick+flash;
++        float power=z_unit(tick/10.f+flash/75.f);
++        z_charge(c,core,age,power,0x3aff9d);
++        c.f.alpha *= power;
++        z_ring(c,core,84,66,age*.13f,0x45ffce);
++        z_ring(c,core,79,62,-age*.09f,0xa4ff78);
++        for (int i=0;i<2;++i) {
++            float theta=age*.19f+i*3.14159f;
++            z_wake(c,core,83,theta,-2.f,16,17,.88f);
++            z_spark(&c,z_polar(core,theta,83),10,0x87ffbb);
++        }
++    } else {
++        float k=(tick-13)/17.f;
++        c.f.alpha *= 1-.85f*k;
++        for (int side=-1;side<=1;side+=2) {
++            ZPoint h=z_pt(side*(12+39*k),55);
++            z_ring(c,h,27+12*k,48+10*k,side*.4f*tick,0x5affbe);
++            z_burst(c,h,side*(25+30*k),0,23,tick,0x30d28b,0xaeffce);
++        }
++    }
++}
++
++void host_zero_super(ZeroFx fx, int seq, int tick, int flash, int pose)
++{
++    if (rd_discard || fx.alpha<=0 || fx.z<=0) return;
++    ZCanvas c=z_canvas(fx);
++    if (seq==2) z_genmu(c,tick,flash,pose);
++    else if (seq==0) z_rekkoha(c,tick,flash);
++    else if (seq==1) z_sougenmu(c,tick,flash);
++}
++
++void host_zero_shot(ZeroFx fx, int group, int seq, int tick, int pose)
++{
++    if (rd_discard || fx.alpha<=0 || fx.z<=0) return;
++    ZCanvas c=z_canvas(fx);
++    if (group==10 && seq==16) {
++        /* Keep the secondary lightning on its own delayed shot. */
++        ZPoint a=z_pt(-45,0),b=z_pt(45,0);
++        z_line(&c,a,b,7,7,0x426f48e1,0x9e765fff);
++        z_arc_bolt(c,a,b,tick);
++    } else if (group==14 && ((seq>=4 && seq<=9) || (seq>=14 && seq<=17))) {
++        int air=(seq>=7 && seq<=9) || seq>=16;
++        int charge=seq>=14 ? 2 : (seq-4)%3;
++        static const uint32_t colors[]={0x308fff,0x3cfa61,0xff8b21};
++        float tail=16+charge*7;
++        z_light(&c,z_pt(0,0),19+charge*5,colors[charge]);
++        z_line(&c,z_pt(0,0),z_pt(-tail,air ? tail : 0),6,0,
++               z_color(.86f,colors[charge]),z_color(0,colors[charge]));
++    } else if (group==12 && seq==8 && pose>=392) {
++        c.rain=1;
++        z_wake(c,z_pt(-73,0),120,-.98f,1.96f,25,24,.57f);
++    }
 +}
 diff --git a/ports/port/sdl/dante_fx.inc b/ports/port/sdl/dante_fx.inc
 new file mode 100644
@@ -6005,10 +6347,10 @@ index 0000000000000000000000000000000000000000..65c05f918177a9c4f458884c0fe9d8bd
 +#endif
 diff --git a/ports/port/sdl/guest_profiles.c b/ports/port/sdl/guest_profiles.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..0c243f2327f5029c7dbe79ab56d09c063ee6c666
+index 0000000000000000000000000000000000000000..c150d5f82ab5227d528df67715ec7ac8306c5192
 --- /dev/null
 +++ b/ports/port/sdl/guest_profiles.c
-@@ -0,0 +1,117 @@
+@@ -0,0 +1,138 @@
 +/* Private, versioned character data, never fetched or bundled with the host. */
 +#include "fighter_roster.h"
 +#include "guest_ids.h"
@@ -6028,6 +6370,27 @@ index 0000000000000000000000000000000000000000..0c243f2327f5029c7dbe79ab56d09c06
 +
 +static int dv_meter(int move) { return move >= 110 && move <= 112 ? move - 109 : 0; }
 +static int phoenix_meter(int move) { return move == 39 || move == 40; }
++
++/* Only the ground HK release in Terry's checked, in-memory profile.
++ * Reaction 21 is the native throw knockdown that disables quick recovery.
++ * The hand is already coming down at release, so cast just below horizontal.
++ * HP and airborne HK have their own rows (104 and 105). */
++static int terry_ground_hk(uint8_t *data, size_t size)
++{
++    uint32_t section[10];
++    if (size < sizeof section) return 0;
++    memcpy(section, data, sizeof section);
++    if (section[9] > size || section[8] > section[9] ||
++        section[9] - section[8] < 104 * 28) return 0;
++    uint8_t *hit = data + section[8] + 103 * 28;
++    if (hit[0] != 16 || hit[1] != 1 || hit[7] != 0 || hit[8] != 4 || hit[9] != 11)
++        return 0;
++    hit[1] = 21;
++    hit[7] = 18;  /* down time */
++    hit[8] = 9;   /* angle, in 32nds of a turn */
++    hit[9] = 7;   /* weight-adjusted throw power */
++    return 1;
++}
 +
 +/* Private, CRC-checked Geese image. Row 84 already has the native
 + * spinning tag response. Keep the kick's damage but leave its normal
@@ -6091,7 +6454,7 @@ index 0000000000000000000000000000000000000000..0c243f2327f5029c7dbe79ab56d09c06
 +        }
 +    }
 +    if (valid && id == G_JOE) valid = guest_joe_data(p, size);
-+    if (valid && id == G_TERRY) valid = guest_terry_jump(p, size);
++    if (valid && id == G_TERRY) valid = guest_terry_jump(p, size) && terry_ground_hk(p, size);
 +    if (valid && id == G_GEESE) valid = guest_geese_recovery(p, size) && geese_combat_data(p, size);
 +    /* The original Rugal HK toss has one impact. Combine the two
 +       previous hits (15 + 8) on the in-memory release row. */
@@ -8235,6 +8598,89 @@ index 0000000000000000000000000000000000000000..c5cf9335c49bd1407119ca8c62b56d4f
 +    replay(args, GROUND, False)
 +    replay(args, AIR, True)
 +    replay(args, AIR_GUARD, True, guard=True)
+diff --git a/ports/tests/scenarios/linux_terry_throw.py b/ports/tests/scenarios/linux_terry_throw.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..f7669853c9880ee287bbc432643f5e7566f7cfe9
+--- /dev/null
++++ b/ports/tests/scenarios/linux_terry_throw.py
+@@ -0,0 +1,77 @@
++"""Check Terry's grounded HK through landing and wake-up in native Ultimate Versus.
++
++Run with the unstripped game directory, managed data and twelve local profiles.
++"""
++from argparse import ArgumentParser
++from itertools import groupby
++from pathlib import Path
++from struct import unpack_from
++from tempfile import TemporaryDirectory
++
++from linux_guest_roster import GRID
++from linux_selection import VERSUS, game_symbols, run
++from linux_ultimate import controls, read_works
++
++TERRY, RYU = ((60, 0), (62, 0), (68, 0)), ((0, 0), (6, 0), (22, 0))
++CAUGHT, DOWN, GET_UP, STAND = 31, 23, 17, 0
++
++
++def verify(samples, sign):
++    # Catch direction and damage alone missed the old cross-screen air recovery.
++    states = [victim[0x1d0] for _, victim in samples]
++    path = [action for action, _ in groupby(states)]
++    assert path == [STAND, CAUGHT, DOWN, GET_UP, STAND], path
++    hp = [unpack_from("<h", v, 0x420)[0] for _, v in samples]
++    hits = [i for i in range(1, len(hp)) if hp[i] != hp[i-1]]
++    assert len(hits) == 1 and hp[0] - hp[-1] == 16, hp
++    hit = hits[0]
++    assert samples[hit][1][0x1a2] == 103
++    wake = states.index(GET_UP)
++    fall = samples[hit:wake]
++    assert all(v[0x233] == 2 and v[0x236] == 0 for _, v in fall), "Recoverable launch"
++    gaps = [sign * (unpack_from("<f", v, 0x34)[0] - unpack_from("<f", t, 0x34)[0])
++            for t, v in fall]
++    assert min(gaps) > 0 and max(gaps) < 250, (min(gaps), max(gaps))
++    floor = [v for _, v in fall if v[0x1f9] == 3]
++    assert len(floor) >= 15 and all(unpack_from("<f", v, 0x38)[0] == 0 for v in floor)
++    assert samples[-1][0][0x1d0] == STAND
++    return round(gaps[-1]), len(floor)
++
++
++def replay(args, side, back):
++    teams = (RYU, TERRY) if side else (TERRY, RYU)
++    script, last = controls(VERSUS, teams, GRID)
++    start = last + 1460
++    button = start + 58
++    sign = -1 if side ^ back else 1
++    prefix = "p2" if side else ""
++    direction = "right" if sign > 0 else "left"
++    events = [script]
++    for mark in range(start, start+45, 5):
++        events.extend((f"{mark}:right", f"{mark}:p2left"))
++    events.extend((f"{button}:{prefix}{direction}", f"{button}:{prefix}b5"))
++    marks = range(button-5, button+100)
++    symbols = game_symbols(args.game / "umvc2")
++    with TemporaryDirectory() as tmp:
++        folder = Path(tmp) / "throw"
++        run(args.game.resolve(), folder, args.data.resolve(), None, events, marks[-1]+4,
++            marks, 350, True, dict(MVC2_STAGE="102", MVC2_RDTHREADS="1", MVC2_UNLOCK="1",
++                                  MVC2_STATE_RAM="0c000000-0c000010",
++                                  MVC2_EXPANSION_DIR=str(args.private.resolve())))
++        samples = []
++        for mark in marks:
++            w = read_works(folder, mark, symbols)
++            assert w[side][1] == 60 and w[1-side][1] == 0
++            samples.append((w[side], w[1-side]))
++        gap, down = verify(samples, sign)
++        print(f"P{side+1} {direction}+HK: 16 damage, gap {gap}, grounded {down} samples")
++
++
++if __name__ == "__main__":
++    parser = ArgumentParser(description=__doc__)
++    for arg in ("game", "data", "private"):
++        parser.add_argument(arg, type=Path)
++    args = parser.parse_args()
++    for player in (0, 1):
++        for reverse in (False, True):
++            replay(args, player, reverse)
 diff --git a/ports/tests/scenarios/linux_ultimate.py b/ports/tests/scenarios/linux_ultimate.py
 index d2bdac851f130d7e7e66d9d6052232b016dcdca4..335ca5c4d39139b01c6037ab8ed979328de2d939 100644
 --- a/ports/tests/scenarios/linux_ultimate.py
@@ -21342,10 +21788,10 @@ index 0000000000000000000000000000000000000000..64bff9339eecc23694a27a6c9e5890a4
 +};
 diff --git a/src/dc/guest_throw.c b/src/dc/guest_throw.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..8727900694baf523b34176666c18c4fca59630fc
+index 0000000000000000000000000000000000000000..23ba3777f5ce351da43da33208f86a70b4e0853c
 --- /dev/null
 +++ b/src/dc/guest_throw.c
-@@ -0,0 +1,1017 @@
+@@ -0,0 +1,1018 @@
 +/* Local expansion. All group, hit and box numbers refer to each guest's own
 +   pack. No stock player's table is redirected. */
 +#if defined(HOST_PORT) && defined(TARGET_DC)
@@ -22208,9 +22654,10 @@ index 0000000000000000000000000000000000000000..8727900694baf523b34176666c18c4fc
 +        if( e && w->cg_type ){
 +            w->cg_type = 0;
 +            row = routes[w->pl_type].hit + no;
-+            /* Joe's knee and air slam specify their own launch power.
-+               Mode 1 would raise both to the standard minimum of 11. */
-+            release_hit(w,e,row,w->pl_type == G_JOE && no != 1 ? 16 : 1);
++            /* Mode 16 respects the row's power instead of raising it to 11. */
++            int use_row_power = (w->pl_type == G_TERRY && no == 0) ||
++                                (w->pl_type == G_JOE && no != 1);
++            release_hit(w,e,row,use_row_power ? 16 : 1);
 +            w->routine_2 = 2;
 +            if( no == 1 ) w->pl_dir ^= 1;
 +        }
@@ -23760,10 +24207,10 @@ index 0000000000000000000000000000000000000000..7eb2c25716d1ef5cc6b71b5cdbd42ae8
 +#endif
 diff --git a/src/dc/guest_zero_super.c b/src/dc/guest_zero_super.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..8b8def76d6fb5ee5ac436dc7aa739f2ba1a96c94
+index 0000000000000000000000000000000000000000..189decc91c0547432b6e9b130924211a6bb5d6c3
 --- /dev/null
 +++ b/src/dc/guest_zero_super.c
-@@ -0,0 +1,366 @@
+@@ -0,0 +1,432 @@
 +/* Zero's supers. The supplied PL44 group 12 contains the body, rain and
 +   crescent. The release and landing clocks count active updates, excluding
 +   the host's hyper freeze, as on the R21 Dreamcast implementation. */
@@ -23778,6 +24225,7 @@ index 0000000000000000000000000000000000000000..8b8def76d6fb5ee5ac436dc7aa739f2b
 +int guest_zero_special(P *p);
 +int guest_zero_hyper_cost(int move);
 +int guest_zero_echo_delay(P *p);
++int guest_zero_is_echo(const PLAYER_WORK *w);
 +int guest_zero_no_meter(P *p);
 +void guest_zero_install(P *p);
 +
@@ -24023,6 +24471,11 @@ index 0000000000000000000000000000000000000000..8b8def76d6fb5ee5ac436dc7aa739f2b
 +    --s->timer0;
 +}
 +
++int guest_zero_is_echo(const PLAYER_WORK *w)
++{
++    return w->chain_no == CHAIN_SHL && w->jmp_addr == echo_tick;
++}
++
 +static P *echo_for(P *p)
 +{
 +    P *s;
@@ -24069,6 +24522,61 @@ index 0000000000000000000000000000000000000000..8b8def76d6fb5ee5ac436dc7aa739f2b
 +    else pl_stop_stand_ret(p);
 +}
 +
++/* The pack holds the level-three follow-through for forty ticks and
++   shows the downward cut as soon as the flash clears. Choreograph the
++   body on the existing move clock. Only the visible sprite changes:
++   pl_char_move still supplies the box, guard cue, sounds and duration.
++   A frozen tick or a delayed hyper therefore cannot skip a key pose. */
++typedef struct { Uint8 until; Uint16 pose; } BodyKey;
++
++static void super_body(P *p)
++{
++    static const BodyKey genmu[] = {
++        /* Draw at the hip, coil back, then raise and hold the saber. */
++        {3,331}, {6,332}, {9,380}, {11,381},
++        /* Carry it over the head and forward before the wave at 15. */
++        {13,333}, {15,14}, {22,383}, {37,382},
++        /* Lower the blade, absorb the landing and return to ready. */
++        {61,384}, {66,331}, {72,379}
++    };
++    static const BodyKey rekkoha[] = {
++        {6,367}, {13,368}, {19,369}, {24,370},
++        /* Finish bringing the fist down with the first pulse at 30. */
++        {27,369}, {30,371}, {91,372},
++        {97,371}, {105,369}, {112,368}, {138,367}
++    };
++    static const BodyKey sougenmu[] = {
++        {4,373}, {9,374}, {13,375}, {20,376},
++        /* Uncross before the double starts recording at 28. */
++        {26,377}, {30,378}
++    };
++    const BodyKey *keys;
++    unsigned count;
++    switch (p->pl_sp_type) {
++    case GENMU_ZERO:
++        keys = genmu;
++        count = sizeof genmu / sizeof *genmu;
++        break;
++    case REKKOHA:
++        keys = rekkoha;
++        count = sizeof rekkoha / sizeof *rekkoha;
++        break;
++    case SOUGENMU:
++        keys = sougenmu;
++        count = sizeof sougenmu / sizeof *sougenmu;
++        break;
++    default:
++        return;
++    }
++    unsigned i;
++    for (i = 0; i < count; ++i) {
++        if (p->timer0 < keys[i].until) {
++            p->spr_no = keys[i].pose;
++            return;
++        }
++    }
++}
++
 +int guest_zero_special(P *p)
 +{
 +    int kind = p->pl_sp_type;
@@ -24094,6 +24602,7 @@ index 0000000000000000000000000000000000000000..8b8def76d6fb5ee5ac436dc7aa739f2b
 +            p->stop_move_timer = 16;
 +        }
 +        pl_char_set(p, HYPER_GROUP, wave ? 2 : echo ? 1 : 0);
++        super_body(p);
 +        return 1;
 +    }
 +    int tick = ++p->timer0;
@@ -24107,7 +24616,10 @@ index 0000000000000000000000000000000000000000..8b8def76d6fb5ee5ac436dc7aa739f2b
 +    if (echo) {
 +        if (tick == 28) install_echo(p);
 +        if (tick >= 30) finish(p);
-+        else pl_char_move(p);
++        else {
++            pl_char_move(p);
++            super_body(p);
++        }
 +        return 1;
 +    }
 +    if (wave && tick >= 10 && tick <= 61) {
@@ -24123,6 +24635,7 @@ index 0000000000000000000000000000000000000000..8b8def76d6fb5ee5ac436dc7aa739f2b
 +    if (tick >= (wave ? 72 : 138)) finish(p);
 +    else {
 +        pl_char_move(p);
++        super_body(p);
 +        /* The native guard reads the last tick's active list. Announce
 +           startup there while keeping the caster's own attack number 0. */
 +        if (tick <= (wave ? 15 : 30)) p->cg_atck_flag |= CG_ATCK_ON;
@@ -25416,19 +25929,20 @@ index a3dbad1ad856c57bfaf108b1038be7f7c0c74936..fdc1c0b2e4f2f946d863e0100eda3e9a
  	na_req( side * 2 + 64 ) ;
  }
 diff --git a/src/sprite.c b/src/sprite.c
-index 2063b63ce68d99d5c447044d5e0f8ba48f0e1e2f..257c99d89862f3e9adfd0f27b561c04ed07199eb 100644
+index 2063b63ce68d99d5c447044d5e0f8ba48f0e1e2f..dfc2683f6388d98f87821135824b17ead1206740 100644
 --- a/src/sprite.c
 +++ b/src/sprite.c
-@@ -4,6 +4,8 @@
+@@ -4,6 +4,9 @@
  #include "load.h"
  #if defined(HOST_PORT) && defined(TARGET_DC)
  #include "fighter_mods.h"
 +#include "guest_ids.h"
 +#include "zero_fx.h"
++extern int guest_zero_is_echo(const PLAYER_WORK *w);
  #endif
  
  /* one cell of a sprite: where it goes, its palette and flips, and its number */
-@@ -561,6 +563,143 @@ void hit_box_sel_disp( PLAYER_WORK *w, int sel )
+@@ -561,6 +564,185 @@ void hit_box_sel_disp( PLAYER_WORK *w, int sel )
  	pos_mark_disp( w ) ;
  }
  
@@ -25556,6 +26070,48 @@ index 2063b63ce68d99d5c447044d5e0f8ba48f0e1e2f..257c99d89862f3e9adfd0f27b561c04e
 +    return 0;
 +}
 +
++/* The active sprite is already in the tile cache. Project a short,
++   tinted wake in the opposite direction to its travel. The images
++   never allocate actor slots, carry boxes or spend additional meter. */
++static void zero_trail_cell(const NLsprarg *cell, const ZeroTrail *trail)
++{
++    int i;
++    for (i = trail->count; i > 0; --i) {
++        NLsprarg ghost = *cell;
++        ghost.x -= i * trail->dx;
++        ghost.y += i * trail->dy;
++        ghost.z += .55f + .10f * i;
++        ghost.attr = (ghost.attr & ~NLSPR_FADE) | NLSPR_COLORSET;
++        unsigned alpha = (unsigned)(trail->opacity * cell->trnsl * (184 - 39*i));
++        ghost.base_color = (alpha << 24) | 0x284967;
++        ghost.offset_color = trail->tint;
++        if (trail->count == 3) {
++            if (i == 1) ghost.offset_color = 0x079894;
++            if (i == 3) ghost.offset_color = 0x304eb4;
++        }
++        nlSprPut(&ghost);
++    }
++}
++
++/* Never read player-only fields from a shot. The echo can replay a
++   player's group and sequence, but has only the short work prefix. */
++static ZeroTrail zero_body_fx(const PLAYER_WORK *w, ZeroFx fx)
++{
++    int group = w->char_no.b.grp, seq = w->char_no.b.no;
++    int pose = w->spr_no & SPR_NO_MASK;
++    if (group == 12 && seq <= 2 && w->act_st == N_SUPER) {
++        /* The last flash frame still holds the game after the flag clears. */
++        int flash = (w->hyper_stop_flag || vs_sys_w->game_stop) && w->hyper_stop_timer < 0
++                  ? -w->hyper_stop_timer : 0;
++        host_zero_super(fx, seq, w->timer0, flash, pose);
++    } else if (group == Char_Dash && (w->act_st == N_DASH || w->act_st == N_BACK_DASH)) {
++        return host_zero_motion(fx, group, seq, w->tlocal[0], pose, 0);
++    } else if (w->act_st == N_SPECIAL) {
++        return host_zero_motion(fx, group, seq, w->routine_3, pose, w->atck_level);
++    }
++    return (ZeroTrail){0};
++}
++
 +static void zero_wheel_cell(NLsprarg *spr, const PLAYER_WORK *w, Float x0, Float y0,
 +                            Float fx, Float fy, int wheel)
 +{
@@ -25572,12 +26128,14 @@ index 2063b63ce68d99d5c447044d5e0f8ba48f0e1e2f..257c99d89862f3e9adfd0f27b561c04e
  /*==============================================================*/
  /*			Draw a work's sprite from the tiles					*/
  /*			sprite_tex_set loaded for it this frame; returns	*/
-@@ -576,6 +715,16 @@ static int sprite_put( PLAYER_WORK *w )
+@@ -576,6 +758,18 @@ static int sprite_put( PLAYER_WORK *w )
  	Sint16 ox, oy, px, py, dx, dy, a, b ;
  	int cnt, n, i, j, total ;
  	Sint32 ang ;
 +#if defined(HOST_PORT) && defined(TARGET_DC)
 +	int wheel = 0;
++	ZeroTrail trail = {0};
++	int zero_echo = w->pl_type == G_ZERO && w->chain_no == CHAIN_SHL && guest_zero_is_echo(w);
 +	int zero_shot = w->chain_no == CHAIN_SHL && w->pl_type == G_ZERO && !w->disp_ang &&
 +		((w->char_no.b.grp == 14 && w->char_no.b.no < 4) ||
 +		 (w->char_no.b.grp == 12 && (w->char_no.b.no == 4 ||
@@ -25589,7 +26147,7 @@ index 2063b63ce68d99d5c447044d5e0f8ba48f0e1e2f..257c99d89862f3e9adfd0f27b561c04e
  
  	p = ( Uint16 * )( w->spr_adrs + ( ( Sint32 * )w->spr_adrs )[w->spr_no & SPR_NO_MASK] ) ;
  	cnt = *p ++ ;
-@@ -594,6 +743,15 @@ static int sprite_put( PLAYER_WORK *w )
+@@ -594,9 +788,32 @@ static int sprite_put( PLAYER_WORK *w )
  		ox = -ox ;
  		oy = -oy ;
  	}
@@ -25598,6 +26156,14 @@ index 2063b63ce68d99d5c447044d5e0f8ba48f0e1e2f..257c99d89862f3e9adfd0f27b561c04e
 +	    (w->chain_no == CHAIN_PL || w->chain_no == CHAIN_SHL) ){
 +		ZeroFx fx = {x0, y0, w->disp_z, w->disp_flip ? w->disp_zm_x : -w->disp_zm_x,
 +		             w->disp_zm_y, w->alpha};
++		if( zero_echo ){
++			fx.alpha *= .52f;
++			fx.z += .6f;
++		} else if( w->chain_no == CHAIN_PL ){
++			trail = zero_body_fx(w, fx);
++		} else if( !zero_rain ){
++			host_zero_shot(fx, w->char_no.b.grp, w->char_no.b.no, w->timer0, w->spr_no & SPR_NO_MASK);
++		}
 +		if( zero_rain ) host_zero_rain(fx, w->timer1, w->char_no.b.no == 7 ? w->cg_ctr : -1);
 +		else if( w->char_no.b.grp == 7 ) wheel = zero_saber(w, fx);
 +	}
@@ -25605,12 +26171,22 @@ index 2063b63ce68d99d5c447044d5e0f8ba48f0e1e2f..257c99d89862f3e9adfd0f27b561c04e
  	spr.z = w->disp_z ;
  	spr.sprno = w->tile_top + tile_disp_top ;
  	spr.trnsl = w->alpha ;
-@@ -670,7 +828,18 @@ static int sprite_put( PLAYER_WORK *w )
++#if defined(HOST_PORT) && defined(TARGET_DC)
++	if( zero_echo ){
++		spr.trnsl *= .52f;
++		spr.z += .6f;
++	}
++#endif
+ 	spr.listType = spr_list_type ;
+ 	spr.base_color = -1 ;
+ 	spr.offset_color = 0 ;
+@@ -670,7 +887,19 @@ static int sprite_put( PLAYER_WORK *w )
  				spr.y = y0 - fx * nlSin( spr.ang ) + fy * nlCos( spr.ang ) ;
  			}
  			spr.z += 0.001f ;
 -			nlSprPut( &spr ) ;
 +#if defined(HOST_PORT) && defined(TARGET_DC)
++			if( trail.count ) zero_trail_cell( &spr, &trail ) ;
 +			if( wheel )
 +				zero_wheel_cell( &spr, w, x0, y0, fx, fy, wheel ) ;
 +			else if( zero_shot ){

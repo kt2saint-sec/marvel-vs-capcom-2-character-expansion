@@ -1,11 +1,17 @@
 {
-  "revision": "Linux Playtest 2.2",
+  "revision": "Linux Playtest 2.3",
   "milestones": [
     [
       "Character select",
       12,
       12,
-      "All 12 guests appeared on both sides of Ultimate select. Each landed a heavy punch in a separate Versus match. Dante, Vergil and Phoenix also loaded together in Training. The menu check below covers those three. Zero’s checks cover his four updated moves. The other checks cover the original R21 guests."
+      "All 12 guests appeared on both sides of Ultimate select. Each landed a heavy punch in a separate Versus match. Dante, Vergil and Phoenix also loaded together in Training. The menu check below covers those three. Zero’s checks cover movement, specials and supers. The other checks cover the original R21 guests."
+    ],
+    [
+      "Zero’s dashes and supers",
+      9,
+      9,
+      "Checked three ground and three air routes, Genmu Zero, Rekkoha and Sougenmu. The rising dash can take Zero above the top of the camera."
     ],
     [
       "Zero’s saber and Rekkoha",
@@ -65,7 +71,7 @@
       "Terry in Versus",
       4,
       4,
-      "Forward HK threw Ryu forward for 16. Terry could double jump and could no longer air dash. Air light Burn Knuckle recovered on all three attempts. Both air kicks hit twice."
+      "Terry’s grounded HK throw dealt 16 to Ryu and forced a nearby knockdown with either direction on both sides. Earlier checks covered double jump, air Burn Knuckle and both air kicks."
     ]
   ]
 }

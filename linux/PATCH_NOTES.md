@@ -1,10 +1,22 @@
 # Native Linux patch notes
 
-**[Download Playtest 2.2](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2-2/umvc2-expansion-linux-i386.tar.gz)** · [Checksums](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/tag/linux-twelve-2-2) · [Setup and controls](native/distribution/README.md) · [Report a playtest issue](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/new?template=playtest.yml)
+**[Download Playtest 2.3](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2-3/umvc2-expansion-linux-i386.tar.gz)** · [Checksums](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/tag/linux-twelve-2-3) · [Setup and controls](native/distribution/README.md) · [Report a playtest issue](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/new?template=playtest.yml)
 
-Playtest 2.2 includes the changes below. **Already on 2.2?** You have the latest game. To update an older download, close the game, extract 2.2 in a new folder and reuse your `data/` and `guests/` folders. For a Git install, run `git pull --ff-only` on `main`, then run `./play --check` and `./play` inside `linux/`.
+Playtest 2.3 includes the changes below. **Already on 2.3?** You have the latest game. To update an older download, close the game, extract 2.3 in a new folder and reuse your `data/` and `guests/` folders. For a Git install, run `git pull --ff-only` on `main`, then run `./play --check` and `./play` inside `linux/`.
 
 The download includes Dante, Vergil and Phoenix. With your own imported game data, use `./play --trio` to try those three. **Zero and the other eight original guests require the R21 expansion or its nine native fighter packs.**
+
+## Playtest 2.3 · Zero’s effects and Terry’s throw
+
+- **Zero’s dashes** leave a blue-green trail. Try quarter-circle back with LK, HK or a single punch, then try each input in the air. The afterimages follow the direction of travel and fade as Zero stops.
+- **Genmu Zero** starts with a low draw. Zero pulls back, raises the saber to charge and swings into the crescent. Quarter-circle forward + both kicks still costs three bars and dealt 55 damage to Ryu.
+- **Rekkoha** shows the charge in Zero’s raised glove and a ring at the ground strike. **Sougenmu** shows the split into a translucent double so you can track the real Zero.
+- **Zero’s specials** have a flaming rising slash, a green edge on diving attacks and a violet trail before the delayed lightning strike. Hadangeki shows the blade sweep. Buster shots show the charge color at release.
+- **Terry’s grounded HK throw** keeps the opponent close and forces a knockdown. Forward and back each dealt 16 to Ryu on both player sides.
+
+In Ultimate Versus against Ryu, Genmu Zero landed once for 55 with three bars. Rekkoha landed 30 times for 40 with one bar. After Sougenmu, a heavy punch with the double landed five hits for 23. The same tests passed on both player sides. At the top of a rising dash the camera can still crop Zero. The trail follows the existing movement and adds no attack boxes.
+
+[Inputs and dash directions](zero.md) · [Test steps](native/PLAYTEST.md) · [Issue #66](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/66)
 
 ## Playtest 2.2 · Zero’s saber and Rekkoha
 
@@ -55,10 +67,10 @@ The first Linux playtest brought over the R21 tag attacks, post-tag specials and
 
 ## Tested and still in progress
 
-The 2.2 executable passed 80 engine tests, 20 roster checks and 24 focused Rekkoha checks. Each of the 12 guests landed a heavy punch as the lead fighter in a separate Ultimate Versus match. The earlier nine-fighter counts above describe those specific tests. Character-specific assist checks cover 6 of the original 27 configurations. Full throw, tag, assist and super coverage for the three newcomers is still in progress.
+The 2.3 executable passed 80 engine tests and 20 roster checks. Playtest 2.2 added 24 focused Rekkoha checks. Each of the 12 guests landed a heavy punch as the lead fighter in a separate Ultimate Versus match. The earlier nine-fighter counts above describe those specific tests. Character-specific assist checks cover 6 of the original 27 configurations. Full throw, tag, assist and super coverage for the three newcomers is still in progress.
 
 [See inputs, damage and test conditions](native/PLAYTEST.md) · [Follow open issues](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues)
 
-When reporting a bug, include **Linux Playtest 2.2**, your team, assist type, opponent, player side, corner or midscreen position, meter and exact inputs. Keep personal information, local paths and game files out of public reports.
+When reporting a bug, include **Linux Playtest 2.3**, your team, assist type, opponent, player side, corner or midscreen position, meter and exact inputs. Keep personal information, local paths and game files out of public reports.
 
 Thanks to [djultra64](https://github.com/djultra64/UMVC2) for Ultimate Marvel vs. Capcom 2 and [gibletto and contributors](https://github.com/gibletto/mvc2-naomi-dc) for the underlying port.

@@ -1,5 +1,22 @@
 # Zero in Ultimate on Linux
 
+## Playtest 2.3 · Dash trails and super wind-ups
+
+Read the inputs facing right. Mirror the arrows on the other side. Use one attack button for Hienkyaku. Both punches together activate Sougenmu when you have meter.
+
+| Motion | Ground | Air |
+| --- | --- | --- |
+| ↓ ↙ ← + light kick | Short dash | Drop straight down |
+| ↓ ↙ ← + heavy kick | Long dash | Travel forward |
+| ↓ ↙ ← + either punch | Rise forward | Rise forward |
+| ↓ ↘ → + both kicks | Genmu Zero, three bars | Ground only |
+| ↓ ↘ → + both punches | Rekkoha, one bar | Ground only |
+| ↓ ↙ ← + both punches | Sougenmu, one bar | Sougenmu, one bar |
+
+Watch for a low draw, a raised saber during the flash, then the level-three swing and crescent. Rekkoha moves the charge from glove to ground. During Sougenmu the delayed double appears translucent green. In Ultimate Versus against Ryu, Genmu Zero landed once for 55 with three bars. Rekkoha landed 30 times for 40 with one bar. After Sougenmu, a heavy punch with the double landed five hits for 23. The same tests passed on both player sides.
+
+Hienkyaku’s blue-green afterimages distinguish movement from the violet Raikousen dash and its delayed lightning. The dive feint leaves a ring. The attacking dives light up the blade. At the top of a rising dash the camera can still crop Zero. The trail follows the existing movement and adds no attack boxes.
+
 ## Playtest 2.2
 
 Use forward + HP outside throw range for three cuts. At close range, the same input throws. In a jump, HP spins one way and down + HP spins the other. The saber leaves a green trail, and a brighter edge marks the active side of the swing. The new poses keep the same contact windows.

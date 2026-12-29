@@ -1,6 +1,6 @@
 # Marvel vs. Capcom 2 Character Expansion
 
-**[Download Linux Playtest 2.2 · 12 fighters](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2-2/umvc2-expansion-linux-i386.tar.gz)**　·　[Checksums and release notes](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/tag/linux-twelve-2-2)　·　[Controls and setup](linux/native/distribution/README.md)　·　[Test results and R21 super inputs](linux/native/PLAYTEST.md)
+**[Download Linux Playtest 2.3 · 12 fighters](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2-3/umvc2-expansion-linux-i386.tar.gz)**　·　[Checksums and release notes](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/tag/linux-twelve-2-3)　·　[Controls and setup](linux/native/distribution/README.md)　·　[Test results and R21 super inputs](linux/native/PLAYTEST.md)
 
 **Dante, Vergil and Phoenix join the same Ultimate roster as Terry, Kyo, Iori, Rock, Geese, Joe, Haohmaru, Ultra Rugal and Zero.** Build a team in Training or Versus on [djultra64’s native Linux port](https://github.com/djultra64/UMVC2).
 
@@ -11,11 +11,12 @@
 
 The archive includes the three new Linux fighters. Supply your own game data and, for the full roster, your **Dreamcast R21 expansion** or its nine native pack pairs. You can reuse both folders from Playtest 1.
 
-### What changed in Linux Playtest 2.2
+### What changed in Linux Playtest 2.3
 
 **[Read the patch notes for all 12 fighters](linux/PATCH_NOTES.md)** · [Zero’s inputs and team damage](linux/zero.md) · [Report a playtest issue](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/new?template=playtest.yml)
 
-- **Zero** has three distinct forward HP cuts, a visible trail on both airborne spins and three rising Rekkoha pillars. The super still deals 40 damage for one bar against Ryu. Ryu recovered in time to block the five jabs that used to extend the combo to 35 hits.
+- **Zero** leaves a blue-green trail on all six quarter-circle-back routes. His level three now shows the draw, charge and swing before the crescent. Rekkoha, Sougenmu and his specials have new effects.
+- **Terry** keeps the opponent close after a grounded HK throw. The opponent has to get up before moving again.
 - **Returning players** get the corrected Dante, Vergil and Phoenix menu poses and names, Terry’s double jump, Joe’s corner projectile alignment and Geese’s close grabs and counters. Reuse your existing `data/` and `guests/` folders with the new download.
 
 ### Quick start
