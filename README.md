@@ -13,9 +13,18 @@ The archive includes the three new Linux fighters. Supply your own game data and
 
 **Updating an existing install?** Close the game and extract the latest download into a new folder. Reuse your `data/` and the nine R21 pairs in `guests/`. Keep the new `extra/` folder for Dante, Vergil and Phoenix. Older copies of those three in `guests/` take priority. For a Git install, run `git pull --ff-only` on `main`, then `./play --check` inside `linux/`.
 
-### What changed in Linux Playtest 2.4
+### What changed in Linux Playtest 2.5
 
 **[Read the patch notes for all 12 fighters](linux/PATCH_NOTES.md)** · [Zero’s inputs and team damage](linux/zero.md) · [Report a playtest issue](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/new?template=playtest.yml)
+
+- **Ultra Rugal** walks 12.5% faster in both directions. His close launcher now lets you follow the first hit into the air. Try down + HP or down-forward + HP, then up-forward.
+- **Haohmaru** keeps his walk speed. The long pauses between sword strikes are shorter. His quarter-circle forward + both punches now lands the last rising cut midscreen.
+- **Joe** has visible wind-up streaks, knee flames, a descending heel arc and punch trails. His smaller winds fade on impact and the moving wind stops after 17 blocks at the wall.
+- **Snapbacks** from these three fighters can be blocked on startup. A clean hit still brings in the selected reserve.
+
+[Try the three nine-hit assist combos](linux/native/PLAYTEST.md)
+
+### Also included from 2.4
 
 - **Geese** can combo into both hits of Double Reppuken from midscreen. Try LP → LK → HP → quarter-circle forward + HP. His four quarter-circle-back grabs now follow the lift through the slam or shoulder toss. [See the inputs and damage](linux/native/PLAYTEST.md).
 

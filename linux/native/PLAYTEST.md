@@ -1,8 +1,40 @@
-# Linux Playtest 2.4 · Twelve-fighter roster
+# Linux Playtest 2.5 · Twelve-fighter roster
 
-[Download](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2-4/umvc2-expansion-linux-i386.tar.gz) · [Setup and controls](distribution/README.md)
+[Download](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2-5/umvc2-expansion-linux-i386.tar.gz) · [Setup and controls](distribution/README.md)
 
-## Geese in Ultimate Versus
+## Assist into air combo
+
+Set up Ultimate Versus on stage 102 with the first assist type for each teammate. Start close to Ryu. Tap Assist 1 just before the first low kick or standing punch. Repeat that light input for the medium, then launch with down + HP. Jump up-forward and press LP → LK → LP → LK → HP. Use the opponent’s combo counter to check the assist and all five airborne hits.
+
+| Point fighter | Assist 1 | Open with | Jump after launcher input | Hits | Damage |
+| --- | --- | --- | ---: | ---: | ---: |
+| Ultra Rugal | Haohmaru | Crouching LK twice | 17 ticks | 9 | 64 |
+| Haohmaru | Ultra Rugal | Crouching LK twice | 13 ticks | 9 | 61 |
+| Joe | Ultra Rugal | Standing LP twice | 11 ticks | 9 | 57 |
+
+These are successful timings at the tested speed. Other timings and matchups can give different results. The assist lands third and the launcher fourth. None of these routes uses meter.
+
+### Other checks
+
+- **Ultra Rugal** recovered from far HP in 28 animation ticks, down from 36. Both launcher directions led to a six-hit solo sequence. Guard and whiff controls stayed grounded. The move review covered 18 special inputs, including four God Lane directions and button pairs, all four supers, the three assists, tags, throws, both snapbacks, team hyper and all four incoming super changes.
+- **Haohmaru** completed far HP in 38 animation ticks, down from 59. His one-bar rising super hit 15 times for 39 on a fresh Ryu, including the last cut. At the wall, sweep into quarter-circle back + both punches hit the grounded opponent at a 38-tick delay. Waiting 41 ticks let Ryu wake up.
+- **Joe** retained 12 hits for 47 damage or 18 chip at point-blank range in the post-tag corner test. From farther away, the stationary wind missed. The moving wind took 17 chip against continuous guard, down from 35. Hurricane Tiger hit 15 times for 35 from standing.
+- **Snapbacks** cost one bar and dealt 10 on hit. Standing guard took one chip and kept the original fighter in play. Ultra Rugal also passed crouching guard, the other assist button and a one-tick input shift.
+
+Two attempted extensions broke in the test matchup. Joe’s sweep into Hurricane Tiger dropped after five hits. When switching supers from Ryu’s beam into Haohmaru’s rising super, the airborne target escaped after the first two cuts. Try Double Cyclone after Joe’s sweep or Haohmaru’s three-bar super after the beam.
+
+The extended move checks ran across development builds. The shipped executable passed 80 engine tests, 20 roster checks and the eleven Versus cases below. These cover three assist combos, three unguarded and three guarded snapbacks, the rising finisher and cyclone guard. Use the unstripped native executable with its SDL library, managed data and all twelve guest packs.
+
+```sh
+python3 -B ports/tests/scenarios/linux_trio.py "$GAME" "$DATA" "$GUESTS"
+```
+
+```text
+Roster      1a06b06
+Executable  fbae1e717790279ced32d0209622b28bf172d410f4fe25a7c949f4178a0cc6c0
+```
+
+## Results retained from Playtest 2.4 · Geese in Versus
 
 **Double Reppuken** starts farther forward. When the opening hit connects, Geese steps into his standing heavy punch so it can catch the opponent during pushback. Both waves now connect midscreen. Ryu held back after the opener in each test.
 

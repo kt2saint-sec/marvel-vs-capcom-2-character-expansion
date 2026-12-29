@@ -1,6 +1,8 @@
-# Linux Playtest 2.4 · Twelve guest fighters
+# Linux Playtest 2.5 · Twelve guest fighters
 
 Dante, Vergil and Phoenix ship in `extra/` beside the Linux game program, SDL3, launcher and notices. Keep that folder in place. Bring your own imported game data. For all twelve guests, add the original nine R21 fighters as described in step 3. Returning players can reuse their existing `data/` and `guests/` directories.
+
+**Playtest 2.5** · Pick Ultra Rugal, Haohmaru and Joe. Call Haohmaru just before two crouching light kicks, launch with down + HP, jump up-forward and press LP → LK → LP → LK → HP. See [all three assist routes](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/blob/linux-twelve-2-5/linux/native/PLAYTEST.md).
 
 **Geese in 2.4** · Use all twelve fighters or the R21 roster. With Geese at close range, press LP → LK → HP, then roll down, down-forward, forward and press HP. Both waves should connect. For a command throw, roll down, down-back, back and press one attack button.
 

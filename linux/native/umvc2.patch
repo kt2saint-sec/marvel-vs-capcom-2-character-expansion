@@ -4320,6 +4320,19 @@ index 0000000000000000000000000000000000000000..94a5b5a4be6378e70f7c0bb0e1725d7d
 +void host_vergil_sound(unsigned slot, int move, enum VergilSound kind, int pulse, float x);
 +
 +#endif
+diff --git a/ports/port/include/joe_fx.h b/ports/port/include/joe_fx.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..e8733667ddc724f61135f4f3d16558208d18d91d
+--- /dev/null
++++ b/ports/port/include/joe_fx.h
+@@ -0,0 +1,7 @@
++#ifndef JOE_FX_H
++#define JOE_FX_H
++#include "zero_fx.h"
++
++void host_joe_wind(ZeroFx fx, int tall, int age);
++void host_joe_barrage(ZeroFx fx, int frame, int left, int hyper);
++#endif
 diff --git a/ports/port/include/port_secret.h b/ports/port/include/port_secret.h
 index c00d4f6cba90d69e1c3a06b8a8d08dd5191109c9..690eaf182c78aee4d4cc7b95663932eeb65682f0 100644
 --- a/ports/port/include/port_secret.h
@@ -4594,17 +4607,97 @@ index 0000000000000000000000000000000000000000..bbbc9fdedaea41c5ebee473909fced00
 +void host_zero_super(ZeroFx fx, int seq, int tick, int flash, int pose);
 +void host_zero_shot(ZeroFx fx, int group, int seq, int tick, int pose);
 +#endif
+diff --git a/ports/port/nl/joe_fx.inc b/ports/port/nl/joe_fx.inc
+new file mode 100644
+index 0000000000000000000000000000000000000000..88d25efc008def2837942839b0753c285b897205
+--- /dev/null
++++ b/ports/port/nl/joe_fx.inc
+@@ -0,0 +1,73 @@
++/* Joe's wind layers. Draw in the original funnel's local coordinates. The
++   clock belongs to the shot so both sides, hit stop and assists stay in sync. */
++#include "joe_fx.h"
++
++void host_joe_wind(ZeroFx fx, int tall, int age)
++{
++    ZCanvas c = z_canvas(fx);
++    const float height = tall ? 226.f : 127.f;
++    const float radius = tall ? 79.f : 41.f;
++    const unsigned rim = tall ? 0xff8717 : 0x47c6ef;
++    const unsigned core = tall ? 0xfff292 : 0xc2faff;
++    const int bands = tall ? 6 : 4;
++    c.rain = 1;
++    c.depth = 1.f / (fx.z - .14f);
++    /* Split the spiral at the back of the column. The brighter head
++       leads a wide transparent wake, rising from the dust at the foot. */
++    for (int i = 0; i < bands; i++) {
++        float u = (i + age * .069f) / bands;
++        float phase = i * 2.4f - age * .37f;
++        u -= floorf(u);
++        float a = sinf(u * 3.141593f);
++        float r = radius * (.30f + .70f * sinf(2.16f*u));
++        ZPoint prev = {0};
++        float last = 0;
++        for (int j = 0; j <= 16; j++) {
++            float t = j * .0625f;
++            float p = phase - t*3.53f;
++            float edge = fmaxf(0, cosf(p));
++            float intensity = edge * a * sinf(t*3.141593f);
++            ZPoint pt = z_pt(r * sinf(p), height*(u + (.5f-t)*.105f) - r*.14f*cosf(p));
++            if (j && (last > 0 || intensity > 0)) {
++                z_line(&c,prev,pt,4.5f*last,4.5f*intensity,
++                       z_color(.58f*last,rim),z_color(.58f*intensity,rim));
++                z_line(&c,prev,pt,1.9f*last,1.9f*intensity,
++                       z_color(last,core),z_color(intensity,0xfffef2));
++            }
++            prev = pt;
++            last = intensity;
++        }
++    }
++    /* Narrow flecks are pulled off the floor and carried up the edge. */
++    for (int i = 0; i < 12; i++) {
++        float u = ((age + 13*i) % 31) / 31.f;
++        float p = i*1.2f - .34f*age;
++        float r = radius * (.56f + .51f*sinf(2.32f*u));
++        float a = (1-u) * (.7f+.3f*cosf(p));
++        float y = 4 + height*u*u;
++        z_line(&c,z_pt(r*sinf(p+.35f),y-4),z_pt(r*sinf(p),y),
++               .15f,1.9f*a,z_color(.35f*a,rim),z_color(a,core));
++    }
++}
++
++/* The eight barrage drawings include floating fists. Tie each leading
++   wrap to its elbow with a short wake behind the supplied sprite. */
++void host_joe_barrage(ZeroFx fx, int frame, int left, int hyper)
++{
++    static const ZPoint fist[] = {
++        {74,55},{74,105},{76,82},{75,31},{81,68},{75,110},{80,114},{74,36}
++    };
++    ZCanvas c = z_canvas(fx);
++    ZPoint tip = fist[frame];
++    float y = tip.y - 67.f;
++    ZPoint base = z_pt(22,67.f + y*.36f);
++    unsigned color = hyper ? 0xff9325 : 0x58d6fc;
++    c.f.alpha *= left > 1 ? .92f : .58f;
++    for (int i = -1; i <= 1; i++) {
++        float offset = i*7.f;
++        ZPoint from = z_pt(base.x-8*i, base.y+offset*1.35f);
++        ZPoint to = z_pt(tip.x-4*i,tip.y+offset);
++        z_line(&c,from,to,.1f,3.5f,z_color(0,color),z_color(.7f,color));
++        z_line(&c,from,to,.1f,1.25f,z_color(0,color),z_color(.96f,0xfffede));
++    }
++}
 diff --git a/ports/port/nl/nl_sprite.c b/ports/port/nl/nl_sprite.c
-index 727658ffe3a066925b6ef8e98690487ec28bf8ef..b2bc50a91d43933aef9542a355629109accb7fc1 100644
+index 727658ffe3a066925b6ef8e98690487ec28bf8ef..faffa6a15ca929bfb5426a344b777b6b5ead14a9 100644
 --- a/ports/port/nl/nl_sprite.c
 +++ b/ports/port/nl/nl_sprite.c
-@@ -231,3 +231,6 @@ static int spr_put(const NLsprarg* a) {
+@@ -231,3 +231,7 @@ static int spr_put(const NLsprarg* a) {
      }
      return 0;
  }
 +
 +#include "zero_fx.inc"
 +#include "zero_tech.inc"
++#include "joe_fx.inc"
 diff --git a/ports/port/nl/zero_fx.inc b/ports/port/nl/zero_fx.inc
 new file mode 100644
 index 0000000000000000000000000000000000000000..9b0cc1fde546adbb09f595d1dc48a6e01a609439
@@ -6347,7 +6440,7 @@ index 0000000000000000000000000000000000000000..65c05f918177a9c4f458884c0fe9d8bd
 +#endif
 diff --git a/ports/port/sdl/guest_profiles.c b/ports/port/sdl/guest_profiles.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..258924a44d9703cb64d64551038565426a8d437a
+index 0000000000000000000000000000000000000000..d17aee2a702bda934fd9ecad0f547ccc5a77585d
 --- /dev/null
 +++ b/ports/port/sdl/guest_profiles.c
 @@ -0,0 +1,145 @@
@@ -6489,8 +6582,8 @@ index 0000000000000000000000000000000000000000..258924a44d9703cb64d6455103856542
 +    .glow={num==G_HAOHMARU || num==G_PHOENIX ? 0 : 4,num==G_PHOENIX ? 1 : num==G_HAOHMARU ? 4 : 0,2}, \
 +    .size={height,0,48,48}, .priority=3, .shadow={7.2f,11.5f}, .gauge=32, .armor={50,60}, \
 +    .tag={-36,num==G_VERGIL ? -20 : 64,8}, \
-+    .walk={num==G_PHOENIX ? 1280 : num==G_ZERO ? 1187 : 1152, \
-+           num==G_PHOENIX ? -1088 : num==G_ZERO ? -989 : -960}, \
++    .walk={num==G_RUGAL ? 1296 : num==G_PHOENIX ? 1280 : num==G_ZERO ? 1187 : 1152, \
++           num==G_RUGAL ? -1080 : num==G_PHOENIX ? -1088 : num==G_ZERO ? -989 : -960}, \
 +    .brake=-160, .air_dash_y=(num==G_PHOENIX ? 0x1000 : 0), \
 +    .jump={{2347,-97,0,0,2378,-97,-960,6,2470,-97,1056,-6}, \
 +           {4096,-100,0,0,4096,-100,-1024,2,4096,-100,1024,-2}}, \
@@ -8821,6 +8914,126 @@ index 0000000000000000000000000000000000000000..f7669853c9880ee287bbc432643f5e75
 +    for player in (0, 1):
 +        for reverse in (False, True):
 +            replay(args, player, reverse)
+diff --git a/ports/tests/scenarios/linux_trio.py b/ports/tests/scenarios/linux_trio.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..fad58f60af4be1a4e9e3668de39599252bbab0a8
+--- /dev/null
++++ b/ports/tests/scenarios/linux_trio.py
+@@ -0,0 +1,114 @@
++"""Exercise Rugal, Haohmaru and Joe via the native menus and both pads.
++
++Run with the game, managed data and guest directories, in that order.
++Each test starts its own Versus match. Only the starting meter is preset.
++"""
++from argparse import ArgumentParser
++from pathlib import Path
++from struct import unpack_from
++from tempfile import TemporaryDirectory
++
++from linux_guest_roster import GRID
++from linux_selection import VERSUS, game_symbols, run
++from linux_ultimate import controls, read_works, read_region
++
++RUGAL, HAOH, JOE = 70, 69, 68
++TEAMS = {RUGAL: (70, 69, 68), HAOH: (69, 70, 68), JOE: (68, 70, 69)}
++
++
++def fight(args, who, presses, marks):
++    teams = tuple(tuple((i, 0) for i in team) for team in (TEAMS[who], (0, 22, 6)))
++    keys, last = controls(VERSUS, teams, GRID)
++    start = last + 1460
++    events = [keys] + [f"{start+t}:{k}" for t, chord in presses for k in chord.split("+")]
++    symbols = game_symbols(args.game / "umvc2", "vs_sys_work")
++    options = dict(MVC2_STAGE="102", MVC2_RDTHREADS="1", MVC2_UNLOCK="1",
++                   MVC2_STATE_RAM="0c000000-0c000010", MVC2_EXPANSION_DIR=str(args.guests.resolve()),
++                   MVC2_POKE=f"{symbols['vs_sys_work'][0]+0x5a:x}:2:1285@{start-30}")
++    with TemporaryDirectory() as d:
++        folder = Path(d) / "trio"
++        run(args.game.resolve(), folder, args.data.resolve(), None, events, start+max(marks)+4,
++            [start+t for t in marks], 360, True, options)
++        result = {}
++        for t in marks:
++            work = read_works(folder, start+t, symbols)
++            vs = read_region(folder, start+t, symbols["vs_sys_work"])
++            assert work[0][1] == who and work[1][1] == 0
++            result[t] = work, vs[0x5a]
++        return result
++
++
++def hp(w):
++    return unpack_from("<h", w, 0x420)[0]
++
++
++def hold(start, stop, key):
++    return [(t, key) for t in range(start, stop, 5)]
++
++
++def air_chain(args, who):
++    # Confirm the assist actually contributed. The defender counts the
++    # partner's projectile separately from the point fighter's eight hits.
++    delay, first, expected, assist_tick, damage = {
++        RUGAL: (17, 9, [138, 150, 162, 176, 188], 109, 64),
++        HAOH: (13, 10, [136, 148, 160, 173, 187], 111, 61),
++        JOE: (11, 10, [132, 144, 156, 169, 182], 111, 57),
++    }[who]
++    light = "b1" if who == JOE else "down+b4"
++    jump = 109 + delay
++    events = hold(0, 60, "right") + [(76, "b3"), (85, light), (96, light), (109, "down+b2")]
++    events += hold(jump, jump+10, "up+right")
++    events += [(jump+first+11*i, b) for i, b in enumerate(("b1", "b4", "b1", "b4", "b2"))]
++    frames = fight(args, who, events, [assist_tick-1, assist_tick, *expected])
++    before, after = frames[assist_tick-1][0], frames[assist_tick][0]
++    assert after[2][0] and hp(after[1]) < hp(before[1])
++    assert unpack_from("<h", after[0], 0x260)[0] == 2
++    assert unpack_from("<h", after[1], 0x26c)[0] == 3
++    for count, tick in enumerate(expected, 5):
++        (p, v, *_), meter = frames[tick]
++        assert unpack_from("<f", p, 0x38)[0] > 0 and unpack_from("<f", v, 0x38)[0] > 0
++        assert unpack_from("<h", v, 0x26c)[0] == count and meter == 5, (who, tick)
++    assert 144 - hp(v) == damage
++    print(who, "assist into five airborne hits, 9 total,", damage, "damage", flush=True)
++
++
++def snap(args, who, guard):
++    keys = hold(15, 65, "right") + [(75, "down"), (80, "down+right"), (85, "right+b3")]
++    if guard:
++        keys += hold(80, 198, "p2right")
++    work, bars = fight(args, who, keys, [239])[239]
++    assert bars == 4 and bool(work[1][0]) == guard and bool(work[3][0]) != guard
++    assert hp(work[1]) == (143 if guard else 134)
++    print(who, "snap", "blocked" if guard else "swapped", flush=True)
++
++
++def super_check(args, who):
++    if who == HAOH:
++        keys = hold(10, 70, "right") + [(100, "down"), (105, "down+right"), (110, "right+b1+b2")]
++        work, bars = fight(args, who, keys, [369])[369]
++        v = work[1]
++        assert bars == 4 and v[0x1a2] == 68 and hp(v) == 105 and unpack_from("<h", v, 0x26c)[0] == 15
++        print("Haohmaru rising finisher, 15 for 39", flush=True)
++    else:
++        keys = hold(0, 205, "right") + hold(209, 510, "p2right")
++        keys += [(220, "down"), (225, "down+right"), (230, "right+b1+b2")]
++        frames = fight(args, who, keys, [454, 530])
++        for work, bars in frames.values():
++            assert bars == 4 and hp(work[1]) == 127
++        print("Joe's moving wind stops after 17 blocks at the wall", flush=True)
++
++
++if __name__ == "__main__":
++    parser = ArgumentParser(description=__doc__)
++    for name in ("game", "data", "guests"):
++        parser.add_argument(name, type=Path)
++    parser.add_argument("--case", choices=("air", "snap", "supers"))
++    args = parser.parse_args()
++    for fighter in TEAMS:
++        if args.case in (None, "air"):
++            air_chain(args, fighter)
++        if args.case in (None, "snap"):
++            for blocked in (False, True):
++                snap(args, fighter, blocked)
++        if args.case in (None, "supers") and fighter != RUGAL:
++            super_check(args, fighter)
 diff --git a/ports/tests/scenarios/linux_ultimate.py b/ports/tests/scenarios/linux_ultimate.py
 index d2bdac851f130d7e7e66d9d6052232b016dcdca4..335ca5c4d39139b01c6037ab8ed979328de2d939 100644
 --- a/ports/tests/scenarios/linux_ultimate.py
@@ -15704,10 +15917,10 @@ index 0000000000000000000000000000000000000000..e102ce9124afc58bb091f096a643c558
 +#endif
 diff --git a/src/dc/guest_grj.c b/src/dc/guest_grj.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..7f57c2046a7174df7845db0ee664857c6983e826
+index 0000000000000000000000000000000000000000..8132e5d0545b7e742ea05842ad26f8fa0dc907c7
 --- /dev/null
 +++ b/src/dc/guest_grj.c
-@@ -0,0 +1,1359 @@
+@@ -0,0 +1,1440 @@
 +/* Native adapters for R21 player commands. The pack owns the animation,
 + * frame boxes, palette and contact records. No emulated code runs here. */
 +#if defined(HOST_PORT) && defined(TARGET_DC)
@@ -15889,6 +16102,75 @@ index 0000000000000000000000000000000000000000..7f57c2046a7174df7845db0ee664857c
 +    return p && p->be_flag && p->pl_type == s->pl_type && p->work_no == s->work_no;
 +}
 +
++/* The wind-up, knee and heel are separate short animations in Joe's
++ * pack. Anchor them to the fighter, leaving the travelling winds and
++ * their attack records independent. Age only when the owner advances:
++ * native hit-stop can hold any of these cells for several ticks. */
++static void joe_body_layer_step(P *fx)
++{
++    P *p = fx->master_w;
++    if (!owner_ok(fx) || (p->act_st != N_SPECIAL && p->act_st != N_SUPER) ||
++        p->pl_sp_type != fx->type || p->char_no.b.grp != 14 || p->tlocal[AGE] < fx->timer0) {
++        Push_work(fx);
++        return;
++    }
++    int seq = fx->char_no.b.no;
++    int action = p->char_no.b.no;
++    int cell = current_cell(p);
++    fx->pos = p->pos;
++    fx->disp_dir = p->disp_dir;
++    if (seq == 67 || seq == 68) {
++        /* Contract the broad flame around the attacking knee and leave
++         * the torso readable. The first and returning knees sit lower. */
++        int low = (action == 8 || action == 10 || action == 48) && (cell == 3 || cell >= 7);
++        fx->pos.x += facing(p) * DOT_X(17 * p->scale.x);
++        fx->pos.y += DOT_Y((low ? -4 : 24) * p->scale.y);
++    }
++    if (fx->timer0 == p->tlocal[AGE]) return;
++    fx->timer0 = p->tlocal[AGE];
++    if (seq == 67 && (cell >= 7 || action == 51)) {
++        pl_char_set(fx, 15, 68); /* end the looping flame with its embers */
++    } else if (seq == 69 && cell >= (action == 51 ? 3 : 6)) {
++        pl_char_set(fx, 15, 73); /* descend on the first downward strike */
++    } else {
++        pl_char_move(fx);
++        if (fx->spr_no == -1) Push_work(fx);
++    }
++}
++
++static void joe_body_layer(P *p, int cell)
++{
++    int seq = 0;
++    switch (p->char_no.b.no) {
++    case 0: case 2: /* upper, one or two winds */
++        if (cell == 2) seq = 65;
++        if (cell == 10) seq = 66;
++        break;
++    case 16: case 42: /* double cyclone and hurricane tiger */
++        if (cell == (p->char_no.b.no == 16 ? 3 : 6)) seq = 65;
++        if (cell == (p->char_no.b.no == 16 ? 11 : 14)) seq = 66;
++        break;
++    case 8: case 10: case 48:
++        if (cell == 3) seq = 67;
++        break;
++    case 22: case 24: case 51:
++        if (cell == (p->char_no.b.no == 51 ? 1 : 4)) seq = 69;
++        break;
++    }
++    /* Keep the last work slots available for the real projectiles. */
++    if (!seq || work_rest_cnt < 6) return;
++    P *fx = make_child(p, 0, joe_body_layer_step, 15, seq);
++    if (!fx) return;
++    if (seq == 67) {
++        fx->scale.x *= .72f;
++        fx->scale.y *= .72f;
++        fx->alpha = .80f;
++    }
++    fx->type = p->pl_sp_type;
++    fx->timer0 = p->tlocal[AGE];
++    joe_body_layer_step(fx);
++}
++
 +static void joe_shot_step(P *s);
 +
 +/* The collision records in 15/0..13 have invisible sprites by design.
@@ -15905,10 +16187,14 @@ index 0000000000000000000000000000000000000000..7f57c2046a7174df7845db0ee664857c
 +        return;
 +    }
 +    if (vs_sys_w->game_stop || s->hit_stop) return;
++    ++fx->timer1;
 +    if (s->routine_0 == 2) {
 +        /* Only the two smaller wind layers linger after impact. */
 +        if (fx->char_no.b.no == 71 || --fx->timer0 <= 0) Push_work(fx);
-+        else pl_char_move(fx);
++        else {
++            pl_char_move(fx);
++            fx->alpha = .09f * fx->timer0;
++        }
 +        return;
 +    }
 +    fx->pos = s->pos;
@@ -15925,6 +16211,7 @@ index 0000000000000000000000000000000000000000..7f57c2046a7174df7845db0ee664857c
 +    fx->ef_w = s;
 +    fx->type = s->type;
 +    fx->timer0 = 10;
++    fx->alpha = seq == 71 ? .67f : .90f;
 +    fx->spd.x = facing(p) * DOT_X((int)(shift * p->scale.x));
 +    fx->pos = s->pos;
 +    fx->pos.x += fx->spd.x;
@@ -15985,6 +16272,12 @@ index 0000000000000000000000000000000000000000..7f57c2046a7174df7845db0ee664857c
 +    if (!s->routine_0) s->routine_0 = 1;
 +    else {
 +        int repeat = s->type == SECOND || s->type == PILLAR;
++        /* Repeated block stop freezes the travel clock. Bound the second
++         * cyclone by its point-blank guard string (one stationary contact
++         * plus 17 moving contacts) even when it pushes into the corner.
++         * Count once on leaving stop, never on an unguarded juggle. */
++        if (s->type == SECOND && (s->hit_flag & HR_GUARD) && ++s->timer1 >= 17)
++            repeat = 0;
 +        if (--s->timer0 <= 0 || !scr_in_ck(s) || s->hit_box_no || (s->hit_flag && !repeat)) {
 +            s->routine_0 = 2;
 +            s->atck_flag = s->dm_flag = s->atck_no = 0;
@@ -15993,7 +16286,7 @@ index 0000000000000000000000000000000000000000..7f57c2046a7174df7845db0ee664857c
 +            return;
 +        }
 +        if (s->hit_flag && (s->type == SECOND || ++s->timer1 > 4)) {
-+            s->timer1 = 0;
++            if (s->type == PILLAR) s->timer1 = 0;
 +            HIT_RESET(s);
 +        }
 +        s->pos.x += s->spd.x;
@@ -16262,6 +16555,7 @@ index 0000000000000000000000000000000000000000..7f57c2046a7174df7845db0ee664857c
 +    Sint8 *old = p->cg_adrs;
 +    pl_char_move(p);
 +    int cell = current_cell(p), changed = old != p->cg_adrs;
++    if (changed) joe_body_layer(p, cell);
 +    if ((id == CYCLONE || id == HURRICANE || id == SCREW) && p->routine_2 == 1 && cell == 1) {
 +        /* Replace only the original 50-tick freeze with the host's flash. */
 +        p->cg_ctr = 1;
@@ -17069,10 +17363,10 @@ index 0000000000000000000000000000000000000000..7f57c2046a7174df7845db0ee664857c
 +#endif
 diff --git a/src/dc/guest_haohmaru.c b/src/dc/guest_haohmaru.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..372f4acf7e95b500ace660ee9011586f8d6e476e
+index 0000000000000000000000000000000000000000..bbc5fa30eb8081549810243b1b1ba8b69262c98c
 --- /dev/null
 +++ b/src/dc/guest_haohmaru.c
-@@ -0,0 +1,489 @@
+@@ -0,0 +1,506 @@
 +/* Linux adapter for the local Haohmaru pack. Group 14 carries sword
 + * movement, hit numbers and events. Group 21 belongs to the tornado. */
 +#if defined(HOST_PORT) && defined(TARGET_DC)
@@ -17328,6 +17622,22 @@ index 0000000000000000000000000000000000000000..372f4acf7e95b500ace660ee9011586f
 +    if (step > 0) p->pos.x += facing(p) * step;
 +}
 +
++/* The last rising cut uses a 76-dot reach after three 102-dot cuts.
++ * Follow only our own confirmed lift until that last cut. Keep the
++ * original arc when the wall already holds the target in reach. */
++static void follow_fuujin(P *p)
++{
++    P *other = p->target_w;
++    Float step;
++    if (!other || other->routine_1 != PL_DAMAGE || other->dm_hit_w != p ||
++        other->vital_new <= 0 || other->pl_stance != STANCE_AIR ||
++        other->dm_atck_no < 65 || other->dm_atck_no > 67 ||
++        p->atck_no < 65 || p->atck_no > 67) return;
++    step = facing(p) * (other->pos.x - p->pos.x) - DOT_X(76.0f);
++    if (step > DOT_X(14.0f)) step = DOT_X(14.0f);
++    if (step > 0) p->pos.x += facing(p) * step;
++}
++
 +static void normal_start(P *p)
 +{
 +    /* Button columns are LP HP LK HK. Light-to-light and the corresponding
@@ -17506,6 +17816,7 @@ index 0000000000000000000000000000000000000000..372f4acf7e95b500ace660ee9011586f
 +    if (p->routine_2 == AIR) {
 +        p->pos.x += p->spd.x;
 +        p->pos.y += p->spd.y;
++        if (kind == FUJIN) follow_fuujin(p);
 +        p->spd.x += p->acc.x;
 +        p->spd.y += p->acc.y;
 +        if (p->spd.x * facing(p) <= 0) p->spd.x = p->acc.x = 0;
@@ -19941,10 +20252,10 @@ index 0000000000000000000000000000000000000000..8a11f6e8a86ab50bdb3877e15b40b2c8
 +#endif
 diff --git a/src/dc/guest_player.c b/src/dc/guest_player.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..bbe800b9e3559f9157358bd05aa944bd8a65cc00
+index 0000000000000000000000000000000000000000..0e8c757d6fb4e4d0095cf62bc0a755575c7ac09d
 --- /dev/null
 +++ b/src/dc/guest_player.c
-@@ -0,0 +1,312 @@
+@@ -0,0 +1,324 @@
 +/* Playable local character profiles. The pack supplies 20-byte MVC2
 +   frames. The attack number is the first byte of the active frame. */
 +#if defined(HOST_PORT) && defined(TARGET_DC)
@@ -20195,13 +20506,25 @@ index 0000000000000000000000000000000000000000..bbe800b9e3559f9157358bd05aa944bd
 +  p->routine_2=1;pl_dir_set(p);pl_brake_set(p);p->pl_stance=STANCE_STAND;
 +  p->pos.y=p->ground_y;p->atck_no=0;
 +  if(snap){
-+   VEC3 v={25,135,0};pl_sp_ef_set(p);pl_snap_flash(p,&v);
++   VEC3 v={25,135,0};
++   pl_sp_ef_set(p);
++   /* Let the defender see the attack cue before the flash freezes
++      both teams. These three heavy-punch starts have at least three
++      wind-up ticks. Flash on the second advance, before contact. */
++   if(p->pl_type==G_RUGAL || p->pl_type==G_HAOHMARU || p->pl_type==G_JOE)
++    p->routine_3=2;
++   else pl_snap_flash(p,&v);
 +   if(p->pl_type==G_TERRY)pl_char_set(p,14,45);
 +   else if(p->pl_type==G_PHOENIX)pl_char_set(p,26,p->atck_level==2?18:0);
 +   else if(p->pl_type==G_ZERO || dv_guest(p))pl_char_set(p,26,0);
 +   else pl_char_set(p,10,p->pl_type==G_ROCK?5:4);
 +  } else taunt(p);
-+ }else if((p->cg_end_flag&CG_END)||pl_char_move(p)<0) {pl_stand_ret(p);return;}
++ }else {
++  if(p->act_st==N_SUPER && p->pl_sp_type==2 && p->routine_3 && !--p->routine_3){
++   VEC3 v={25,135,0};pl_snap_flash(p,&v);
++  }
++  if((p->cg_end_flag&CG_END)||pl_char_move(p)<0) {pl_stand_ret(p);return;}
++ }
 + if(p->pl_type==G_PHOENIX && p->act_st==N_SUPER && p->pl_sp_type==2){strike(p);return;}
 + if(p->act_st==N_SUPER && p->pl_sp_type==2) p->cg_atck_flag|=CG_ATCK_ON;
 + if(p->act_st==N_SUPER && p->pl_sp_type==2 && !p->atck_no){ p->atck_no=snap_id[p->pl_type]; HIT_RESET(p); }
@@ -25182,10 +25505,10 @@ index 2bd238eb8e6248e202e106ad60e75991426f4bfe..fd17f6445ef8b6d417dc61a0becf907b
  				dm = ( dm & HIT_KIND_MASK ) >> 1 ;
  				if( !hit_ng_tbl[at][dm] ) hit_ck_work( at_w, dm_w ) ;
 diff --git a/src/pl_char.c b/src/pl_char.c
-index 71afe5c3f0e24a5bc1834772a6b2c9f05983fe65..0d7b1793458183b37b6260a073c9a8c1aa89a475 100644
+index 71afe5c3f0e24a5bc1834772a6b2c9f05983fe65..7f94ee4ee206b271dec81bd9551e2ac412663b49 100644
 --- a/src/pl_char.c
 +++ b/src/pl_char.c
-@@ -12,7 +12,51 @@
+@@ -12,7 +12,111 @@
  #include "fighter_mods.h"
  #include "fighter_audio.h"
  #include "vega_def.h"
@@ -25231,14 +25554,74 @@ index 71afe5c3f0e24a5bc1834772a6b2c9f05983fe65..0d7b1793458183b37b6260a073c9a8c1
 +	}
 +}
 +
++/* Change the length of a pose only on entry to a normal attack cell.
++   The same group also supplies tag, assist and snapback animations.
++   Leave all hit cells, grip data and the shared animation image alone. */
++static void guest_normal_timing( PLAYER_WORK *w )
++{
++	/* Group 10, indexed by sequence and then cell. A zero entry keeps
++	   the original hold. Allow at least two ticks per distinct windup
++	   pose where available so Turbo cannot skip it between draws. */
++	static const Uint8 rugal[30][14] = {
++		[0] = {2,2,0,0,4}, [1] = {2,2,0,0,4},
++		[2] = {2,2,0,2,2,3,4,3,2,2}, [3] = {2,2,0,2,2,3,4,3,2,2},
++		[4] = {2,2,0,3,4,2,4,4,4,3}, [5] = {2,3,2,0,0,4,4,4,3,3,3},
++		[6] = {2,2,0,2,2,2}, [7] = {2,2,0,0,3,3},
++		[8] = {2,2,0,0,4,3}, [9] = {2,2,0,0,2,4,4,3,2,3,2},
++		[10] = {1,2,0,0,0,4,4,4,3,3}, [11] = {3,2,2,0,0,0,5,4,4,3},
++		[12] = {2,2,0,0,3}, [13] = {2,2,0,3,3,4,4,3},
++		[14] = {3,2,2,0,0,0,2,3,5,5,4,3,2,2},
++		[15] = {3,0,0,3,2}, [16] = {2,2,0,0,4,3,2,2},
++		[17] = {2,2,0,6,5,5,4},
++		[25] = {2,2,0,0,4}, [26] = {2,2,0,0,4},
++		[28] = {2,2,2,0,0,3}, [29] = {3,2,2,0,0,0,4,3}
++	} ;
++	/* Haohmaru still commits longer to the far slash. Shorten the
++	   repeated holds on sword poses 139, 171 and 203. Keep the
++	   launcher's approach and the sweep's travelling cells intact. */
++	static const Uint8 haoh[30][14] = {
++		[0] = {3,0,0,2,3,3,2}, [1] = {3,0,0,2,3,3,2},
++		[2] = {3,2,0,0,2,2,2,4,3,3,2,2}, [3] = {6,0,0,0,5,4,3,2},
++		[4] = {3,4,2,0,0,2,2,2,3,5,4,3,2},
++		[5] = {3,3,4,2,1,0,3,7,5,4,3,3,2,2},
++		[6] = {3,0,3,3,3}, [7] = {3,0,3,3,3},
++		[8] = {4,0,3,4,3,3,3}, [9] = {1,2,2,0,0,3,4,4,3,3},
++		[10] = {3,3,0,0,4,3,3,2,2,2}, [11] = {1,1,2,3,0,3,5,4,4,3,2},
++		[12] = {2,0,0,2,4,4}, [13] = {3,2,0,2,2,4,3,3,2,2},
++		[14] = {5,0,0,2,2,2,4,4,2,5,4,3},
++		[15] = {3,0,0,3,2}, [16] = {4,0,0,4,3},
++		[17] = {3,3,4,3,0,0,5,5,4,3,2},
++		[18] = {2,2,1}, [19] = {4,0,0,0,0,2,4,3,3,3,3,3},
++		[20] = {3,2,2,0,0,0,2,5,3,2}, [21] = {4},
++		[22] = {3,2,0,0,4}, [23] = {3,2,0,0,4}
++	} ;
++	const Uint32 *groups, *table ;
++	const Uint8 *first ;
++	unsigned seq = w->char_no.b.no, cell ;
++	int duration ;
++	if( w->chain_no != CHAIN_PL || w->char_no.b.grp != 10 || seq >= 30 ||
++	    w->act_st != N_NML_ATCK || w->cg_prm || ( w->cg_end_flag & CG_END ) ||
++	    !host_fighter_owns( w->cg_adrs ) ) return ;
++	groups = ( const Uint32 * )( w->char_adrs + w->char_ofs ) ;
++	table = ( const Uint32 * )( w->char_adrs + groups[10] ) ;
++	first = w->char_adrs + table[seq] ;
++	cell = ( ( const Uint8 * )w->cg_adrs - first ) / sizeof( CHAR_DATA ) ;
++	if( cell >= 14 ) return ;
++	/* Both jump directions use identical timing on Haohmaru. */
++	if( w->pl_type == G_HAOHMARU && seq >= 24 ) seq -= 6 ;
++	duration = w->pl_type == G_RUGAL ? rugal[seq][cell] : haoh[seq][cell] ;
++	if( duration && duration < w->cg_ctr ) w->cg_ctr = duration ;
++}
++
 +#define FIGHTER_LAYERS( w ) do { \
 +	if( ( w )->pl_type == PL_VEGA ) vega_frame( w ) ; \
 +	else if( ( w )->pl_type == G_TERRY ) terry_reaction_pose( w ) ; \
++	else if( ( w )->pl_type == G_RUGAL || ( w )->pl_type == G_HAOHMARU ) guest_normal_timing( w ) ; \
 +} while( 0 )
  extern void host_fighter_frame_se_req( PLAYER_WORK *pl_w, Uint16 code ) ;	/* sound.c */
  extern void host_fighter_anim_voice( PLAYER_WORK *pl_w, Uint8 group, Uint8 no ) ;
  /* his voice for an animation MvC2's shared code starts without a frame's sound: entrance, win, taunt, a partner's change */
-@@ -144,7 +188,21 @@ Sint8 pl_char_move( PLAYER_WORK *pl_w )
+@@ -144,7 +248,21 @@ Sint8 pl_char_move( PLAYER_WORK *pl_w )
  /****************************************************************/
  void pl_char_set( PLAYER_WORK *pl_w, Uint8 group, Uint8 no )
  {
@@ -25261,7 +25644,7 @@ index 71afe5c3f0e24a5bc1834772a6b2c9f05983fe65..0d7b1793458183b37b6260a073c9a8c1
  
  	pl_w->char_no.b.grp = group ;
  	pl_w->char_no.b.no = no ;
-@@ -201,6 +259,9 @@ Uint16 *get_pl_col_adrs( PLAYER_WORK *pl_w )
+@@ -201,6 +319,9 @@ Uint16 *get_pl_col_adrs( PLAYER_WORK *pl_w )
  	Uint16 *adrs ;
  
  	adrs = ( Uint16 * )pl_w->col_adrs + pl_w->pl_color * 128 ;
@@ -25272,7 +25655,7 @@ index 71afe5c3f0e24a5bc1834772a6b2c9f05983fe65..0d7b1793458183b37b6260a073c9a8c1
  	case PL_ZANGIEF :
  		if( pl_w->armor_flag ) adrs = EF_COL_ADRS( pl_w ) + ( pl_w->pl_color + 8 ) * 16 ;
 diff --git a/src/pl_com.c b/src/pl_com.c
-index a4126279ffcba5bbdd34eb6c87ce29118599efba..a39d0442deb5a043cc14ca8bd3083cf2dee52650 100644
+index a4126279ffcba5bbdd34eb6c87ce29118599efba..1dfa105d8eeada5204c8cbd95dda4876085e45eb 100644
 --- a/src/pl_com.c
 +++ b/src/pl_com.c
 @@ -4,6 +4,7 @@
@@ -25322,6 +25705,44 @@ index a4126279ffcba5bbdd34eb6c87ce29118599efba..a39d0442deb5a043cc14ca8bd3083cf2
  	return pl_act_set( pl_w, N_AIR_DASH ) ;
  }
  
+@@ -273,11 +277,26 @@ Uint8 pl_sjump_set( PLAYER_WORK *pl_w )
+ 	COM_WORK *cw = &pl_w->sjump_w ;
+ 	HIT_DATA *hd ;
+ 	PLAYER_WORK *em ;
++	int contact = pl_w->hit_flag ;
++#if defined(HOST_PORT) && defined(TARGET_DC)
++	/* Ultra Rugal's close 2HP launches on row 92. Switching to row 88
++	   resets the second hit's contact bits before Up can be read. Keep
++	   the first launch valid for pursuit during those active cells only.
++	   Never carry it into damage, guard, recovery or another action. */
++	if( pl_w->pl_type == G_RUGAL && pl_w->act_st == N_NML_ATCK &&
++	    pl_w->char_no.b.grp == 10 && pl_w->char_no.b.no == 14 &&
++	    pl_w->atck_no == 88 && !contact ){
++		em = pl_w->target_w ;
++		if( em && em->act_st == N_DAMAGE && em->dm_hit_w == pl_w &&
++		    em->dm_atck_no == 92 && em->dm_no == 1 &&
++		    em->pl_stance == STANCE_AIR && em->vital_new > 0 ) contact = HR_HIT ;
++	}
++#endif
+ 
+ 	if( cw->ok_flag != 2 ){
+ 		if( ( Sint8 )( pl_w->cg_atck_flag & CG_ATCK_ALL ) >= 0 ) return 0 ;
+-		if( !pl_w->hit_flag ) return 0 ;
+-		if( pl_w->hit_flag & HR_GUARD ) return 0 ;
++		if( !contact ) return 0 ;
++		if( contact & HR_GUARD ) return 0 ;
+ 		if( !( pl_w->pl_sw_new & KEY_UP ) ) return 0 ;
+ 		if( 1 ) hd = &pl_w->hit_data_tbl[pl_w->atck_no & ATCK_NO_MASK] ;
+ 		else hd = &pl_w->hit_data_tbl[pl_w->atck_no & ATCK_NO_MASK] ;
+@@ -293,7 +312,7 @@ Uint8 pl_sjump_set( PLAYER_WORK *pl_w )
+ 	if( pl_w->pl_stance == STANCE_AIR ) return 0 ;
+ 	if( pl_w->cg_atck_flag & CG_ATCK_ALL ){
+ 		if( ( pl_w->cg_atck_flag & CG_ATCK_ALL ) != CG_ATCK_ON ) return 0 ;
+-		if( !pl_w->hit_flag || ( pl_w->hit_flag & HR_GUARD ) ) return 0 ;
++		if( !contact || ( contact & HR_GUARD ) ) return 0 ;
+ 	}
+ 	if( pl_w->target_w->fly_screen_flag ) return 0 ;
+ 	cw->ok_flag = 0 ;
 diff --git a/src/pl_dmg.c b/src/pl_dmg.c
 index 62627c0d4eea88985f06a36a9ad6d82556742bd2..958e878543adb89f4d64ca205fc23807ab930c74 100644
 --- a/src/pl_dmg.c
@@ -26130,20 +26551,21 @@ index a3dbad1ad856c57bfaf108b1038be7f7c0c74936..fdc1c0b2e4f2f946d863e0100eda3e9a
  	na_req( side * 2 + 64 ) ;
  }
 diff --git a/src/sprite.c b/src/sprite.c
-index 2063b63ce68d99d5c447044d5e0f8ba48f0e1e2f..dfc2683f6388d98f87821135824b17ead1206740 100644
+index 2063b63ce68d99d5c447044d5e0f8ba48f0e1e2f..11e77914d70900d094855dbc08d5038b79724fb9 100644
 --- a/src/sprite.c
 +++ b/src/sprite.c
-@@ -4,6 +4,9 @@
+@@ -4,6 +4,10 @@
  #include "load.h"
  #if defined(HOST_PORT) && defined(TARGET_DC)
  #include "fighter_mods.h"
 +#include "guest_ids.h"
 +#include "zero_fx.h"
++#include "joe_fx.h"
 +extern int guest_zero_is_echo(const PLAYER_WORK *w);
  #endif
  
  /* one cell of a sprite: where it goes, its palette and flips, and its number */
-@@ -561,6 +564,185 @@ void hit_box_sel_disp( PLAYER_WORK *w, int sel )
+@@ -561,6 +565,185 @@ void hit_box_sel_disp( PLAYER_WORK *w, int sel )
  	pos_mark_disp( w ) ;
  }
  
@@ -26329,7 +26751,7 @@ index 2063b63ce68d99d5c447044d5e0f8ba48f0e1e2f..dfc2683f6388d98f87821135824b17ea
  /*==============================================================*/
  /*			Draw a work's sprite from the tiles					*/
  /*			sprite_tex_set loaded for it this frame; returns	*/
-@@ -576,6 +758,18 @@ static int sprite_put( PLAYER_WORK *w )
+@@ -576,6 +759,18 @@ static int sprite_put( PLAYER_WORK *w )
  	Sint16 ox, oy, px, py, dx, dy, a, b ;
  	int cnt, n, i, j, total ;
  	Sint32 ang ;
@@ -26348,11 +26770,26 @@ index 2063b63ce68d99d5c447044d5e0f8ba48f0e1e2f..dfc2683f6388d98f87821135824b17ea
  
  	p = ( Uint16 * )( w->spr_adrs + ( ( Sint32 * )w->spr_adrs )[w->spr_no & SPR_NO_MASK] ) ;
  	cnt = *p ++ ;
-@@ -594,9 +788,32 @@ static int sprite_put( PLAYER_WORK *w )
+@@ -594,9 +789,47 @@ static int sprite_put( PLAYER_WORK *w )
  		ox = -ox ;
  		oy = -oy ;
  	}
 +#if defined(HOST_PORT) && defined(TARGET_DC)
++	if( w->pl_type == G_JOE && !w->disp_ang && w->chain_no == CHAIN_PL &&
++	    w->char_no.b.grp == 14 && (w->act_st == N_SPECIAL || w->act_st == N_SUPER) ){
++		int pose = w->spr_no & SPR_NO_MASK;
++		if( pose >= 426 && pose <= 433 ){
++			ZeroFx fx = {x0, y0, w->disp_z, w->disp_flip ? w->disp_zm_x : -w->disp_zm_x,
++			             w->disp_zm_y, w->alpha};
++			host_joe_barrage(fx, pose-426, w->cg_ctr, w->act_st == N_SUPER);
++		}
++	}
++	if( w->pl_type == G_JOE && !w->disp_ang && w->chain_no == CHAIN_SHL &&
++	    w->char_no.b.grp == 15 && (w->char_no.b.no == 16 || w->char_no.b.no == 71) ){
++		ZeroFx fx = {x0, y0, w->disp_z, w->disp_flip ? w->disp_zm_x : -w->disp_zm_x,
++		             w->disp_zm_y, w->alpha};
++		host_joe_wind(fx, w->char_no.b.no == 71, w->timer1);
++	}
 +	if( w->pl_type == G_ZERO && !w->disp_ang &&
 +	    (w->chain_no == CHAIN_PL || w->chain_no == CHAIN_SHL) ){
 +		ZeroFx fx = {x0, y0, w->disp_z, w->disp_flip ? w->disp_zm_x : -w->disp_zm_x,
@@ -26381,7 +26818,7 @@ index 2063b63ce68d99d5c447044d5e0f8ba48f0e1e2f..dfc2683f6388d98f87821135824b17ea
  	spr.listType = spr_list_type ;
  	spr.base_color = -1 ;
  	spr.offset_color = 0 ;
-@@ -670,7 +887,19 @@ static int sprite_put( PLAYER_WORK *w )
+@@ -670,7 +903,19 @@ static int sprite_put( PLAYER_WORK *w )
  				spr.y = y0 - fx * nlSin( spr.ang ) + fy * nlCos( spr.ang ) ;
  			}
  			spr.z += 0.001f ;

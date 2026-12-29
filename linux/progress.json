@@ -1,5 +1,5 @@
 {
-  "revision": "Linux Playtest 2.4",
+  "revision": "Linux Playtest 2.5",
   "milestones": [
     [
       "Character select",
@@ -78,6 +78,12 @@
       8,
       8,
       "Four midscreen strings into Double Reppuken held against Ryu guarding after the opening hit. Four command throws landed once each and recovered on both sides. Terry also tested the counters."
+    ],
+    [
+      "Assist air combos",
+      3,
+      3,
+      "Ultra Rugal, Haohmaru and Joe each landed a nine-hit combo against Ryu. An assist connected between the second light input and the launcher. Each fighter connected five more hits in the air."
     ]
   ]
 }
