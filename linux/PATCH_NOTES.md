@@ -1,8 +1,8 @@
 # Native Linux patch notes
 
-**[Download Playtest 2.3](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2-3/umvc2-expansion-linux-i386.tar.gz)** · [Checksums](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/tag/linux-twelve-2-3) · [Setup and controls](native/distribution/README.md) · [Report a playtest issue](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/new?template=playtest.yml)
+**[Download the latest Linux playtest](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/latest/download/umvc2-expansion-linux-i386.tar.gz)** · [Checksums](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/latest) · [Setup and controls](native/distribution/README.md) · [Report a playtest issue](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/issues/new?template=playtest.yml)
 
-Playtest 2.3 includes the changes below. **Already on 2.3?** You have the latest game. To update an older download, close the game, extract 2.3 in a new folder and reuse your `data/` and `guests/` folders. For a Git install, run `git pull --ff-only` on `main`, then run `./play --check` and `./play` inside `linux/`.
+Close the game and extract the latest download into a new folder. Reuse your `data/` and the nine R21 pairs in `guests/`. Keep the new `extra/` folder for Dante, Vergil and Phoenix. Local copies of those three in `guests/` take priority. For a Git install, run `git pull --ff-only` on `main`, then run `./play --check` and `./play` inside `linux/`.
 
 The download includes Dante, Vergil and Phoenix. With your own imported game data, use `./play --trio` to try those three. **Zero and the other eight original guests require the R21 expansion or its nine native fighter packs.**
 

@@ -1,6 +1,6 @@
 # Marvel vs. Capcom 2 Character Expansion
 
-**[Download Linux Playtest 2.3 · 12 fighters](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2-3/umvc2-expansion-linux-i386.tar.gz)**　·　[Checksums and release notes](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/tag/linux-twelve-2-3)　·　[Controls and setup](linux/native/distribution/README.md)　·　[Test results and R21 super inputs](linux/native/PLAYTEST.md)
+**[Download the latest Linux playtest · 12 fighters](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/latest/download/umvc2-expansion-linux-i386.tar.gz)**　·　[Checksums and release notes](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/latest)　·　[Controls and setup](linux/native/distribution/README.md)　·　[Test results and R21 super inputs](linux/native/PLAYTEST.md)
 
 **Dante, Vergil and Phoenix join the same Ultimate roster as Terry, Kyo, Iori, Rock, Geese, Joe, Haohmaru, Ultra Rugal and Zero.** Build a team in Training or Versus on [djultra64’s native Linux port](https://github.com/djultra64/UMVC2).
 
@@ -9,7 +9,9 @@
 | UMVC2 game data and the original nine R21 guest packs | `./play` for all 12 fighters |
 | UMVC2 game data only | `./play --trio` for Dante, Vergil and Phoenix |
 
-The archive includes the three new Linux fighters. Supply your own game data and, for the full roster, your **Dreamcast R21 expansion** or its nine native pack pairs. You can reuse both folders from Playtest 1.
+The archive includes the three new Linux fighters. Supply your own game data and, for the full roster, your **Dreamcast R21 expansion** or its nine native pack pairs.
+
+**Updating an existing install?** Close the game and extract the latest download into a new folder. Reuse your `data/` and the nine R21 pairs in `guests/`. Keep the new `extra/` folder for Dante, Vergil and Phoenix. Older copies of those three in `guests/` take priority. For a Git install, run `git pull --ff-only` on `main`, then `./play --check` inside `linux/`.
 
 ### What changed in Linux Playtest 2.3
 
@@ -17,7 +19,7 @@ The archive includes the three new Linux fighters. Supply your own game data and
 
 - **Zero** leaves a blue-green trail on all six quarter-circle-back routes. His level three now shows the draw, charge and swing before the crescent. Rekkoha, Sougenmu and his specials have new effects.
 - **Terry** keeps the opponent close after a grounded HK throw. The opponent has to get up before moving again.
-- **Returning players** get the corrected Dante, Vergil and Phoenix menu poses and names, Terry’s double jump, Joe’s corner projectile alignment and Geese’s close grabs and counters. Reuse your existing `data/` and `guests/` folders with the new download.
+- **Returning players** get the corrected Dante, Vergil and Phoenix menu poses and names, Terry’s double jump, Joe’s corner projectile alignment and Geese’s close grabs and counters.
 
 ### Quick start
 

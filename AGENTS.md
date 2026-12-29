@@ -1,0 +1,9 @@
+# Native Linux playtest releases
+
+Every tested game update goes into the combined Linux build and ships as the public **Latest** GitHub release in the same task, unless the project owner explicitly puts that update on hold. Documentation changes alone do not need a new game version.
+
+1. Check the latest release, fetch `main` and compare the current native integration branch with the last tested build. Preserve all released fighters and fixes. Use one release owner for parallel work. If another build ships first, integrate its changes and retest before publishing.
+2. Playtest the affected moves or features in the combined build. Check the roster, run the regression tests and record the tested executable’s SHA-256. Package that exact executable with the matching source patch and launcher. Keep private game inputs, credentials, personal details, local paths and unapproved footage out of commits and downloads.
+3. Use a fresh version and tag. Update `linux/play` with the tag and archive SHA-256, update the README, site, patch notes and test results, and regenerate progress with `python3 linux/update-progress.py` when milestones change. Check installation in a clean directory.
+4. Push the sanitized changes to `main` and tag the release commit. Upload `umvc2-expansion-linux-i386.tar.gz` and `SHA256SUMS` with release notes. Publish as a full release marked **Latest**. Keep older tags intact and set unrelated releases to `--latest=false` so the Linux download keeps working.
+5. Run `python3 linux/verify-latest.py PATH_TO_TESTED_EXECUTABLE`. Confirm the live site buttons, a fresh Git launcher download and the installed game all resolve to the tested version. Share the public release link and test results. If a step fails, resolve it before calling the update published, or report the blocker and last verified public version.
