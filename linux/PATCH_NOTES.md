@@ -6,6 +6,14 @@ Close the game and extract the latest download into a new folder. Reuse your `da
 
 The download includes Dante, Vergil and Phoenix. With your own imported game data, use `./play --trio` to try those three. **Zero and the other eight original guests require the R21 expansion or its nine native fighter packs.**
 
+## Playtest 2.10 · Zero’s Rekkoha recovery
+
+Zero can move **17 frames sooner** after Rekkoha. In the same match against Ryu, Zero went from recovering 16 frames later to moving one frame earlier. The last ready pose now lasts five move ticks instead of 26. All four recovery poses remain visible in the animation sequence.
+
+The super still costs one bar. Against Ryu it dealt 40 damage over 30 hits on its own and 63 damage over 35 hits after LP → LK → HP. Blocking from the start prevented all damage.
+
+[Inputs and frame counts](native/PLAYTEST.md)
+
 ## Playtest 2.9 · Zero’s proportions and combos
 
 Zero’s in-match sprite is about 14% smaller. He still stands taller than Mega Man. His boots stay on the floor and his saber keeps its reach. The change also covers his shadow, dash trails, Sougenmu double and body hurtboxes.

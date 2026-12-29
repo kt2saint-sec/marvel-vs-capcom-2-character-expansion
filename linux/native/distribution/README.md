@@ -1,6 +1,12 @@
-# Linux Playtest 2.9 · The twelve expansion fighters
+# Linux Playtest 2.10 · The twelve expansion fighters
 
 Dante, Vergil and Phoenix ship in `extra/` beside the Linux game program, SDL3, launcher and notices. Keep that folder in place. Bring your own imported game data. For all twelve guests, add the original nine R21 fighters as described in step 3. Returning players can reuse their existing `data/` and `guests/` directories.
+
+**Playtest 2.10 · Zero’s Rekkoha recovery**
+
+Zero can move **17 frames sooner** after Rekkoha. In the same match against Ryu, Zero went from recovering 16 frames later to moving one frame earlier.
+
+**Try it** · Facing right, enter ↓ ↘ → + LP + HP. Hold forward as the pillars fade, then try tapping LP instead on the next attempt. Repeat after LP → LK → HP. Reverse the directions when facing left.
 
 **Playtest 2.9 · Zero’s proportions and combos**
 

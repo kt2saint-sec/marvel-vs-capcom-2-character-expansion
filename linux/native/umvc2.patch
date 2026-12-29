@@ -38292,10 +38292,10 @@ index cf62d711d8f40213a8eaa8baad90cb31026fb1f0..c46e0b35e84f4aa504f71bf7446344e6
          for actor in actors(148):
 diff --git a/ports/tests/scenarios/linux_zero_links.py b/ports/tests/scenarios/linux_zero_links.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..1ad6205489eb711fd6367dd348d0e7b1b4082f8e
+index 0000000000000000000000000000000000000000..fa2e67a1235217260e6bbc5025c873f540d73d62
 --- /dev/null
 +++ b/ports/tests/scenarios/linux_zero_links.py
-@@ -0,0 +1,85 @@
+@@ -0,0 +1,106 @@
 +"""Replay Zero's grounded and airborne confirms using both native Versus pads.
 +
 +Provide the game directory, managed game data and expansion directory.
@@ -38329,9 +38329,19 @@ index 0000000000000000000000000000000000000000..1ad6205489eb711fd6367dd348d0e7b1
 +
 +    for t in range(0, 60, 5):
 +        press(t, "right")
-+    press(66, "b1")
-+    press(78, "b4")
-+    if route == "air":
++    if route != "recovery":
++        press(66, "b1")
++        press(78, "b4")
++    if route == "recovery":
++        press(65, "down")
++        press(70, "down", "right")
++        press(75, "right", "b1", "b2")
++        for t in range(140, 310, 5):
++            press(t, "left", defender=True)
++        # On the old build this tap fell into the idle-looking hold.
++        press(206, "b1")
++        expected = (30, 40, 4)
++    elif route == "air":
 +        press(90, "down", "right", "b2")
 +        for t in (110, 115):
 +            press(t, "right", "up")
@@ -38350,6 +38360,9 @@ index 0000000000000000000000000000000000000000..1ad6205489eb711fd6367dd348d0e7b1
 +        press(120, "down")
 +        press(125, "down", "right")
 +        press(130, "right", "b1", "b2")
++        if route == "late":
++            for t in range(231, 281, 5):
++                press(t, "right")
 +        expected = (0, 0, 4) if route == "guard" else (35, 63, 4)
 +
 +    symbols = game_symbols(args.game / "umvc2", "vs_sys_work")
@@ -38360,8 +38373,16 @@ index 0000000000000000000000000000000000000000..1ad6205489eb711fd6367dd348d0e7b1
 +    with TemporaryDirectory() as tmp:
 +        folder = Path(tmp) / "match"
 +        end = t0 + 349
++        marks = [t0, end]
++        if route in ("recovery", "late"):
++            marks.append(t0 + (206 if route == "recovery" else 244))
 +        run(args.game.resolve(), folder, args.data.resolve(), None, inputs, end+4,
-+            [t0, end], 350, True, opts)
++            sorted(marks), 350, True, opts)
++        if route in ("recovery", "late"):
++            zero = read_works(folder, marks[-1], symbols)[side]
++            pose = zero[0x159], zero[0x158]
++            expected_pose = (7, 0) if route == "recovery" else (0, 2)
++            assert pose == expected_pose, (side, route, "stuck in recovery", pose)
 +        before, after = (read_works(folder, t, symbols) for t in (t0, end))
 +        assert (before[side][1], before[1-side][1]) == (71, 0)
 +        vs = read_region(folder, end, symbols["vs_sys_work"])
@@ -38379,7 +38400,7 @@ index 0000000000000000000000000000000000000000..1ad6205489eb711fd6367dd348d0e7b1
 +        parser.add_argument(arg, type=Path)
 +    params = parser.parse_args()
 +    for player in (0, 1):
-+        for test in ("air", "late", "guard"):
++        for test in ("recovery", "late", "air", "guard"):
 +            check(params, player, test)
 diff --git a/ports/tests/test_arcade_world.c b/ports/tests/test_arcade_world.c
 new file mode 100644
@@ -54288,10 +54309,10 @@ index 0000000000000000000000000000000000000000..7eb2c25716d1ef5cc6b71b5cdbd42ae8
 +#endif
 diff --git a/src/dc/guest_zero_super.c b/src/dc/guest_zero_super.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..039039a80074b0a86a6391f2f99770a353d64b3a
+index 0000000000000000000000000000000000000000..72c5048a165c32c91048e7c7553fe2e43d9624f7
 --- /dev/null
 +++ b/src/dc/guest_zero_super.c
-@@ -0,0 +1,455 @@
+@@ -0,0 +1,459 @@
 +/* Zero's supers. The supplied PL44 group 12 contains the body, rain and
 +   crescent. The release and landing clocks count active updates, excluding
 +   the host's hyper freeze, as on the R21 Dreamcast implementation. */
@@ -54312,6 +54333,11 @@ index 0000000000000000000000000000000000000000..039039a80074b0a86a6391f2f99770a3
 +void guest_zero_hyper_flash(P *p);
 +
 +enum { REKKOHA = 40, GENMU_ZERO, SOUGENMU };
++/* The last pulse ends before tick 91. Keep the four recovery poses after
++   the pillars expire, but release control after five ticks of the final
++   ready pose. The old 26-tick hold left Zero standing still long after
++   the opponent could move. This clock also bounds the DHC window. */
++enum { REKKOHA_READY = 117 };
 +enum { HYPER_GROUP = 12, RAIN = 4, RAIN_END = 7, WAVE = 8, WAVE_END = 9 };
 +#define HYPER_PAIR (COM_HYPER | COM_ALL_SW)
 +static Uint16 rain_cmd[] = {3, HYPER_PAIR | COM_GROUND, REKKOHA, 0,
@@ -54424,8 +54450,7 @@ index 0000000000000000000000000000000000000000..039039a80074b0a86a6391f2f99770a3
 +    P *owner = s->master_w;
 +    if (owner->hyper_bg && owner->hyper_bg_tm < 3) owner->hyper_bg_tm = 3;
 +    if (vs_sys_w->game_stop) return;
-+    /* Rekkoha's 30 pulses take 60 active ticks inside the caster's
-+       108-tick release and recovery. Per-contact shot stop used to add
++    /* Rekkoha's 30 pulses take 60 active ticks. Shot stop used to add
 +       180 ticks, letting Zero attack again before the barrage finished.
 +       Leave the victim's hit stop and the global hyper freeze intact. */
 +    if (!wave) s->hit_stop = 0;
@@ -54625,7 +54650,7 @@ index 0000000000000000000000000000000000000000..039039a80074b0a86a6391f2f99770a3
 +        {6,367}, {13,368}, {19,369}, {24,370},
 +        /* Finish bringing the fist down with the first pulse at 30. */
 +        {27,369}, {30,371}, {91,372},
-+        {97,371}, {105,369}, {112,368}, {138,367}
++        {97,371}, {105,369}, {112,368}, {REKKOHA_READY,367}
 +    };
 +    static const BodyKey sougenmu[] = {
 +        {4,373}, {9,374}, {13,375}, {20,376},
@@ -54736,7 +54761,7 @@ index 0000000000000000000000000000000000000000..039039a80074b0a86a6391f2f99770a3
 +        p->pos.y = p->ground_y + DOT_Y(50.0f) * (1.0f - t*t);
 +    }
 +    if (tick == (wave ? 15 : 30)) release(p, wave);
-+    if (tick >= (wave ? 72 : 138)) finish(p);
++    if (tick >= (wave ? 72 : REKKOHA_READY)) finish(p);
 +    else {
 +        pl_char_move(p);
 +        super_body(p);

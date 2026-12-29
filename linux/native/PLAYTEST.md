@@ -1,6 +1,23 @@
-# Linux Playtest 2.9 · Zero’s proportions and combos
+# Linux Playtest 2.10 · Zero’s Rekkoha recovery
 
-[Download](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2-9/umvc2-expansion-linux-i386.tar.gz) · [Setup and controls](distribution/README.md)
+[Download](https://github.com/kt2saint-sec/marvel-vs-capcom-2-character-expansion/releases/download/linux-twelve-2-10/umvc2-expansion-linux-i386.tar.gz) · [Setup and controls](distribution/README.md)
+
+## Playtest 2.10 results
+
+Native Linux i386 · SHA-256 `782d8ca3774c99fa839a9aa06ca62231c977aa3a0d5dededed3e43848a42d25f`
+
+Zero’s final ready pose held him in the super after Ryu could already move. Reducing that hold from 26 to five move ticks restored control 17 recorded gameplay frames earlier in these tests. The last hit landed on the same frame in both builds.
+
+| Ultimate Versus on stage 102 | Last hit | Zero walks in 2.9 | Zero walks in 2.10 | Ryu walks in both | Hits / damage |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Rekkoha alone | 182 | 222 | 205 | 206 | 30 / 40 |
+| LP → LK → HP → Rekkoha | 221 | 261 | 244 | 246 | 35 / 63 |
+
+**Repeat the test** · Start with five bars and walk forward for 60 frames. Count from the first gameplay sample. For Rekkoha alone, press down at 65, down-forward at 70 and forward + both punches at 75. Hold back with Ryu from 140 and forward with Zero from 192. For the combo, press LP at 66, LK at 78 and HP at 90, then use the same motion at 120, 125 and 130. Hold back with Ryu from 76 and forward with Zero from 231.
+
+**Check the first punch** · In separate runs, tap LP instead of walking at frame 206 after the standalone super or 245 after the combo. Playtest 2.9 ignored both taps. Playtest 2.10 started LP on the input frame without adding to the combo. The mirrored standalone walk and mirrored combo punch also passed. Holding back with Ryu from frame 59 blocked the standalone super for zero damage on either side. Each super spent one bar.
+
+**Corner and repeat inputs** · Against either wall Zero moved at 385 and Ryu at 386 after the last hit at 362. Repeated LP against idle Ryu landed a separate hit at 211 on both sides. The longest combo stayed at 30 hits.
 
 ## Playtest 2.9 results
 

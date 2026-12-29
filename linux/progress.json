@@ -1,5 +1,5 @@
 {
-  "revision": "Linux Playtest 2.9",
+  "revision": "Linux Playtest 2.10",
   "milestones": [
     [
       "Character select",
@@ -126,6 +126,12 @@
       7,
       7,
       "Zero snapped both reserves in. Terry forced Zero in from both reserve slots. Each entry allowed a follow-up punch. All three of Zero’s assists hit Terry and withdrew."
+    ],
+    [
+      "Zero’s Rekkoha recovery",
+      4,
+      4,
+      "Zero walked and started LP after both standalone Rekkoha and the standing HP combo. Walking began 17 frames earlier in both tests. The original hit counts and damage held."
     ]
   ]
 }

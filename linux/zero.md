@@ -1,5 +1,15 @@
 # Zero in Ultimate on Linux
 
+## Playtest 2.10 · Zero’s Rekkoha recovery
+
+Zero can move **17 frames sooner** after Rekkoha. In the same match against Ryu, Zero went from recovering 16 frames later to moving one frame earlier.
+
+**Try it** · Facing right, enter ↓ ↘ → + LP + HP. Hold forward as the pillars fade, then try tapping LP instead on the next attempt. Repeat after LP → LK → HP. Reverse the directions when facing left.
+
+The super still costs one bar. Against Ryu it dealt 40 damage over 30 hits on its own and 63 damage over 35 hits after LP → LK → HP. Blocking from the start prevented all damage.
+
+[Recovery tests](native/PLAYTEST.md)
+
 ## Playtest 2.9 · Zero’s proportions and combos
 
 Zero’s in-match sprite is about 14% smaller. He still stands taller than Mega Man. His boots stay on the floor and his saber keeps its reach. The change also covers his shadow, dash trails, Sougenmu double and body hurtboxes.
